@@ -368,6 +368,81 @@ def apply_trade(
     raise ValueError(f"未知操作类型: {trade_type}")
 
 
+def compute_strict_shadow_snapshot(
+    ledger: Dict[str, Any],
+    quotes: Dict[str, Dict[str, Any]],
+    config: Dict[str, Any],
+    as_of_date: str,
+) -> Dict[str, float]:
+    """Replay trades from T=0 keeping ONLY strict_discipline=True trades (plus transfers/dividends)."""
+    init_assets = float(ledger.get("initial_total_assets") or 30252.48)
+    init_mv = 500 * 15.62
+    shadow: Dict[str, Any] = {
+        "last_trading_date": str(ledger.get("baseline_date") or "2026-12-11"),
+        "initial_total_assets": init_assets,
+        "net_contributed_capital": init_assets,
+        "fund_total_shares": init_assets,
+        "last_nav": 1.0,
+        "cash": round(init_assets - init_mv, 2),
+        "holdings": {
+            "603456": {
+                "code": "603456",
+                "name": "九洲药业",
+                "role": "pharma_core",
+                "total_shares": 500,
+                "sellable_shares": 500,
+                "bought_today_shares": 0,
+                "avg_cost": 15.565,
+                "last_price": 15.62,
+                "realized_swing_pnl": 0.0,
+                "realized_t_pnl": 0.0,
+            }
+        },
+        "trades": [],
+    }
+
+    trades = sorted(ledger.get("trades", []), key=lambda t: str(t.get("date", "")))
+    for t in trades:
+        t_date = str(t.get("date", ""))
+        if t_date > as_of_date:
+            continue
+        t_type = t.get("type", "")
+        is_capital = t_type in ("transfer_in", "transfer_out", "dividend")
+        if not is_capital and not t.get("strict_discipline", True):
+            continue
+        try:
+            apply_trade(
+                ledger=shadow,
+                config=config,
+                trade_type=t_type,
+                trade_date=t_date,
+                code=str(t.get("code", "")),
+                price=float(t.get("price", 0.0)),
+                shares=int(t.get("shares", 0) or 0),
+                sell_price=float(t.get("sell_price", 0.0)),
+                amount=float(abs(t.get("net_cash_flow", 0.0))) if is_capital else 0.0,
+                actual_fee=float(t["fee"]) if t.get("fee") is not None and not is_capital else None,
+                strict_discipline=True,
+                note=str(t.get("note", "")),
+            )
+        except ValueError:
+            # e.g. selling a position that was skipped because the buy violated discipline
+            continue
+
+    snap = compute_portfolio_snapshot(shadow, quotes, config)
+    s_assets = snap["total_assets"]
+    s_shares = float(shadow["fund_total_shares"] or init_assets)
+    s_nav = round(s_assets / s_shares, 6) if s_shares > 0 else 1.0
+    s_cum_ret = round((s_nav - 1.0) * 100.0, 2)
+    s_cum_pnl = round(s_assets - float(shadow["net_contributed_capital"]), 2)
+    return {
+        "strict_total_assets": s_assets,
+        "strict_nav": round(s_nav, 4),
+        "strict_cum_return_pct": s_cum_ret,
+        "strict_cum_pnl_rmb": s_cum_pnl,
+    }
+
+
 def settle_close_nav(
     ledger: Dict[str, Any],
     nav_history: Dict[str, Any],
@@ -430,6 +505,10 @@ def settle_close_nav(
         else:
             auto_summary = "持仓观察未动，严格遵守纪律"
 
+    shadow = compute_strict_shadow_snapshot(ledger, quotes, config, close_date)
+    discipline_gap_pct = round(cum_return_pct - shadow["strict_cum_return_pct"], 2)
+    discipline_gap_rmb = round(cum_pnl_rmb - shadow["strict_cum_pnl_rmb"], 2)
+
     record = {
         "date": close_date,
         "is_anchor": False,
@@ -442,6 +521,12 @@ def settle_close_nav(
         "daily_return_pct": daily_return_pct,
         "cum_return_pct": cum_return_pct,
         "cum_pnl_rmb": cum_pnl_rmb,
+        "strict_total_assets": shadow["strict_total_assets"],
+        "strict_nav": shadow["strict_nav"],
+        "strict_cum_return_pct": shadow["strict_cum_return_pct"],
+        "strict_cum_pnl_rmb": shadow["strict_cum_pnl_rmb"],
+        "discipline_gap_pct": discipline_gap_pct,
+        "discipline_gap_rmb": discipline_gap_rmb,
         "sh_close": round(sh_close, 2),
         "sh_cum_return_pct": sh_cum_pct,
         "med_close": round(med_close, 2),
@@ -501,6 +586,10 @@ def recalculate_nav_metrics(
     metrics = {
         "cum_return_pct": round(float(latest.get("cum_return_pct", 0.0)), 2),
         "cum_pnl_rmb": round(float(latest.get("cum_pnl_rmb", 0.0)), 2),
+        "strict_cum_return_pct": round(float(latest.get("strict_cum_return_pct", latest.get("cum_return_pct", 0.0))), 2),
+        "strict_cum_pnl_rmb": round(float(latest.get("strict_cum_pnl_rmb", latest.get("cum_pnl_rmb", 0.0))), 2),
+        "discipline_gap_pct": round(float(latest.get("discipline_gap_pct", 0.0)), 2),
+        "discipline_gap_rmb": round(float(latest.get("discipline_gap_rmb", 0.0)), 2),
         "alpha_pct": round(float(latest.get("alpha_pct", 0.0)), 2),
         "max_drawdown_pct": round(max_dd, 2),
         "t_profit_total": round(t_profit, 2),

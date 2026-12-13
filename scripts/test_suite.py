@@ -215,6 +215,32 @@ class TestYiyaoErhao(unittest.TestCase):
         finally:
             TDX_FORMULA_CALCULATORS.pop("mock", None)
 
+    def test_actual_vs_strict_discipline_comparison(self):
+        ledger = copy.deepcopy(self.ledger)
+        nav_hist = copy.deepcopy(self.nav_history)
+        # Strict intraday T on Jiuzhou
+        apply_trade(
+            ledger, self.config, "intraday_t", "2026-12-14",
+            code="603456", price=15.35, sell_price=15.65, shares=300,
+            actual_fee=12.45, strict_discipline=True,
+        )
+        quotes1 = {"603456": {"price": 15.62}, "000001": {"price": 3629.10}}
+        rec1 = settle_close_nav(ledger, nav_hist, "2026-12-14", quotes1, {"price": 1262.63}, self.config)
+        self.assertAlmostEqual(rec1["cum_return_pct"], rec1["strict_cum_return_pct"], places=2)
+        self.assertAlmostEqual(rec1["discipline_gap_pct"], 0.0, places=2)
+
+        # Day 2: User violates discipline chasing Qianhe at 7.70, closes down at 7.20
+        apply_trade(
+            ledger, self.config, "buy", "2026-12-15",
+            code="603027", price=7.70, shares=400, strict_discipline=False,
+        )
+        quotes2 = {"603456": {"price": 15.62}, "603027": {"price": 7.20}, "000001": {"price": 3629.10}}
+        rec2 = settle_close_nav(ledger, nav_hist, "2026-12-15", quotes2, {"price": 1262.63}, self.config)
+        # Strict shadow skipped the bad chase, so actual underperforms strict shadow!
+        self.assertLess(rec2["cum_pnl_rmb"], rec2["strict_cum_pnl_rmb"])
+        self.assertLess(rec2["discipline_gap_rmb"], 0.0)
+        self.assertLess(rec2["discipline_gap_pct"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
