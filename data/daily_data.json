@@ -1,0 +1,562 @@
+{
+  "updated_at": "2026-12-14 00:10:43",
+  "trading_date": "2026-12-14",
+  "session_phase": "早盘竞价策略",
+  "is_trading_day": true,
+  "global": {
+    "items": {
+      "gb_ixic": {
+        "key": "gb_ixic",
+        "name": "纳斯达克",
+        "price": 23587.96,
+        "chg_pct": 1.09,
+        "chg": 253.62,
+        "time": "2026-12-12 06:30:00"
+      },
+      "gb_inx": {
+        "key": "gb_inx",
+        "name": "标普500指数",
+        "price": 7066.17,
+        "chg_pct": 0.28,
+        "chg": 19.6,
+        "time": "2026-12-12 05:40:08"
+      },
+      "gb_dji": {
+        "key": "gb_dji",
+        "name": "道琼斯",
+        "price": 48993.88,
+        "chg_pct": -0.31,
+        "chg": -154.71,
+        "time": "2026-12-12 05:40:24"
+      },
+      "hf_CHA50CFD": {
+        "key": "hf_CHA50CFD",
+        "name": "富时中国A50期货",
+        "price": 12709.8,
+        "chg_pct": 0.42,
+        "chg": 52.8,
+        "time": "2026-12-12 05:14:32"
+      },
+      "fx_susdcnh": {
+        "key": "fx_susdcnh",
+        "name": "离岸人民币(USD/CNH)",
+        "price": 6.684,
+        "chg_pct": 0.02,
+        "chg": 0.0016,
+        "time": "2026-12-12 05:59:59"
+      }
+    },
+    "sentiment": {
+      "label": "顺风",
+      "tone": "positive",
+      "score": 0.51,
+      "reason": "外围与A50偏暖，留意高开后是否放量承接，忌盲目追高"
+    }
+  },
+  "sector_bk0727": {
+    "code": "399989",
+    "name": "中证医疗(备)",
+    "price": 6664.9,
+    "prev_close": 6639.93,
+    "chg": 24.97,
+    "chg_pct": 0.38,
+    "is_bk0727": false
+  },
+  "portfolio": {
+    "cash": 22442.48,
+    "market_value": 7810.0,
+    "total_assets": 30252.48,
+    "position_ratio_pct": 25.82,
+    "cash_ratio_pct": 74.18,
+    "max_position_pct": 50.0,
+    "warn_position_pct": 48.0,
+    "is_over_warn": false,
+    "is_over_limit": false,
+    "max_mv_allowed": 15126.24,
+    "remaining_budget_50pct": 7316.24,
+    "safe_buy_budget": 7316.24,
+    "buckets": {
+      "pharma_mv": 7810.0,
+      "dividend_mv": 0.0,
+      "consumer_mv": 0.0,
+      "cash": 22442.48,
+      "pharma_pct": 25.82,
+      "dividend_pct": 0.0,
+      "consumer_pct": 0.0,
+      "cash_pct": 74.18
+    },
+    "holdings": [
+      {
+        "code": "603456",
+        "name": "九洲药业",
+        "role": "pharma_core",
+        "total_shares": 500,
+        "sellable_shares": 500,
+        "bought_today_shares": 0,
+        "avg_cost": 15.565,
+        "price": 15.62,
+        "chg_pct": -0.83,
+        "market_value": 7810.0,
+        "unrealized_pnl": 27.5,
+        "unrealized_pct": 0.35,
+        "realized_t_pnl": 0.0,
+        "realized_swing_pnl": 0.0
+      }
+    ]
+  },
+  "monitoring_matrix": [
+    {
+      "code": "603456",
+      "name": "九洲药业",
+      "role_label": "医药进攻底仓",
+      "tradable": true,
+      "price": 15.62,
+      "prev_close": 15.75,
+      "chg_pct": -0.83,
+      "amount_wan": 15035.0,
+      "vol_ratio": 0.89,
+      "turnover_pct": 1.1,
+      "support_zone": "15.35-15.52",
+      "resist_zone": "15.85-15.87",
+      "dev_support_pct": 0.64,
+      "dev_resist_pct": -1.45,
+      "ma5": 15.68,
+      "ma10": 15.64,
+      "ma20": 15.52,
+      "ma60": 15.87,
+      "badge": "区间观察",
+      "badge_tone": "neutral"
+    },
+    {
+      "code": "601939",
+      "name": "建设银行",
+      "role_label": "红利防守端",
+      "tradable": true,
+      "price": 12.04,
+      "prev_close": 11.98,
+      "chg_pct": 0.5,
+      "amount_wan": 264033.0,
+      "vol_ratio": 1.22,
+      "turnover_pct": 2.29,
+      "support_zone": "11.60-11.84",
+      "resist_zone": "-",
+      "dev_support_pct": 1.69,
+      "dev_resist_pct": null,
+      "ma5": 12.03,
+      "ma10": 12.16,
+      "ma20": 12.31,
+      "ma60": 11.73,
+      "badge": "今日除权·看贴权",
+      "badge_tone": "warning"
+    },
+    {
+      "code": "600901",
+      "name": "江苏金租",
+      "role_label": "红利防守端",
+      "tradable": true,
+      "price": 7.99,
+      "prev_close": 7.86,
+      "chg_pct": 1.65,
+      "amount_wan": 44604.0,
+      "vol_ratio": 1.54,
+      "turnover_pct": 0.97,
+      "support_zone": "7.75-7.85",
+      "resist_zone": "-",
+      "dev_support_pct": 1.78,
+      "dev_resist_pct": null,
+      "ma5": 7.93,
+      "ma10": 7.85,
+      "ma20": 7.75,
+      "ma60": 7.27,
+      "badge": "高位禁追",
+      "badge_tone": "danger"
+    },
+    {
+      "code": "603027",
+      "name": "千禾味业",
+      "role_label": "内需消费第一顺位",
+      "tradable": true,
+      "price": 7.7,
+      "prev_close": 7.66,
+      "chg_pct": 0.52,
+      "amount_wan": 58478.0,
+      "vol_ratio": 2.49,
+      "turnover_pct": 5.74,
+      "support_zone": "7.10-7.25",
+      "resist_zone": "-",
+      "dev_support_pct": 6.21,
+      "dev_resist_pct": null,
+      "ma5": 7.22,
+      "ma10": 6.96,
+      "ma20": 6.83,
+      "ma60": 7.11,
+      "badge": "高位禁追",
+      "badge_tone": "danger"
+    },
+    {
+      "code": "600258",
+      "name": "首旅酒店",
+      "role_label": "内需消费备选",
+      "tradable": true,
+      "price": 15.06,
+      "prev_close": 14.86,
+      "chg_pct": 1.35,
+      "amount_wan": 52413.0,
+      "vol_ratio": 1.23,
+      "turnover_pct": 3.15,
+      "support_zone": "13.60-13.85",
+      "resist_zone": "-",
+      "dev_support_pct": 8.74,
+      "dev_resist_pct": null,
+      "ma5": 14.43,
+      "ma10": 13.82,
+      "ma20": 13.58,
+      "ma60": 12.34,
+      "badge": "高位禁追",
+      "badge_tone": "danger"
+    },
+    {
+      "code": "000001",
+      "name": "上证指数",
+      "role_label": "大盘基准",
+      "tradable": false,
+      "price": 3629.1,
+      "prev_close": 3652.71,
+      "chg_pct": -0.65,
+      "amount_wan": 85187848.0,
+      "vol_ratio": 1.18,
+      "turnover_pct": 1.15,
+      "support_zone": "-",
+      "resist_zone": "-",
+      "dev_support_pct": null,
+      "dev_resist_pct": null,
+      "ma5": null,
+      "ma10": null,
+      "ma20": null,
+      "ma60": null,
+      "badge": "基准锚点",
+      "badge_tone": "muted"
+    },
+    {
+      "code": "BK0727",
+      "name": "医疗服务指数",
+      "role_label": "行业温度计",
+      "tradable": false,
+      "price": 6664.9,
+      "prev_close": 6639.93,
+      "chg_pct": 0.38,
+      "amount_wan": 0.0,
+      "vol_ratio": 0.0,
+      "turnover_pct": 0.0,
+      "support_zone": "-",
+      "resist_zone": "-",
+      "dev_support_pct": null,
+      "dev_resist_pct": null,
+      "ma5": null,
+      "ma10": null,
+      "ma20": null,
+      "ma60": null,
+      "badge": "仅温度计·禁买",
+      "badge_tone": "muted"
+    },
+    {
+      "code": "513310",
+      "name": "中韩半导体ETF",
+      "role_label": "情绪温度计·禁买",
+      "tradable": false,
+      "price": 3.649,
+      "prev_close": 3.81,
+      "chg_pct": -4.23,
+      "amount_wan": 1142999.0,
+      "vol_ratio": 0.37,
+      "turnover_pct": 112.37,
+      "support_zone": "-",
+      "resist_zone": "-",
+      "dev_support_pct": null,
+      "dev_resist_pct": null,
+      "ma5": null,
+      "ma10": null,
+      "ma20": null,
+      "ma60": null,
+      "badge": "仅温度计·禁买",
+      "badge_tone": "muted"
+    },
+    {
+      "code": "588710",
+      "name": "科创半导体设备ETF",
+      "role_label": "情绪温度计·禁买",
+      "tradable": false,
+      "price": 0.834,
+      "prev_close": 0.86,
+      "chg_pct": -3.02,
+      "amount_wan": 322444.0,
+      "vol_ratio": 0.88,
+      "turnover_pct": 21.0,
+      "support_zone": "-",
+      "resist_zone": "-",
+      "dev_support_pct": null,
+      "dev_resist_pct": null,
+      "ma5": null,
+      "ma10": null,
+      "ma20": null,
+      "ma60": null,
+      "badge": "仅温度计·禁买",
+      "badge_tone": "muted"
+    }
+  ],
+  "strategy": {
+    "date": "2026-12-14",
+    "global_tone": "positive",
+    "pharma": {
+      "code": "603456",
+      "name": "九洲药业",
+      "shares": 500,
+      "sellable_shares": 500,
+      "price": 15.62,
+      "chg_pct": -0.83,
+      "turnover_pct": 1.1,
+      "status": "中枢震荡·耐心盯盘",
+      "tone": "neutral",
+      "actions": [
+        "现价 15.62 元位于 15.52-15.85 箱体中枢（飞龙波43.63/段41.43）。",
+        "双向预案：急杀回踩 15.40-15.52 且 10:00 后缩量止跌，复刻 300 股正T；无坑则持 500 股老仓锁仓，拉升至 15.85+ 盯换手。"
+      ]
+    },
+    "dividend": {
+      "headline": "优先盯防 建设银行（601939），另一只自动锁定观望",
+      "preferred": "601939",
+      "candidates": [
+        {
+          "code": "601939",
+          "name": "建设银行",
+          "price": 12.04,
+          "chg_pct": 0.5,
+          "decision": "高出狙击区 +1.69% · 严禁追高",
+          "tone": "warning",
+          "rec_shares": 0,
+          "est_amount": 0.0,
+          "detail": "死守回踩 11.60-11.84（MA10=12.16 / MA20=12.31），不到位空仓等。",
+          "score": 38.31
+        },
+        {
+          "code": "600901",
+          "name": "江苏金租",
+          "price": 7.99,
+          "chg_pct": 1.65,
+          "decision": "高出狙击区 +1.78% · 严禁追高（飞龙超买S信号）",
+          "tone": "warning",
+          "rec_shares": 0,
+          "est_amount": 0.0,
+          "detail": "死守回踩 7.75-7.85（MA10=7.85 / MA20=7.75），不到位空仓等。",
+          "score": 38.22
+        }
+      ]
+    },
+    "consumer": {
+      "candidates": [
+        {
+          "code": "603027",
+          "name": "千禾味业",
+          "priority_tag": "第一顺位",
+          "price": 7.7,
+          "chg_pct": 0.52,
+          "decision": "严禁追高，继续空仓熬买点",
+          "tone": "danger",
+          "rec_shares": 0,
+          "detail": "现价 7.70 高于狙击上限 7.25（偏离 +6.21%），绝不追高接飞刀！"
+        },
+        {
+          "code": "600258",
+          "name": "首旅酒店",
+          "priority_tag": "备选",
+          "price": 15.06,
+          "chg_pct": 1.35,
+          "decision": "严禁追高，继续空仓熬买点",
+          "tone": "danger",
+          "rec_shares": 0,
+          "detail": "现价 15.06 高于狙击上限 13.85（偏离 +8.74%），绝不追高接飞刀！"
+        }
+      ]
+    },
+    "events": [
+      {
+        "date": "2026-12-14",
+        "title": "建设银行正式除权日",
+        "detail": "每股派 0.201 元，卸下红利税后观察贴权回踩机会",
+        "code": "601939",
+        "days_left": 0,
+        "status": "今日"
+      },
+      {
+        "date": "2026-12-21",
+        "title": "九洲药业第四次临时股东大会",
+        "detail": "关注公司治理、业务订单预期及量能异动",
+        "code": "603456",
+        "days_left": 7,
+        "status": "还有 7 天"
+      }
+    ],
+    "discipline_bar": [
+      "当日安全可用预算上限：7,316.24 元（距 50% 总仓位红线 15,126.24 元，当前仓位 25.82%）",
+      "09:30–10:00 管住手只看不买：规避早盘情绪冲高与假反抽锁死 T+1，低吸确认放在 10:00 后缩量止跌或 14:30 尾盘",
+      "严格遵循 A 股 T+1 铁律：当日买入筹码不可卖出；当前九洲药业可卖老仓 500 股，池外半导体 ETF 严禁追买"
+    ],
+    "news_highlights": [
+      {
+        "time": "2026-12-13 22:24:18",
+        "text": "【湖南省政府投资基金爱尔眼科产业链子基金备案落地】12月12日，记者获悉，湖南省政府投资基金爱尔眼科产业链子基金近日完成中基协备案。这是湖南省政府投资基金与产业龙头的又一次深度携手，将有力推动湖南眼健康与医疗科技产业提质增效、集聚发展。眼健康医疗科技是湖南生命健康领域重点发展方向，目前湖南在医疗器械、生物医药、智慧医疗等领域已经形成坚实产业基础。本次设立的爱尔眼科产业链子基金规模10亿元，重点投向眼健康与视光科学赛道的医疗器械、医用装备、创新生物医药、医疗硬科技等科创制造企业，覆盖产业链上游核心技术、中游关键产品设备、下游创新应用等关键环节，紧密结合本土产业优势，推动湖南眼健康医疗科技产业聚链成群、集群成势。（上证报）",
+        "url": "https://finance.sina.cn/7x24/2026-12-13/detail-inkczesv2020251.d.html",
+        "matched_keywords": [
+          "医药",
+          "医疗"
+        ],
+        "is_priority": true
+      },
+      {
+        "time": "2026-12-13 22:16:34",
+        "text": "国盛证券有限责任公司恢复跟踪京沪高速铁路股份有限公司，评级为买进，目标价5.89元人民币。",
+        "url": "https://finance.sina.cn/7x24/2026-12-13/detail-inkczesv2016226.d.html",
+        "matched_keywords": [
+          "人民币"
+        ],
+        "is_priority": true
+      },
+      {
+        "time": "2026-12-14 00:07:13",
+        "text": "美国国务卿鲁比奥：已与乌兹别克斯坦总统讨论关键矿产问题。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1937272.d.html",
+        "matched_keywords": [],
+        "is_priority": false
+      },
+      {
+        "time": "2026-12-14 00:02:21",
+        "text": "沙特国防大臣将请求特朗普缓和与伊朗的紧张关系。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkzc4890813.d.html",
+        "matched_keywords": [],
+        "is_priority": false
+      },
+      {
+        "time": "2026-12-14 00:01:48",
+        "text": "沙特国防大臣将会见美国总统特朗普，讨论伊朗问题。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1934579.d.html",
+        "matched_keywords": [],
+        "is_priority": false
+      },
+      {
+        "time": "2026-12-14 00:01:36",
+        "text": "美国国务卿鲁比奥：与乌兹别克斯坦总统讨论了核能问题。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1934476.d.html",
+        "matched_keywords": [],
+        "is_priority": false
+      }
+    ],
+    "announcements": [
+      {
+        "date": "2026-12-12",
+        "code": "601939",
+        "name": "建设银行",
+        "title": "建设银行:建设银行关于赎回境外二级资本债券的公告",
+        "url": "https://data.eastmoney.com/notices/detail/601939/AN202612111832630028.html"
+      },
+      {
+        "date": "2026-12-09",
+        "code": "603456",
+        "name": "九洲药业",
+        "title": "九洲药业:浙江九洲药业股份有限公司2026年第四次临时股东会会议资料",
+        "url": "https://data.eastmoney.com/notices/detail/603456/AN202612081832479551.html"
+      },
+      {
+        "date": "2026-12-08",
+        "code": "600258",
+        "name": "首旅酒店",
+        "title": "首旅酒店:《北京首旅酒店(集团)股份有限公司关联交易管理办法》",
+        "url": "https://data.eastmoney.com/notices/detail/600258/AN202612071832456126.html"
+      },
+      {
+        "date": "2026-12-08",
+        "code": "600258",
+        "name": "首旅酒店",
+        "title": "首旅酒店:北京首旅酒店(集团)股份有限公司第九届董事会第二十四次会议决议公告",
+        "url": "https://data.eastmoney.com/notices/detail/600258/AN202612071832456122.html"
+      },
+      {
+        "date": "2026-12-08",
+        "code": "600258",
+        "name": "首旅酒店",
+        "title": "首旅酒店:《北京首旅酒店(集团)股份有限公司重大信息内部报告管理办法》",
+        "url": "https://data.eastmoney.com/notices/detail/600258/AN202612071832456119.html"
+      },
+      {
+        "date": "2026-12-08",
+        "code": "600258",
+        "name": "首旅酒店",
+        "title": "首旅酒店:《北京首旅酒店(集团)股份有限公司内幕信息知情人管理办法》",
+        "url": "https://data.eastmoney.com/notices/detail/600258/AN202612071832456121.html"
+      }
+    ]
+  },
+  "tdx_indicators": {
+    "603456": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": 43.63,
+      "feilong_duan": 41.43,
+      "feilong_note": "多头金叉·20-60黄金进攻区",
+      "kongpan_level": 76.53,
+      "kongpan_degree": 100.0,
+      "kongpan_note": "企稳回升",
+      "zhuoyao_hot": 36.67,
+      "zhuoyao_retail": -36.67,
+      "main_cost": 15.85
+    },
+    "601939": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": null,
+      "feilong_duan": null,
+      "feilong_note": "纯血压舱石·12-14除权",
+      "kongpan_level": null,
+      "kongpan_degree": null,
+      "kongpan_note": "待盘后录入",
+      "zhuoyao_hot": null,
+      "zhuoyao_retail": null,
+      "main_cost": null
+    },
+    "600901": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": 92.86,
+      "feilong_duan": 92.88,
+      "feilong_note": "极度超买·亮红色S信号",
+      "kongpan_level": 377.76,
+      "kongpan_degree": 100.0,
+      "kongpan_note": "中线高控盘但午后分时归零(0.00)",
+      "zhuoyao_hot": 73.07,
+      "zhuoyao_retail": -73.07,
+      "main_cost": 6.88
+    },
+    "603027": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": null,
+      "feilong_duan": null,
+      "feilong_note": "周线主升启动",
+      "kongpan_level": null,
+      "kongpan_degree": null,
+      "kongpan_note": "待盘后录入",
+      "zhuoyao_hot": null,
+      "zhuoyao_retail": null,
+      "main_cost": 7.1,
+      "main_cost_range": "7.03-7.18"
+    },
+    "600258": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": 90.0,
+      "feilong_duan": 90.0,
+      "feilong_note": "90+超买区禁追",
+      "kongpan_level": null,
+      "kongpan_degree": null,
+      "kongpan_note": "待盘后录入",
+      "zhuoyao_hot": null,
+      "zhuoyao_retail": null,
+      "main_cost": null
+    }
+  },
+  "errors": []
+}

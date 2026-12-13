@@ -1,0 +1,99 @@
+{
+  "account_name": "医药二号",
+  "strategy_start_date": "2026-12-14",
+  "baseline_date": "2026-12-11",
+  "last_trading_date": "2026-12-14",
+  "initial_total_assets": 30252.48,
+  "net_contributed_capital": 30252.48,
+  "fund_total_shares": 30252.48,
+  "last_nav": 1.0,
+  "cash": 22442.48,
+  "holdings": {
+    "603456": {
+      "code": "603456",
+      "name": "九洲药业",
+      "role": "pharma_core",
+      "total_shares": 500,
+      "sellable_shares": 500,
+      "bought_today_shares": 0,
+      "avg_cost": 15.565,
+      "last_price": 15.62,
+      "realized_swing_pnl": 0.0,
+      "realized_t_pnl": 0.0
+    }
+  },
+  "pending_orders": [],
+  "tdx_indicators": {
+    "603456": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": 43.63,
+      "feilong_duan": 41.43,
+      "feilong_note": "多头金叉·20-60黄金进攻区",
+      "kongpan_level": 76.53,
+      "kongpan_degree": 100.0,
+      "kongpan_note": "企稳回升",
+      "zhuoyao_hot": 36.67,
+      "zhuoyao_retail": -36.67,
+      "main_cost": 15.85
+    },
+    "601939": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": null,
+      "feilong_duan": null,
+      "feilong_note": "纯血压舱石·12-14除权",
+      "kongpan_level": null,
+      "kongpan_degree": null,
+      "kongpan_note": "待盘后录入",
+      "zhuoyao_hot": null,
+      "zhuoyao_retail": null,
+      "main_cost": null
+    },
+    "600901": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": 92.86,
+      "feilong_duan": 92.88,
+      "feilong_note": "极度超买·亮红色S信号",
+      "kongpan_level": 377.76,
+      "kongpan_degree": 100.0,
+      "kongpan_note": "中线高控盘但午后分时归零(0.00)",
+      "zhuoyao_hot": 73.07,
+      "zhuoyao_retail": -73.07,
+      "main_cost": 6.88
+    },
+    "603027": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": null,
+      "feilong_duan": null,
+      "feilong_note": "周线主升启动",
+      "kongpan_level": null,
+      "kongpan_degree": null,
+      "kongpan_note": "待盘后录入",
+      "zhuoyao_hot": null,
+      "zhuoyao_retail": null,
+      "main_cost": 7.1,
+      "main_cost_range": "7.03-7.18"
+    },
+    "600258": {
+      "updated_at": "2026-12-11",
+      "feilong_bo": 90.0,
+      "feilong_duan": 90.0,
+      "feilong_note": "90+超买区禁追",
+      "kongpan_level": null,
+      "kongpan_degree": null,
+      "kongpan_note": "待盘后录入",
+      "zhuoyao_hot": null,
+      "zhuoyao_retail": null,
+      "main_cost": null
+    }
+  },
+  "trades": [],
+  "reference_sample": {
+    "date": "2026-12-11",
+    "title": "2026-12-11 实战样本复盘（T=0 基准前战绩，不计入 12-14 起净值曲线）",
+    "highlights": [
+      "纪律避坑：早盘果断撤销千禾味业 7.25 元 700 股买入委托；避开中韩半导体 ETF（-3.57%）与科创半导体设备 ETF（-3.72%）大跌。",
+      "九洲药业针尖正T：15.35 元买入 300 股（当日最低 15.33 元）-> 10:24 提前挂 15.65 元卖 300 股老仓 -> 13:47 前凭借时间优先权全部成交，扣费净赚约 +77.55 元。",
+      "收盘状态：成本由 15.72 元压降至约 15.57 元，收盘 15.62 元（浮盈 +27.50 元），在大盘下跌 -0.65% 的冰点日逆势翻红。"
+    ]
+  }
+}

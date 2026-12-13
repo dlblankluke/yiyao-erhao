@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>医药二号 · 中长期自动化策略看板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            terminal: {
+              bg: '#090d16',
+              card: '#111827',
+              panel: '#161f30',
+              border: '#243047',
+              accent: '#38bdf8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
+          onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body class="bg-terminal-bg text-slate-100 antialiased min-h-screen selection:bg-sky-500/30">
+
+  <!-- PIN 访问口令锁 -->
+  <div id="pin-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700/80 bg-terminal-card p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold text-lg">医2</div>
+        <div>
+          <h2 class="text-lg font-bold tracking-wide text-white">「医药二号」私有看板</h2>
+          <p class="text-xs text-slate-400">请输入访问口令解锁持仓与资产详情</p>
+        </div>
+      </div>
+      <form id="pin-form" class="space-y-4">
+        <div>
+          <input id="pin-input" type="password" inputmode="numeric" autocomplete="off"
+                 placeholder="输入访问口令 (默认 0925)"
+                 class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-center text-lg tracking-[0.35em] text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <p id="pin-error" class="text-xs text-red-400 hidden text-center">口令错误，请重试</p>
+        <p id="pin-hint" class="text-[11px] text-slate-500 text-center"></p>
+        <button type="submit"
+                class="w-full rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] transition py-2.5 text-sm font-semibold text-slate-950">
+          解锁进入看板
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="app-shell" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- 顶部状态栏 & 模块 A -->
+    <header class="terminal-card p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-slate-800">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold tracking-wider">医药二号 · 哑铃终端</span>
+          <h1 class="text-lg sm:text-xl font-bold text-white">中长期自动化策略看板</h1>
+          <span id="session-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">加载中</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+          <span>交易日：<strong id="trading-date" class="text-slate-200">--</strong></span>
+          <span>最近刷新：<strong id="updated-at" class="text-slate-200">--</strong></span>
+          <button id="refresh-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">刷新数据</button>
+          <button id="lock-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">锁屏</button>
+        </div>
+      </div>
+
+      <!-- 模块 A：外围隔夜仪表盘 & 红绿灯 -->
+      <div class="pt-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">模块 A · 09:25 宏观/外围红绿灯</span>
+            <span id="sentiment-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold">--</span>
+          </div>
+          <p id="sentiment-reason" class="text-xs text-slate-300">--</p>
+        </div>
+
+        <div id="global-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+
+        <!-- 事件倒计时 & 政策快讯 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-1">
+          <div class="lg:col-span-4 rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+            <div class="text-xs font-semibold text-amber-300 mb-2">重要节点倒计时</div>
+            <div id="events-list" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="lg:col-span-4 rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+            <div class="text-xs font-semibold text-sky-300 mb-2">早盘重磅政策与快讯</div>
+            <div id="news-list" class="space-y-1.5 text-xs max-h-36 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="lg:col-span-4 rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+            <div class="text-xs font-semibold text-emerald-300 mb-2">核心池个股公告预警</div>
+            <div id="ann-list" class="space-y-1.5 text-xs max-h-36 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 模块 B：账户实时仓位哑铃雷达 & 50% 红线警戒器 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 terminal-card p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">模块 B · 账户资产与 50% 仓位红线警戒器</span>
+            <span id="redline-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold">--</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div class="metric-box">
+              <div class="metric-label">实时总资产</div>
+              <div id="b-total-assets" class="metric-value">--</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">可用现金</div>
+              <div id="b-cash" class="metric-value text-sky-300">--</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">持仓市值</div>
+              <div id="b-mv" class="metric-value">--</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">安全剩余预算(距50%)</div>
+              <div id="b-safe-budget" class="metric-value text-emerald-300">--</div>
+            </div>
+          </div>
+
+          <!-- 50% 红线进度条 -->
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span>当前总仓位：<strong id="b-pos-pct" class="text-white text-sm">--%</strong></span>
+              <span class="text-slate-400">警戒线 48% · 硬上限 <strong class="text-red-400">50.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
+            </div>
+            <div class="relative h-3.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-sky-400" style="width: 0%"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-red-500/90" style="left: 50%;" title="50% 硬红线"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-amber-400/70" style="left: 48%;" title="48% 警戒线"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1.5">
+              <span>0% 空仓</span>
+              <span>48% 预警 / 50% 锁仓红线</span>
+              <span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 实时持仓明细条 -->
+        <div id="b-holdings-strip" class="mt-4 pt-3 border-t border-slate-800 text-xs space-y-2"></div>
+      </div>
+
+      <div class="lg:col-span-5 terminal-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">哑铃仓位结构雷达</span>
+          <span class="text-[11px] text-slate-400">医药底仓 / 红利防守 / 消费进攻 / 现金</span>
+        </div>
+        <div id="dumbbell-chart" class="w-full h-56"></div>
+      </div>
+    </section>
+
+    <!-- 模块 E：今日 09:25 自动应对策略引擎（置于中上部方便手机一屏直达） -->
+    <section class="terminal-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">模块 E · 今日 09:25 自动应对策略引擎</span>
+          <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">分标的作战指令与铁律校验</h2>
+        </div>
+        <span class="text-xs text-slate-400">T+1 锁仓校验 + 50% 仓位限制 + 除权避税</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- 医药底仓 -->
+        <div id="strategy-pharma" class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-2.5"></div>
+        <!-- 红利防守二选一 -->
+        <div id="strategy-dividend" class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-2.5"></div>
+        <!-- 内需消费进攻 -->
+        <div id="strategy-consumer" class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-2.5"></div>
+      </div>
+
+      <!-- 纪律底栏 -->
+      <div class="rounded-xl bg-red-950/30 border border-red-500/40 p-3.5">
+        <div class="text-xs font-bold text-red-300 mb-1.5">每日强制置顶纪律底栏（严禁突破）</div>
+        <ul id="discipline-bar" class="space-y-1 text-xs text-red-100/90 list-disc list-inside"></ul>
+      </div>
+    </section>
+
+    <!-- 模块 C：09:25 集合竞价监控矩阵 -->
+    <section class="terminal-card p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">模块 C · 09:25 集合竞价与关键点位监控矩阵</span>
+          <h2 class="text-base font-bold text-white mt-0.5">5 核心锁池标的 + 4 大盘/情绪温度计</h2>
+        </div>
+        <span class="text-[11px] text-slate-400">A股惯例：<span class="text-red-400">红涨</span> / <span class="text-emerald-400">绿跌</span></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-xs">
+              <th class="py-2.5 px-2">标的 / 定位</th>
+              <th class="py-2.5 px-2 text-right">现价/竞价</th>
+              <th class="py-2.5 px-2 text-right">涨跌幅</th>
+              <th class="py-2.5 px-2 text-right hidden sm:table-cell">成交额(万) / 量比</th>
+              <th class="py-2.5 px-2 text-center hidden md:table-cell">均线 MA5/10/20/60</th>
+              <th class="py-2.5 px-2 text-center">关键支撑 / 压力</th>
+              <th class="py-2.5 px-2 text-right">距支撑偏离</th>
+              <th class="py-2.5 px-2 text-right">状态标签</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 模块 D：通达信专属指标维护卡片 -->
+    <section class="terminal-card p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">模块 D · 通达信专属指标维护卡片</span>
+          <h2 class="text-base font-bold text-white mt-0.5">《飞龙在天S》·《主力控盘监控》·《主力捉妖》</h2>
+        </div>
+        <button id="tdx-help-btn" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-sky-300">
+          盘后30秒录入命令
+        </button>
+      </div>
+      <div id="tdx-cmd-box" class="hidden mb-3 rounded-xl bg-slate-950 border border-sky-500/30 p-3 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <code>cd /Users/admin/.gemini/antigravity/scratch/yiyao-erhao &amp;&amp; python3 scripts/log_trade.py --tdx</code>
+        <button id="copy-tdx-btn" class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 text-xs">复制命令</button>
+      </div>
+      <div id="tdx-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- 模块 F：「医药二号」严格执行策略收益率追踪系统 -->
+    <section class="terminal-card p-4 sm:p-5 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">模块 F · 策略实盘净值追踪系统（自 2026-12-14 起算，12-11 为 T=0 锚点）</span>
+          <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">「医药二号」份额净值法收益率与超额 Alpha</h2>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="toggle-med-index" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-400 focus:ring-0" />
+          叠加「医疗服务指数」曲线
+        </label>
+      </div>
+
+      <!-- 4 联核心业绩 KPI 卡 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="kpi-card">
+          <div class="text-xs text-slate-400">策略累计收益率 &amp; 净盈亏</div>
+          <div id="kpi-cum-ret" class="text-2xl font-bold mt-1">--</div>
+          <div id="kpi-cum-pnl" class="text-xs text-slate-400 mt-1">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="text-xs text-slate-400">跑赢上证超额收益 (Alpha)</div>
+          <div id="kpi-alpha" class="text-2xl font-bold mt-1">--</div>
+          <div class="text-xs text-slate-400 mt-1">基准：上证 3629.10 (12-11)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="text-xs text-slate-400">策略最大回撤 (Max Drawdown)</div>
+          <div id="kpi-mdd" class="text-2xl font-bold text-emerald-400 mt-1">--</div>
+          <div class="text-xs text-slate-400 mt-1">自 2026-12-14 起净值最高点回落</div>
+        </div>
+        <div class="kpi-card">
+          <div class="text-xs text-slate-400">收益拆解与纪律执行率</div>
+          <div id="kpi-discipline" class="text-2xl font-bold text-sky-400 mt-1">--</div>
+          <div id="kpi-breakdown" class="text-xs text-slate-300 mt-1">--</div>
+        </div>
+      </div>
+
+      <!-- ECharts 净值曲线图 -->
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+        <div id="nav-chart" class="w-full h-72 sm:h-80"></div>
+      </div>
+
+      <!-- 可折叠策略执行与交易流水表 -->
+      <div class="rounded-xl bg-slate-900/60 border border-slate-800 overflow-hidden">
+        <button id="toggle-ledger-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/50 transition">
+          <span class="text-sm font-semibold text-white">策略执行与交易流水表（含每日净值结算与纪律打卡）</span>
+          <span id="ledger-chevron" class="text-xs text-sky-400">展开 / 收起</span>
+        </button>
+        <div id="ledger-collapse" class="border-t border-slate-800 p-3 sm:p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2 text-xs">
+              <button data-tab="nav" class="ledger-tab active-tab">每日净值曲线流水</button>
+              <button data-tab="trades" class="ledger-tab">实盘交易与正T明细</button>
+              <button data-tab="sample" class="ledger-tab">12-11 实战样本复盘</button>
+            </div>
+            <span class="text-[11px] text-slate-400">记账命令：<code>python3 scripts/log_trade.py</code></span>
+          </div>
+
+          <div id="tab-nav" class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 px-2">日期</th>
+                  <th class="py-2 px-2 text-right">收盘总资产</th>
+                  <th class="py-2 px-2 text-right">仓位</th>
+                  <th class="py-2 px-2 text-right">单位净值</th>
+                  <th class="py-2 px-2 text-right">当日收益%</th>
+                  <th class="py-2 px-2 text-right">累计收益%</th>
+                  <th class="py-2 px-2 text-right">上证同期%</th>
+                  <th class="py-2 px-2 text-right">超额Alpha</th>
+                  <th class="py-2 px-2">操作摘要</th>
+                </tr>
+              </thead>
+              <tbody id="nav-records-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+
+          <div id="tab-trades" class="hidden overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 px-2">日期</th>
+                  <th class="py-2 px-2">类型</th>
+                  <th class="py-2 px-2">标的</th>
+                  <th class="py-2 px-2 text-right">成交价 × 股数</th>
+                  <th class="py-2 px-2 text-right">费用</th>
+                  <th class="py-2 px-2 text-right">扣费净额/盈亏</th>
+                  <th class="py-2 px-2">备注</th>
+                  <th class="py-2 px-2 text-right">纪律打卡</th>
+                </tr>
+              </thead>
+              <tbody id="trades-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+
+          <div id="tab-sample" class="hidden rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-xs space-y-2">
+            <div id="sample-title" class="font-bold text-amber-300"></div>
+            <ul id="sample-list" class="space-y-1.5 text-slate-300 list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-500 pb-4">
+      「医药二号」私有自动化策略看板 · 严格遵循 T+1 / 50% 仓位红线 / 哑铃锁池 · 本机定时抓取 + GitHub Private + Cloudflare Pages
+    </footer>
+  </div>
+
+  <script src="data/bundle.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

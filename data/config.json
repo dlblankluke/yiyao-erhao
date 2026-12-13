@@ -1,0 +1,179 @@
+{
+  "account_name": "医药二号",
+  "rules": {
+    "max_position_ratio": 0.50,
+    "warn_position_ratio": 0.48,
+    "no_buy_window": "09:30-10:00",
+    "confirm_windows": ["10:00 后缩量止跌", "14:30 尾盘"],
+    "commission_rate": 0.00025,
+    "min_commission": 5.0,
+    "stamp_duty_rate": 0.0005,
+    "transfer_fee_rate": 0.00001
+  },
+  "security": {
+    "pin_enabled": true,
+    "pin_sha256": "c356d8945226f7bf825a2f41dce3d8bf26e05c0f61afe42d3b9cd221469e72c2",
+    "pin_hint": "默认口令 0925，可通过 python3 scripts/log_trade.py --set-pin 修改"
+  },
+  "stocks": {
+    "603456": {
+      "code": "603456",
+      "name": "九洲药业",
+      "role": "pharma_core",
+      "role_label": "医药进攻底仓",
+      "pair_group": null,
+      "priority": 1,
+      "secid": "1.603456",
+      "tx_code": "sh603456",
+      "support_low": 15.35,
+      "support_high": 15.52,
+      "resist_low": 15.85,
+      "resist_high": 15.87,
+      "t_shares": 300,
+      "breakout_turnover_min": 1.5,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "note": "中长期医药底仓：15.85-15.87 阻力看换手(>=1.5%锁仓)，15.35-15.52 缩量急杀做300股正T并提前挂单占坑"
+    },
+    "601939": {
+      "code": "601939",
+      "name": "建设银行",
+      "role": "dividend_defense",
+      "role_label": "红利防守端",
+      "pair_group": "dividend",
+      "priority": 1,
+      "secid": "1.601939",
+      "tx_code": "sh601939",
+      "budget_min": 3600,
+      "budget_max": 4000,
+      "plan_shares": 300,
+      "ex_dividend_date": "2026-12-14",
+      "dividend_per_share": 0.201,
+      "support_low": 11.60,
+      "support_high": 11.84,
+      "no_chase_above": 11.88,
+      "note": "12-14 正式除权(每股派0.201元)，除权卸下红利税后观察贴权回踩，计划300股(约3600元)"
+    },
+    "600901": {
+      "code": "600901",
+      "name": "江苏金租",
+      "role": "dividend_defense",
+      "role_label": "红利防守端",
+      "pair_group": "dividend",
+      "priority": 2,
+      "secid": "1.600901",
+      "tx_code": "sh600901",
+      "budget_min": 3600,
+      "budget_max": 4000,
+      "plan_shares": 500,
+      "ex_dividend_date": "2026-12-11",
+      "dividend_per_share": 0.14,
+      "support_low": 7.75,
+      "support_high": 7.85,
+      "no_chase_above": 7.88,
+      "note": "12-11 已完成除权，短线超买偏离阶段成本>15%严禁追高，死守 7.75-7.85 (10/20日线共振)，计划500股"
+    },
+    "603027": {
+      "code": "603027",
+      "name": "千禾味业",
+      "role": "consumer_offense",
+      "role_label": "内需消费第一顺位",
+      "pair_group": "consumer",
+      "priority": 1,
+      "secid": "1.603027",
+      "tx_code": "sh603027",
+      "budget_min": 3000,
+      "budget_max": 3300,
+      "plan_shares": 400,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "support_low": 7.10,
+      "support_high": 7.25,
+      "no_chase_above": 7.25,
+      "note": "内需第一顺位：周线主升启动，主力成本 7.03-7.18，死守缩量回踩 7.10-7.25，计划400股"
+    },
+    "600258": {
+      "code": "600258",
+      "name": "首旅酒店",
+      "role": "consumer_offense",
+      "role_label": "内需消费备选",
+      "pair_group": "consumer",
+      "priority": 2,
+      "secid": "1.600258",
+      "tx_code": "sh600258",
+      "budget_min": 3000,
+      "budget_max": 3300,
+      "plan_shares": 200,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "support_low": 13.60,
+      "support_high": 13.85,
+      "no_chase_above": 13.85,
+      "note": "消费备选：日线90+超买区禁追，仅回踩 13.60-13.85 才考虑(计划200股)"
+    }
+  },
+  "thermometers": [
+    {
+      "code": "000001",
+      "name": "上证指数",
+      "tx_code": "sh000001",
+      "source": "tencent",
+      "tradable": false,
+      "role_label": "大盘基准"
+    },
+    {
+      "code": "BK0727",
+      "name": "医疗服务指数",
+      "secid": "90.BK0727",
+      "source": "eastmoney",
+      "tradable": false,
+      "role_label": "行业温度计"
+    },
+    {
+      "code": "513310",
+      "name": "中韩半导体ETF",
+      "tx_code": "sh513310",
+      "source": "tencent",
+      "tradable": false,
+      "role_label": "情绪温度计·禁买"
+    },
+    {
+      "code": "588710",
+      "name": "科创半导体设备ETF",
+      "tx_code": "sh588710",
+      "source": "tencent",
+      "tradable": false,
+      "role_label": "情绪温度计·禁买"
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-12-14",
+      "title": "建设银行正式除权日",
+      "detail": "每股派 0.201 元，卸下红利税后观察贴权回踩机会",
+      "code": "601939"
+    },
+    {
+      "date": "2026-12-21",
+      "title": "九洲药业第四次临时股东大会",
+      "detail": "关注公司治理、业务订单预期及量能异动",
+      "code": "603456"
+    }
+  ],
+  "news_keywords": [
+    "九洲药业", "建设银行", "江苏金租", "千禾味业", "首旅酒店",
+    "医药", "医疗", "创新药", "CXO", "消费", "内需", "调味品", "酒店",
+    "红利", "高股息", "分红", "除权", "降准", "降息", "央行", "经济工作会议",
+    "半导体", "汇率", "人民币", "美联储"
+  ],
+  "holidays": [
+    "2026-01-01", "2026-01-02", "2026-02-16", "2026-02-17", "2026-02-18",
+    "2026-02-19", "2026-02-20", "2026-02-23", "2026-04-06", "2026-05-01",
+    "2026-05-04", "2026-05-05", "2026-06-19", "2026-09-25", "2026-10-01",
+    "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07",
+    "2027-01-01", "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10",
+    "2027-02-11", "2027-04-05", "2027-05-03", "2027-05-04", "2027-05-05",
+    "2027-06-09", "2027-09-15", "2027-10-01", "2027-10-04", "2027-10-05",
+    "2027-10-06", "2027-10-07"
+  ]
+}

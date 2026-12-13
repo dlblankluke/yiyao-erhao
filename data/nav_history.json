@@ -1,0 +1,40 @@
+{
+  "benchmarks_anchor": {
+    "sh000001": 3629.1,
+    "BK0727": 1262.63
+  },
+  "records": [
+    {
+      "date": "2026-12-11",
+      "is_anchor": true,
+      "total_assets": 30252.48,
+      "cash": 22442.48,
+      "market_value": 7810.0,
+      "position_ratio_pct": 25.82,
+      "fund_total_shares": 30252.48,
+      "nav": 1.0,
+      "daily_return_pct": 0.0,
+      "cum_return_pct": 0.0,
+      "cum_pnl_rmb": 0.0,
+      "sh_close": 3629.1,
+      "sh_cum_return_pct": 0.0,
+      "med_close": 1262.63,
+      "med_cum_return_pct": 0.0,
+      "alpha_pct": 0.0,
+      "drawdown_pct": 0.0,
+      "summary": "T=0 基准锚点（12-11 收盘，九洲正T后 500 股锁仓）"
+    }
+  ],
+  "summary_metrics": {
+    "cum_return_pct": 0.0,
+    "cum_pnl_rmb": 0.0,
+    "alpha_pct": 0.0,
+    "max_drawdown_pct": 0.0,
+    "t_profit_total": 0.0,
+    "swing_pnl_total": 27.5,
+    "win_rate_pct": null,
+    "discipline_score_pct": 100.0,
+    "total_trades": 0,
+    "closed_trades": 0
+  }
+}
