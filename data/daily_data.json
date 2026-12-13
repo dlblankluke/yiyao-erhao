@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 00:10:43",
+  "updated_at": "2026-12-14 00:57:43",
   "trading_date": "2026-12-14",
   "session_phase": "早盘竞价策略",
   "is_trading_day": true,
@@ -120,6 +120,9 @@
       "resist_zone": "15.85-15.87",
       "dev_support_pct": 0.64,
       "dev_resist_pct": -1.45,
+      "cost_bias_pct": -1.45,
+      "light": "green",
+      "light_badge": "🟢 绿灯 · 高性价比狙击/正T区",
       "ma5": 15.68,
       "ma10": 15.64,
       "ma20": 15.52,
@@ -142,6 +145,9 @@
       "resist_zone": "-",
       "dev_support_pct": 1.69,
       "dev_resist_pct": null,
+      "cost_bias_pct": null,
+      "light": "red",
+      "light_badge": "🔴 红灯 · 纪律禁买区",
       "ma5": 12.03,
       "ma10": 12.16,
       "ma20": 12.31,
@@ -164,11 +170,14 @@
       "resist_zone": "-",
       "dev_support_pct": 1.78,
       "dev_resist_pct": null,
+      "cost_bias_pct": 16.13,
+      "light": "red",
+      "light_badge": "🔴 红灯 · 纪律禁买区",
       "ma5": 7.93,
       "ma10": 7.85,
       "ma20": 7.75,
       "ma60": 7.27,
-      "badge": "高位禁追",
+      "badge": "🔴 纪律禁买",
       "badge_tone": "danger"
     },
     {
@@ -186,11 +195,14 @@
       "resist_zone": "-",
       "dev_support_pct": 6.21,
       "dev_resist_pct": null,
+      "cost_bias_pct": 8.45,
+      "light": "red",
+      "light_badge": "🔴 红灯 · 纪律禁买区",
       "ma5": 7.22,
       "ma10": 6.96,
       "ma20": 6.83,
       "ma60": 7.11,
-      "badge": "高位禁追",
+      "badge": "🔴 纪律禁买",
       "badge_tone": "danger"
     },
     {
@@ -208,11 +220,14 @@
       "resist_zone": "-",
       "dev_support_pct": 8.74,
       "dev_resist_pct": null,
+      "cost_bias_pct": null,
+      "light": "red",
+      "light_badge": "🔴 红灯 · 纪律禁买区",
       "ma5": 14.43,
       "ma10": 13.82,
       "ma20": 13.58,
       "ma60": 12.34,
-      "badge": "高位禁追",
+      "badge": "🔴 纪律禁买",
       "badge_tone": "danger"
     },
     {
@@ -307,6 +322,286 @@
   "strategy": {
     "date": "2026-12-14",
     "global_tone": "positive",
+    "tdx_assessments": {
+      "603456": {
+        "code": "603456",
+        "source": "manual",
+        "updated_at": "2026-12-11",
+        "light": "green",
+        "light_badge": "🟢 绿灯 · 高性价比狙击/正T区",
+        "light_action": "三指标健康共振且贴近成本/支撑，10:00 后缩量止跌按计划执行",
+        "light_tone": "positive",
+        "resonance_score": 105,
+        "red_triggers": [],
+        "feilong": {
+          "bo": 43.63,
+          "duan": 41.43,
+          "s_signal": false,
+          "is_bullish": true,
+          "direction": "多头金叉/上行",
+          "zone": "黄金进攻区",
+          "veto_new_buy": false,
+          "score": 35,
+          "tone": "positive",
+          "advice": "安全且有向上空间，金叉状态下给予高优先级进攻分"
+        },
+        "kongpan": {
+          "degree": 100.0,
+          "level": 76.53,
+          "trend": "rising",
+          "trend_label": "上升",
+          "decline_days": 0,
+          "intraday_zero": false,
+          "status": "控盘企稳回升",
+          "label": "主力蓄势，具备波段启动基础",
+          "is_deep_lock": false,
+          "is_steady": true,
+          "is_loose": false,
+          "score": 25,
+          "tone": "positive"
+        },
+        "zhuoyao": {
+          "hot": 36.67,
+          "retail": -36.67,
+          "main_cost": 15.85,
+          "cap_status": "主力净控筹（健康）",
+          "capital_healthy": true,
+          "capital_reversal": false,
+          "cap_tone": "positive",
+          "cost_bias_pct": -1.45,
+          "cushion_label": "极厚安全垫",
+          "cushion_detail": "现价压在主力成本下方，下杀空间有限，适合底仓持有或深坑正T",
+          "cushion_tone": "positive",
+          "cost_veto": false,
+          "score": 45
+        }
+      },
+      "601939": {
+        "code": "601939",
+        "source": "manual",
+        "updated_at": "2026-12-11",
+        "light": "red",
+        "light_badge": "🔴 红灯 · 纪律禁买区",
+        "light_action": "管住手，严禁追高",
+        "light_tone": "danger",
+        "resonance_score": 0,
+        "red_triggers": [
+          "09:25 现价 12.04 高于禁追上限 11.88（偏离买点）"
+        ],
+        "feilong": {
+          "bo": null,
+          "duan": null,
+          "s_signal": false,
+          "is_bullish": null,
+          "direction": "方向待录入",
+          "zone": "待录入",
+          "veto_new_buy": false,
+          "score": 0,
+          "tone": "muted",
+          "advice": "待盘后录入《飞龙在天S》数值"
+        },
+        "kongpan": {
+          "degree": null,
+          "level": null,
+          "trend": "flat",
+          "trend_label": "走平",
+          "decline_days": 0,
+          "intraday_zero": false,
+          "status": "待录入",
+          "label": "待盘后录入《主力控盘监控》",
+          "is_deep_lock": false,
+          "is_steady": null,
+          "is_loose": false,
+          "score": 0,
+          "tone": "muted"
+        },
+        "zhuoyao": {
+          "hot": null,
+          "retail": null,
+          "main_cost": null,
+          "cap_status": "资金方向待录入",
+          "capital_healthy": null,
+          "capital_reversal": false,
+          "cap_tone": "muted",
+          "cost_bias_pct": null,
+          "cushion_label": "阶段成本待录入",
+          "cushion_detail": "暂无阶段成本基准",
+          "cushion_tone": "muted",
+          "cost_veto": false,
+          "score": 0
+        }
+      },
+      "600901": {
+        "code": "600901",
+        "source": "manual",
+        "updated_at": "2026-12-11",
+        "light": "red",
+        "light_badge": "🔴 红灯 · 纪律禁买区",
+        "light_action": "管住手，严禁追高",
+        "light_tone": "danger",
+        "resonance_score": -110,
+        "red_triggers": [
+          "《飞龙在天S》亮红色 S 信号",
+          "《飞龙在天S》波值 92.86 > 85 极度超买",
+          "成本乖离率 +16.13% > +10%（严重偏离主力老本）",
+          "主力撤手/派发风险（盘中分时控盘归零），禁止抄底接飞刀",
+          "09:25 现价 7.99 高于禁追上限 7.88（偏离买点）"
+        ],
+        "feilong": {
+          "bo": 92.86,
+          "duan": 92.88,
+          "s_signal": true,
+          "is_bullish": false,
+          "direction": "空头死叉/回调",
+          "zone": "极度超买/钝化预警区",
+          "veto_new_buy": true,
+          "score": -50,
+          "tone": "danger",
+          "advice": "触发新开仓一票否决，严禁追高，仅等回踩支撑带再评估"
+        },
+        "kongpan": {
+          "degree": 100.0,
+          "level": 377.76,
+          "trend": "shrinking",
+          "trend_label": "萎缩",
+          "decline_days": 0,
+          "intraday_zero": true,
+          "status": "控盘松动预警",
+          "label": "主力撤手/派发风险（盘中分时控盘归零），禁止抄底接飞刀",
+          "is_deep_lock": true,
+          "is_steady": false,
+          "is_loose": true,
+          "score": -35,
+          "tone": "danger"
+        },
+        "zhuoyao": {
+          "hot": 73.07,
+          "retail": -73.07,
+          "main_cost": 6.88,
+          "cap_status": "主力净控筹（健康）",
+          "capital_healthy": true,
+          "capital_reversal": false,
+          "cap_tone": "positive",
+          "cost_bias_pct": 16.13,
+          "cushion_label": "严重偏离主力老本(>15%)",
+          "cushion_detail": "获利盘兑现风险极大，强制禁止追高，仅等回踩10/20日线消化乖离",
+          "cushion_tone": "danger",
+          "cost_veto": true,
+          "score": -25
+        }
+      },
+      "603027": {
+        "code": "603027",
+        "source": "manual",
+        "updated_at": "2026-12-11",
+        "light": "red",
+        "light_badge": "🔴 红灯 · 纪律禁买区",
+        "light_action": "管住手，严禁追高",
+        "light_tone": "danger",
+        "resonance_score": 5,
+        "red_triggers": [
+          "09:25 现价 7.70 高于禁追上限 7.25（偏离买点）"
+        ],
+        "feilong": {
+          "bo": null,
+          "duan": null,
+          "s_signal": false,
+          "is_bullish": null,
+          "direction": "方向待录入",
+          "zone": "待录入",
+          "veto_new_buy": false,
+          "score": 0,
+          "tone": "muted",
+          "advice": "待盘后录入《飞龙在天S》数值"
+        },
+        "kongpan": {
+          "degree": null,
+          "level": null,
+          "trend": "flat",
+          "trend_label": "走平",
+          "decline_days": 0,
+          "intraday_zero": false,
+          "status": "待录入",
+          "label": "待盘后录入《主力控盘监控》",
+          "is_deep_lock": false,
+          "is_steady": null,
+          "is_loose": false,
+          "score": 0,
+          "tone": "muted"
+        },
+        "zhuoyao": {
+          "hot": null,
+          "retail": null,
+          "main_cost": 7.1,
+          "cap_status": "资金方向待录入",
+          "capital_healthy": null,
+          "capital_reversal": false,
+          "cap_tone": "muted",
+          "cost_bias_pct": 8.45,
+          "cushion_label": "轻度偏离成本",
+          "cushion_detail": "有一定浮盈抛压，等待回踩均线再评估",
+          "cushion_tone": "warning",
+          "cost_veto": false,
+          "score": 5
+        }
+      },
+      "600258": {
+        "code": "600258",
+        "source": "manual",
+        "updated_at": "2026-12-11",
+        "light": "red",
+        "light_badge": "🔴 红灯 · 纪律禁买区",
+        "light_action": "管住手，严禁追高",
+        "light_tone": "danger",
+        "resonance_score": -50,
+        "red_triggers": [
+          "《飞龙在天S》波值 90.00 > 85 极度超买",
+          "09:25 现价 15.06 高于禁追上限 13.85（偏离买点）"
+        ],
+        "feilong": {
+          "bo": 90.0,
+          "duan": 90.0,
+          "s_signal": false,
+          "is_bullish": true,
+          "direction": "多头金叉/上行",
+          "zone": "极度超买/钝化预警区",
+          "veto_new_buy": true,
+          "score": -50,
+          "tone": "danger",
+          "advice": "触发新开仓一票否决，严禁追高，仅等回踩支撑带再评估"
+        },
+        "kongpan": {
+          "degree": null,
+          "level": null,
+          "trend": "flat",
+          "trend_label": "走平",
+          "decline_days": 0,
+          "intraday_zero": false,
+          "status": "待录入",
+          "label": "待盘后录入《主力控盘监控》",
+          "is_deep_lock": false,
+          "is_steady": null,
+          "is_loose": false,
+          "score": 0,
+          "tone": "muted"
+        },
+        "zhuoyao": {
+          "hot": null,
+          "retail": null,
+          "main_cost": null,
+          "cap_status": "资金方向待录入",
+          "capital_healthy": null,
+          "capital_reversal": false,
+          "cap_tone": "muted",
+          "cost_bias_pct": null,
+          "cushion_label": "阶段成本待录入",
+          "cushion_detail": "暂无阶段成本基准",
+          "cushion_tone": "muted",
+          "cost_veto": false,
+          "score": 0
+        }
+      }
+    },
     "pharma": {
       "code": "603456",
       "name": "九洲药业",
@@ -318,9 +613,62 @@
       "status": "中枢震荡·耐心盯盘",
       "tone": "neutral",
       "actions": [
-        "现价 15.62 元位于 15.52-15.85 箱体中枢（飞龙波43.63/段41.43）。",
+        "现价 15.62 元位于 15.52-15.85 箱体中枢（飞龙 黄金进攻区 · 控盘企稳回升 · 成本乖离 -1.45%（极厚安全垫））。",
         "双向预案：急杀回踩 15.40-15.52 且 10:00 后缩量止跌，复刻 300 股正T；无坑则持 500 股老仓锁仓，拉升至 15.85+ 盯换手。"
-      ]
+      ],
+      "tdx_assessment": {
+        "code": "603456",
+        "source": "manual",
+        "updated_at": "2026-12-11",
+        "light": "green",
+        "light_badge": "🟢 绿灯 · 高性价比狙击/正T区",
+        "light_action": "三指标健康共振且贴近成本/支撑，10:00 后缩量止跌按计划执行",
+        "light_tone": "positive",
+        "resonance_score": 105,
+        "red_triggers": [],
+        "feilong": {
+          "bo": 43.63,
+          "duan": 41.43,
+          "s_signal": false,
+          "is_bullish": true,
+          "direction": "多头金叉/上行",
+          "zone": "黄金进攻区",
+          "veto_new_buy": false,
+          "score": 35,
+          "tone": "positive",
+          "advice": "安全且有向上空间，金叉状态下给予高优先级进攻分"
+        },
+        "kongpan": {
+          "degree": 100.0,
+          "level": 76.53,
+          "trend": "rising",
+          "trend_label": "上升",
+          "decline_days": 0,
+          "intraday_zero": false,
+          "status": "控盘企稳回升",
+          "label": "主力蓄势，具备波段启动基础",
+          "is_deep_lock": false,
+          "is_steady": true,
+          "is_loose": false,
+          "score": 25,
+          "tone": "positive"
+        },
+        "zhuoyao": {
+          "hot": 36.67,
+          "retail": -36.67,
+          "main_cost": 15.85,
+          "cap_status": "主力净控筹（健康）",
+          "capital_healthy": true,
+          "capital_reversal": false,
+          "cap_tone": "positive",
+          "cost_bias_pct": -1.45,
+          "cushion_label": "极厚安全垫",
+          "cushion_detail": "现价压在主力成本下方，下杀空间有限，适合底仓持有或深坑正T",
+          "cushion_tone": "positive",
+          "cost_veto": false,
+          "score": 45
+        }
+      }
     },
     "dividend": {
       "headline": "优先盯防 建设银行（601939），另一只自动锁定观望",
@@ -331,24 +679,138 @@
           "name": "建设银行",
           "price": 12.04,
           "chg_pct": 0.5,
-          "decision": "高出狙击区 +1.69% · 严禁追高",
-          "tone": "warning",
+          "decision": "管住手，严禁追高（红灯一票否决）",
+          "tone": "danger",
           "rec_shares": 0,
           "est_amount": 0.0,
-          "detail": "死守回踩 11.60-11.84（MA10=12.16 / MA20=12.31），不到位空仓等。",
-          "score": 38.31
+          "detail": "触发红灯：09:25 现价 12.04 高于禁追上限 11.88（偏离买点）。死守回踩 11.60-11.84（MA10=12.16 / MA20=12.31）。",
+          "score": -50,
+          "tdx_assessment": {
+            "code": "601939",
+            "source": "manual",
+            "updated_at": "2026-12-11",
+            "light": "red",
+            "light_badge": "🔴 红灯 · 纪律禁买区",
+            "light_action": "管住手，严禁追高",
+            "light_tone": "danger",
+            "resonance_score": 0,
+            "red_triggers": [
+              "09:25 现价 12.04 高于禁追上限 11.88（偏离买点）"
+            ],
+            "feilong": {
+              "bo": null,
+              "duan": null,
+              "s_signal": false,
+              "is_bullish": null,
+              "direction": "方向待录入",
+              "zone": "待录入",
+              "veto_new_buy": false,
+              "score": 0,
+              "tone": "muted",
+              "advice": "待盘后录入《飞龙在天S》数值"
+            },
+            "kongpan": {
+              "degree": null,
+              "level": null,
+              "trend": "flat",
+              "trend_label": "走平",
+              "decline_days": 0,
+              "intraday_zero": false,
+              "status": "待录入",
+              "label": "待盘后录入《主力控盘监控》",
+              "is_deep_lock": false,
+              "is_steady": null,
+              "is_loose": false,
+              "score": 0,
+              "tone": "muted"
+            },
+            "zhuoyao": {
+              "hot": null,
+              "retail": null,
+              "main_cost": null,
+              "cap_status": "资金方向待录入",
+              "capital_healthy": null,
+              "capital_reversal": false,
+              "cap_tone": "muted",
+              "cost_bias_pct": null,
+              "cushion_label": "阶段成本待录入",
+              "cushion_detail": "暂无阶段成本基准",
+              "cushion_tone": "muted",
+              "cost_veto": false,
+              "score": 0
+            }
+          }
         },
         {
           "code": "600901",
           "name": "江苏金租",
           "price": 7.99,
           "chg_pct": 1.65,
-          "decision": "高出狙击区 +1.78% · 严禁追高（飞龙超买S信号）",
-          "tone": "warning",
+          "decision": "管住手，严禁追高（红灯一票否决）",
+          "tone": "danger",
           "rec_shares": 0,
           "est_amount": 0.0,
-          "detail": "死守回踩 7.75-7.85（MA10=7.85 / MA20=7.75），不到位空仓等。",
-          "score": 38.22
+          "detail": "触发红灯：《飞龙在天S》亮红色 S 信号；《飞龙在天S》波值 92.86 > 85 极度超买；成本乖离率 +16.13% > +10%（严重偏离主力老本）；主力撤手/派发风险（盘中分时控盘归零），禁止抄底接飞刀；09:25 现价 7.99 高于禁追上限 7.88（偏离买点）。死守回踩 7.75-7.85（MA10=7.85 / MA20=7.75）。",
+          "score": -160,
+          "tdx_assessment": {
+            "code": "600901",
+            "source": "manual",
+            "updated_at": "2026-12-11",
+            "light": "red",
+            "light_badge": "🔴 红灯 · 纪律禁买区",
+            "light_action": "管住手，严禁追高",
+            "light_tone": "danger",
+            "resonance_score": -110,
+            "red_triggers": [
+              "《飞龙在天S》亮红色 S 信号",
+              "《飞龙在天S》波值 92.86 > 85 极度超买",
+              "成本乖离率 +16.13% > +10%（严重偏离主力老本）",
+              "主力撤手/派发风险（盘中分时控盘归零），禁止抄底接飞刀",
+              "09:25 现价 7.99 高于禁追上限 7.88（偏离买点）"
+            ],
+            "feilong": {
+              "bo": 92.86,
+              "duan": 92.88,
+              "s_signal": true,
+              "is_bullish": false,
+              "direction": "空头死叉/回调",
+              "zone": "极度超买/钝化预警区",
+              "veto_new_buy": true,
+              "score": -50,
+              "tone": "danger",
+              "advice": "触发新开仓一票否决，严禁追高，仅等回踩支撑带再评估"
+            },
+            "kongpan": {
+              "degree": 100.0,
+              "level": 377.76,
+              "trend": "shrinking",
+              "trend_label": "萎缩",
+              "decline_days": 0,
+              "intraday_zero": true,
+              "status": "控盘松动预警",
+              "label": "主力撤手/派发风险（盘中分时控盘归零），禁止抄底接飞刀",
+              "is_deep_lock": true,
+              "is_steady": false,
+              "is_loose": true,
+              "score": -35,
+              "tone": "danger"
+            },
+            "zhuoyao": {
+              "hot": 73.07,
+              "retail": -73.07,
+              "main_cost": 6.88,
+              "cap_status": "主力净控筹（健康）",
+              "capital_healthy": true,
+              "capital_reversal": false,
+              "cap_tone": "positive",
+              "cost_bias_pct": 16.13,
+              "cushion_label": "严重偏离主力老本(>15%)",
+              "cushion_detail": "获利盘兑现风险极大，强制禁止追高，仅等回踩10/20日线消化乖离",
+              "cushion_tone": "danger",
+              "cost_veto": true,
+              "score": -25
+            }
+          }
         }
       ]
     },
@@ -363,7 +825,62 @@
           "decision": "严禁追高，继续空仓熬买点",
           "tone": "danger",
           "rec_shares": 0,
-          "detail": "现价 7.70 高于狙击上限 7.25（偏离 +6.21%），绝不追高接飞刀！"
+          "detail": "现价 7.70 高于狙击上限 7.25（偏离 +6.21%），绝不追高接飞刀！",
+          "tdx_assessment": {
+            "code": "603027",
+            "source": "manual",
+            "updated_at": "2026-12-11",
+            "light": "red",
+            "light_badge": "🔴 红灯 · 纪律禁买区",
+            "light_action": "管住手，严禁追高",
+            "light_tone": "danger",
+            "resonance_score": 5,
+            "red_triggers": [
+              "09:25 现价 7.70 高于禁追上限 7.25（偏离买点）"
+            ],
+            "feilong": {
+              "bo": null,
+              "duan": null,
+              "s_signal": false,
+              "is_bullish": null,
+              "direction": "方向待录入",
+              "zone": "待录入",
+              "veto_new_buy": false,
+              "score": 0,
+              "tone": "muted",
+              "advice": "待盘后录入《飞龙在天S》数值"
+            },
+            "kongpan": {
+              "degree": null,
+              "level": null,
+              "trend": "flat",
+              "trend_label": "走平",
+              "decline_days": 0,
+              "intraday_zero": false,
+              "status": "待录入",
+              "label": "待盘后录入《主力控盘监控》",
+              "is_deep_lock": false,
+              "is_steady": null,
+              "is_loose": false,
+              "score": 0,
+              "tone": "muted"
+            },
+            "zhuoyao": {
+              "hot": null,
+              "retail": null,
+              "main_cost": 7.1,
+              "cap_status": "资金方向待录入",
+              "capital_healthy": null,
+              "capital_reversal": false,
+              "cap_tone": "muted",
+              "cost_bias_pct": 8.45,
+              "cushion_label": "轻度偏离成本",
+              "cushion_detail": "有一定浮盈抛压，等待回踩均线再评估",
+              "cushion_tone": "warning",
+              "cost_veto": false,
+              "score": 5
+            }
+          }
         },
         {
           "code": "600258",
@@ -374,7 +891,63 @@
           "decision": "严禁追高，继续空仓熬买点",
           "tone": "danger",
           "rec_shares": 0,
-          "detail": "现价 15.06 高于狙击上限 13.85（偏离 +8.74%），绝不追高接飞刀！"
+          "detail": "现价 15.06 高于狙击上限 13.85（偏离 +8.74%），绝不追高接飞刀！",
+          "tdx_assessment": {
+            "code": "600258",
+            "source": "manual",
+            "updated_at": "2026-12-11",
+            "light": "red",
+            "light_badge": "🔴 红灯 · 纪律禁买区",
+            "light_action": "管住手，严禁追高",
+            "light_tone": "danger",
+            "resonance_score": -50,
+            "red_triggers": [
+              "《飞龙在天S》波值 90.00 > 85 极度超买",
+              "09:25 现价 15.06 高于禁追上限 13.85（偏离买点）"
+            ],
+            "feilong": {
+              "bo": 90.0,
+              "duan": 90.0,
+              "s_signal": false,
+              "is_bullish": true,
+              "direction": "多头金叉/上行",
+              "zone": "极度超买/钝化预警区",
+              "veto_new_buy": true,
+              "score": -50,
+              "tone": "danger",
+              "advice": "触发新开仓一票否决，严禁追高，仅等回踩支撑带再评估"
+            },
+            "kongpan": {
+              "degree": null,
+              "level": null,
+              "trend": "flat",
+              "trend_label": "走平",
+              "decline_days": 0,
+              "intraday_zero": false,
+              "status": "待录入",
+              "label": "待盘后录入《主力控盘监控》",
+              "is_deep_lock": false,
+              "is_steady": null,
+              "is_loose": false,
+              "score": 0,
+              "tone": "muted"
+            },
+            "zhuoyao": {
+              "hot": null,
+              "retail": null,
+              "main_cost": null,
+              "cap_status": "资金方向待录入",
+              "capital_healthy": null,
+              "capital_reversal": false,
+              "cap_tone": "muted",
+              "cost_bias_pct": null,
+              "cushion_label": "阶段成本待录入",
+              "cushion_detail": "暂无阶段成本基准",
+              "cushion_tone": "muted",
+              "cost_veto": false,
+              "score": 0
+            }
+          }
         }
       ]
     },
@@ -403,51 +976,58 @@
     ],
     "news_highlights": [
       {
-        "time": "2026-12-13 22:24:18",
-        "text": "【湖南省政府投资基金爱尔眼科产业链子基金备案落地】12月12日，记者获悉，湖南省政府投资基金爱尔眼科产业链子基金近日完成中基协备案。这是湖南省政府投资基金与产业龙头的又一次深度携手，将有力推动湖南眼健康与医疗科技产业提质增效、集聚发展。眼健康医疗科技是湖南生命健康领域重点发展方向，目前湖南在医疗器械、生物医药、智慧医疗等领域已经形成坚实产业基础。本次设立的爱尔眼科产业链子基金规模10亿元，重点投向眼健康与视光科学赛道的医疗器械、医用装备、创新生物医药、医疗硬科技等科创制造企业，覆盖产业链上游核心技术、中游关键产品设备、下游创新应用等关键环节，紧密结合本土产业优势，推动湖南眼健康医疗科技产业聚链成群、集群成势。（上证报）",
-        "url": "https://finance.sina.cn/7x24/2026-12-13/detail-inkczesv2020251.d.html",
+        "time": "2026-12-14 00:52:23",
+        "text": "【以军袭击加沙地带多地 致多人伤亡】据巴勒斯坦方面当地时间13日消息，医疗部门消息人士表示，以军当天在加沙地带中部的代尔拜拉赫，以及加沙地带南部的汗尤尼斯马瓦西地区等地实施枪击和炮击，造成多名巴勒斯坦人伤亡，其中死者包含一名女童。目前以色列方面对此尚无回应。（央视新闻）",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkzc4917225.d.html",
         "matched_keywords": [
-          "医药",
           "医疗"
         ],
         "is_priority": true
       },
       {
-        "time": "2026-12-13 22:16:34",
-        "text": "国盛证券有限责任公司恢复跟踪京沪高速铁路股份有限公司，评级为买进，目标价5.89元人民币。",
-        "url": "https://finance.sina.cn/7x24/2026-12-13/detail-inkczesv2016226.d.html",
+        "time": "2026-12-14 00:21:35",
+        "text": "美联储卡什卡利：网络风险是美联储当前最关注的问题。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyz3327662.d.html",
         "matched_keywords": [
-          "人民币"
+          "美联储"
         ],
         "is_priority": true
       },
       {
-        "time": "2026-12-14 00:07:13",
-        "text": "美国国务卿鲁比奥：已与乌兹别克斯坦总统讨论关键矿产问题。",
-        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1937272.d.html",
-        "matched_keywords": [],
-        "is_priority": false
+        "time": "2026-12-14 00:19:20",
+        "text": "美联储卡什卡利：未看到人工智能泡沫的迹象。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkzc4898799.d.html",
+        "matched_keywords": [
+          "美联储"
+        ],
+        "is_priority": true
       },
       {
-        "time": "2026-12-14 00:02:21",
-        "text": "沙特国防大臣将请求特朗普缓和与伊朗的紧张关系。",
-        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkzc4890813.d.html",
-        "matched_keywords": [],
-        "is_priority": false
+        "time": "2026-12-14 00:17:45",
+        "text": "美联储卡什卡利：相信国会重视美联储的独立性。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkzc4898115.d.html",
+        "matched_keywords": [
+          "美联储"
+        ],
+        "is_priority": true
       },
       {
-        "time": "2026-12-14 00:01:48",
-        "text": "沙特国防大臣将会见美国总统特朗普，讨论伊朗问题。",
-        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1934579.d.html",
-        "matched_keywords": [],
-        "is_priority": false
+        "time": "2026-12-14 00:16:20",
+        "text": "美联储卡什卡利：各地区联邦储备银行行长并未收到特朗普的邮件。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1941368.d.html",
+        "matched_keywords": [
+          "美联储"
+        ],
+        "is_priority": true
       },
       {
-        "time": "2026-12-14 00:01:36",
-        "text": "美国国务卿鲁比奥：与乌兹别克斯坦总统讨论了核能问题。",
-        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1934476.d.html",
-        "matched_keywords": [],
-        "is_priority": false
+        "time": "2026-12-14 00:15:55",
+        "text": "美联储卡什卡利：美联储关注美国经济的长期成功。",
+        "url": "https://finance.sina.cn/7x24/2026-12-14/detail-inkczkyt1941181.d.html",
+        "matched_keywords": [
+          "美联储"
+        ],
+        "is_priority": true
       }
     ],
     "announcements": [
@@ -500,9 +1080,13 @@
       "updated_at": "2026-12-11",
       "feilong_bo": 43.63,
       "feilong_duan": 41.43,
-      "feilong_note": "多头金叉·20-60黄金进攻区",
+      "feilong_s_signal": false,
+      "feilong_note": "多头金叉·25-65黄金进攻区",
       "kongpan_level": 76.53,
       "kongpan_degree": 100.0,
+      "kongpan_trend": "rising",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
       "kongpan_note": "企稳回升",
       "zhuoyao_hot": 36.67,
       "zhuoyao_retail": -36.67,
@@ -512,9 +1096,13 @@
       "updated_at": "2026-12-11",
       "feilong_bo": null,
       "feilong_duan": null,
+      "feilong_s_signal": false,
       "feilong_note": "纯血压舱石·12-14除权",
       "kongpan_level": null,
       "kongpan_degree": null,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
       "kongpan_note": "待盘后录入",
       "zhuoyao_hot": null,
       "zhuoyao_retail": null,
@@ -524,9 +1112,13 @@
       "updated_at": "2026-12-11",
       "feilong_bo": 92.86,
       "feilong_duan": 92.88,
+      "feilong_s_signal": true,
       "feilong_note": "极度超买·亮红色S信号",
       "kongpan_level": 377.76,
       "kongpan_degree": 100.0,
+      "kongpan_trend": "shrinking",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": true,
       "kongpan_note": "中线高控盘但午后分时归零(0.00)",
       "zhuoyao_hot": 73.07,
       "zhuoyao_retail": -73.07,
@@ -536,9 +1128,13 @@
       "updated_at": "2026-12-11",
       "feilong_bo": null,
       "feilong_duan": null,
+      "feilong_s_signal": false,
       "feilong_note": "周线主升启动",
       "kongpan_level": null,
       "kongpan_degree": null,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
       "kongpan_note": "待盘后录入",
       "zhuoyao_hot": null,
       "zhuoyao_retail": null,
@@ -549,9 +1145,13 @@
       "updated_at": "2026-12-11",
       "feilong_bo": 90.0,
       "feilong_duan": 90.0,
+      "feilong_s_signal": false,
       "feilong_note": "90+超买区禁追",
       "kongpan_level": null,
       "kongpan_degree": null,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
       "kongpan_note": "待盘后录入",
       "zhuoyao_hot": null,
       "zhuoyao_retail": null,
