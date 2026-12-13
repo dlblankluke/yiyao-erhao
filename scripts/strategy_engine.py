@@ -7,6 +7,7 @@ import math
 from typing import Any, Dict, List, Optional
 
 from portfolio_math import compute_portfolio_snapshot
+from tdx_engine import evaluate_stock_tdx
 
 
 def _pct_diff(price: float, ref: Optional[float]) -> Optional[float]:
@@ -41,19 +42,23 @@ def build_monitoring_matrix(
     stocks_cfg = config.get("stocks", {})
     tdx_map = ledger.get("tdx_indicators", {})
 
+    holdings = ledger.get("holdings", {})
+
     for code, meta in stocks_cfg.items():
         q = quotes.get(code, {})
         ma = mas.get(code, {})
         tdx = tdx_map.get(code, {})
         price = float(q.get("price") or ma.get("last_close") or 0.0)
+        is_held = code in holdings and int(holdings[code].get("total_shares", 0)) > 0
+        tdx_eval = evaluate_stock_tdx(code, price, meta, tdx, today_date, is_held=is_held)
         sup_low = float(meta.get("support_low", 0.0))
         sup_high = float(meta.get("support_high", 0.0))
         res_low = meta.get("resist_low")
         res_high = meta.get("resist_high")
         ex_date = meta.get("ex_dividend_date")
 
-        # Deviation vs target support upper bound (or midpoint)
-        target_ref = sup_high if meta["role"] != "pharma_core" else sup_high
+        # Deviation vs target support upper bound
+        target_ref = sup_high
         dev_support = _pct_diff(price, target_ref)
         dev_resist = _pct_diff(price, float(res_low)) if res_low else None
 
@@ -65,14 +70,11 @@ def build_monitoring_matrix(
         elif ex_date and today_date == ex_date:
             badge = "今日除权·看贴权"
             badge_tone = "warning"
-        elif meta.get("no_chase_above") and price > float(meta["no_chase_above"]):
-            badge = "高位禁追"
-            badge_tone = "danger"
-        elif tdx.get("feilong_bo") is not None and float(tdx["feilong_bo"]) >= 88 and price > sup_high:
-            badge = "超买禁追"
+        elif tdx_eval["light"] == "red":
+            badge = "🔴 纪律禁买"
             badge_tone = "danger"
         elif sup_low <= price <= sup_high:
-            badge = "踩支撑待观察"
+            badge = "🟢 踩支撑可狙击" if tdx_eval["light"] == "green" else "踩支撑待观察"
             badge_tone = "positive"
         elif res_low and price >= float(res_low):
             badge = "逼近压力区"
@@ -97,6 +99,9 @@ def build_monitoring_matrix(
                 "resist_zone": f"{res_low:.2f}-{res_high:.2f}" if res_low and res_high else "-",
                 "dev_support_pct": dev_support,
                 "dev_resist_pct": dev_resist,
+                "cost_bias_pct": tdx_eval["zhuoyao"]["cost_bias_pct"],
+                "light": tdx_eval["light"],
+                "light_badge": tdx_eval["light_badge"],
                 "ma5": ma.get("ma5"),
                 "ma10": ma.get("ma10"),
                 "ma20": ma.get("ma20"),
@@ -159,11 +164,29 @@ def generate_daily_strategy(
     tdx_map = ledger.get("tdx_indicators", {})
     sentiment = global_info.get("sentiment", {})
 
+    # Pre-compute TDX three-indicator resonance assessments for all 5 core stocks
+    tdx_assessments: Dict[str, Dict[str, Any]] = {}
+    for code, meta in stocks_cfg.items():
+        q = quotes.get(code, {})
+        ma = mas.get(code, {})
+        h = holdings.get(code, {})
+        is_held = int(h.get("total_shares", 0)) > 0
+        px = float(q.get("price") or h.get("last_price") or ma.get("last_close") or 0.0)
+        tdx_assessments[code] = evaluate_stock_tdx(
+            code=code,
+            price=px,
+            meta=meta,
+            tdx_raw=tdx_map.get(code, {}),
+            today_date=today_date,
+            is_held=is_held,
+        )
+
     # 1. Pharma Core: 九洲药业 (603456)
     jz_meta = stocks_cfg["603456"]
     jz_q = quotes.get("603456", {})
     jz_ma = mas.get("603456", {})
     jz_tdx = tdx_map.get("603456", {})
+    jz_eval = tdx_assessments["603456"]
     jz_hold = holdings.get("603456", {})
     jz_price = float(jz_q.get("price") or jz_hold.get("last_price") or 15.62)
     jz_chg = float(jz_q.get("chg_pct", 0.0))
@@ -173,11 +196,21 @@ def generate_daily_strategy(
     t_shares = min(int(jz_meta.get("t_shares", 300)), jz_sellable)
 
     pharma_actions: List[str] = []
-    if jz_total == 0:
+    if jz_eval["light"] == "red":
+        pharma_status = "🔴 红灯 · 纪律禁买/高抛观察"
+        pharma_tone = "danger"
+        pharma_actions.append(f"触发红灯禁买：{'；'.join(jz_eval['red_triggers'])}。")
+        pharma_actions.append("管住手严禁追高加仓；若持有老仓可逢冲高滞涨做差价落袋。")
+    elif jz_total == 0:
         pharma_status = "空仓观察"
         pharma_tone = "neutral"
         pharma_actions.append("当前未持仓，若10:00后缩量回踩 15.35-15.52 元企稳，可按底仓计划低吸。")
     else:
+        bias_txt = (
+            f"成本乖离 {jz_eval['zhuoyao']['cost_bias_pct']:+.2f}%（{jz_eval['zhuoyao']['cushion_label']}）"
+            if jz_eval["zhuoyao"]["cost_bias_pct"] is not None
+            else ""
+        )
         if jz_sellable < 100:
             pharma_status = "T+1锁定中"
             pharma_tone = "warning"
@@ -186,7 +219,7 @@ def generate_daily_strategy(
             pharma_status = "冲刺压力区·盯换手"
             pharma_tone = "positive"
             pharma_actions.append(
-                f"现价 {jz_price:.2f} 元逼近/站上 15.85-15.87 核心阻力（主力成本 {jz_tdx.get('main_cost', 15.85)} + MA60 {jz_ma.get('ma60') or 15.87}）。"
+                f"现价 {jz_price:.2f} 元逼近/站上 15.85-15.87 核心阻力（主力成本 {jz_tdx.get('main_cost', 15.85)} + MA60 {jz_ma.get('ma60') or 15.87}），{bias_txt}。"
             )
             pharma_actions.append(
                 f"核心判断：若盘中放量（换手 >= {jz_meta['breakout_turnover_min']}%）有效站稳 15.87，则 {jz_sellable} 股锁仓吃主升；若缩量冲高滞涨，可提前挂 15.85-15.95 元卖 {t_shares} 股老仓高抛做差价。"
@@ -198,7 +231,7 @@ def generate_daily_strategy(
             if can_t_shares >= 100:
                 target_sell = round(max(jz_price + 0.25, 15.65), 2)
                 pharma_actions.append(
-                    f"竞价/现价 {jz_price:.2f} 元（{jz_chg:+.2f}%）回落至 15.35-15.52 强支撑带（MA20={jz_ma.get('ma20') or 15.52}）。"
+                    f"竞价/现价 {jz_price:.2f} 元（{jz_chg:+.2f}%）回落至 15.35-15.52 强支撑带（MA20={jz_ma.get('ma20') or 15.52}），{bias_txt}。"
                 )
                 pharma_actions.append(
                     f"执行剧本：09:30-10:00 管住手只看承接；10:00 后缩量止跌未放量破位 15.33，可用 {can_t_shares} 股机动正T（预算约 {can_t_shares*jz_price:.0f} 元）。买入成交后立即提前挂卖 {can_t_shares} 股老仓于 {target_sell:.2f}-15.85 元抢占时间优先队列！"
@@ -209,7 +242,7 @@ def generate_daily_strategy(
             pharma_status = "中枢震荡·耐心盯盘"
             pharma_tone = "neutral"
             pharma_actions.append(
-                f"现价 {jz_price:.2f} 元位于 15.52-15.85 箱体中枢（飞龙波{jz_tdx.get('feilong_bo')}/段{jz_tdx.get('feilong_duan')}）。"
+                f"现价 {jz_price:.2f} 元位于 15.52-15.85 箱体中枢（飞龙 {jz_eval['feilong']['zone']} · {jz_eval['kongpan']['status']} · {bias_txt}）。"
             )
             pharma_actions.append(
                 f"双向预案：急杀回踩 15.40-15.52 且 10:00 后缩量止跌，复刻 {t_shares} 股正T；无坑则持 {jz_total} 股老仓锁仓，拉升至 15.85+ 盯换手。"
@@ -223,7 +256,7 @@ def generate_daily_strategy(
         meta = stocks_cfg[code]
         q = quotes.get(code, {})
         ma = mas.get(code, {})
-        tdx = tdx_map.get(code, {})
+        tdx_eval = tdx_assessments[code]
         price = float(q.get("price") or ma.get("last_close") or 0.0)
         ex_date = meta.get("ex_dividend_date")
         sup_low, sup_high = float(meta["support_low"]), float(meta["support_high"])
@@ -243,6 +276,7 @@ def generate_daily_strategy(
                 "est_amount": 0.0,
                 "detail": "严守「红利防守严格二选一，绝不同时买两只」铁律。",
                 "score": -999,
+                "tdx_assessment": tdx_eval,
             }
         if code in holdings and holdings[code].get("total_shares", 0) > 0:
             return {
@@ -256,6 +290,7 @@ def generate_daily_strategy(
                 "est_amount": 0.0,
                 "detail": f"可用老仓 {holdings[code].get('sellable_shares',0)} 股，发挥高股息压舱石作用。",
                 "score": 100,
+                "tdx_assessment": tdx_eval,
             }
         if ex_date and today_date < ex_date:
             return {
@@ -269,6 +304,21 @@ def generate_daily_strategy(
                 "est_amount": 0.0,
                 "detail": meta["note"],
                 "score": -100,
+                "tdx_assessment": tdx_eval,
+            }
+        if tdx_eval["light"] == "red":
+            return {
+                "code": code,
+                "name": meta["name"],
+                "price": price,
+                "chg_pct": q.get("chg_pct", 0.0),
+                "decision": "管住手，严禁追高（红灯一票否决）",
+                "tone": "danger",
+                "rec_shares": 0,
+                "est_amount": 0.0,
+                "detail": f"触发红灯：{'；'.join(tdx_eval['red_triggers'])}。死守回踩 {sup_low:.2f}-{sup_high:.2f}（MA10={ma.get('ma10') or '-'} / MA20={ma.get('ma20') or '-'}）。",
+                "score": -50 + tdx_eval["resonance_score"],
+                "tdx_assessment": tdx_eval,
             }
         if price > 0 and sup_low <= price <= sup_high:
             return {
@@ -281,22 +331,23 @@ def generate_daily_strategy(
                 "rec_shares": rec_shares,
                 "est_amount": round(rec_shares * price, 2),
                 "detail": f"现价 {price:.2f} 落入 {sup_low:.2f}-{sup_high:.2f} 狙击区；若10:00后缩量企稳且未破支撑，占用预算约 {rec_shares*price:.0f} 元。",
-                "score": 80,
+                "score": 80 + tdx_eval["resonance_score"] * 0.2,
+                "tdx_assessment": tdx_eval,
             }
         if price > sup_high:
             over_pct = _pct_diff(price, sup_high) or 0.0
-            extra = "（飞龙超买S信号）" if tdx.get("feilong_bo") and float(tdx["feilong_bo"]) >= 88 else ""
             return {
                 "code": code,
                 "name": meta["name"],
                 "price": price,
                 "chg_pct": q.get("chg_pct", 0.0),
-                "decision": f"高出狙击区 +{over_pct:.2f}% · 严禁追高{extra}",
+                "decision": f"高出狙击区 +{over_pct:.2f}% · 严禁追高",
                 "tone": "warning",
                 "rec_shares": 0,
                 "est_amount": 0.0,
                 "detail": f"死守回踩 {sup_low:.2f}-{sup_high:.2f}（MA10={ma.get('ma10') or '-'} / MA20={ma.get('ma20') or '-'}），不到位空仓等。",
-                "score": 40 - over_pct,
+                "score": 40 - over_pct + tdx_eval["resonance_score"] * 0.2,
+                "tdx_assessment": tdx_eval,
             }
         return {
             "code": code,
@@ -308,7 +359,8 @@ def generate_daily_strategy(
             "rec_shares": rec_shares,
             "est_amount": round(rec_shares * price, 2),
             "detail": f"低于 {sup_low:.2f} 下沿，10:00 后确认止跌再评估建仓 {rec_shares} 股，谨防放量破位。",
-            "score": 60,
+            "score": 60 + tdx_eval["resonance_score"] * 0.2,
+            "tdx_assessment": tdx_eval,
         }
 
     ccb_eval = _eval_dividend("601939", js_held)
@@ -332,6 +384,7 @@ def generate_daily_strategy(
         meta = stocks_cfg[code]
         q = quotes.get(code, {})
         ma = mas.get(code, {})
+        tdx_eval = tdx_assessments[code]
         price = float(q.get("price") or ma.get("last_close") or 0.0)
         sup_low, sup_high = float(meta["support_low"]), float(meta["support_high"])
         no_chase = float(meta.get("no_chase_above", sup_high))
@@ -350,6 +403,7 @@ def generate_daily_strategy(
                 "tone": "muted",
                 "rec_shares": 0,
                 "detail": "避免内需仓位分散，集中火力。",
+                "tdx_assessment": tdx_eval,
             }
         if code in holdings and holdings[code].get("total_shares", 0) > 0:
             return {
@@ -362,6 +416,7 @@ def generate_daily_strategy(
                 "tone": "positive",
                 "rec_shares": 0,
                 "detail": f"可用老仓 {holdings[code].get('sellable_shares',0)} 股。",
+                "tdx_assessment": tdx_eval,
             }
         if price > no_chase:
             over_pct = _pct_diff(price, no_chase) or 0.0
@@ -375,6 +430,20 @@ def generate_daily_strategy(
                 "tone": "danger",
                 "rec_shares": 0,
                 "detail": f"现价 {price:.2f} 高于狙击上限 {no_chase:.2f}（偏离 +{over_pct:.2f}%），绝不追高接飞刀！",
+                "tdx_assessment": tdx_eval,
+            }
+        if tdx_eval["light"] == "red":
+            return {
+                "code": code,
+                "name": meta["name"],
+                "priority_tag": "第一顺位" if meta["priority"] == 1 else "备选",
+                "price": price,
+                "chg_pct": q.get("chg_pct", 0.0),
+                "decision": "管住手，严禁追高（红灯一票否决）",
+                "tone": "danger",
+                "rec_shares": 0,
+                "detail": f"触发红灯：{'；'.join(tdx_eval['red_triggers'])}。",
+                "tdx_assessment": tdx_eval,
             }
         if sup_low <= price <= sup_high:
             return {
@@ -387,6 +456,7 @@ def generate_daily_strategy(
                 "tone": "positive" if rec_shares >= 100 else "warning",
                 "rec_shares": rec_shares,
                 "detail": f"落入 {sup_low:.2f}-{sup_high:.2f} 黄金坑，等待 10:00 后缩量止跌或 14:30 尾盘分批低吸（约 {rec_shares*price:.0f} 元）。",
+                "tdx_assessment": tdx_eval,
             }
         return {
             "code": code,
@@ -398,6 +468,7 @@ def generate_daily_strategy(
             "tone": "warning",
             "rec_shares": rec_shares,
             "detail": f"现价 {price:.2f} 低于 {sup_low:.2f}，确认止跌不放量杀跌再低吸。",
+            "tdx_assessment": tdx_eval,
         }
 
     qh_eval = _eval_consumer("603027", sl_held)
@@ -421,6 +492,7 @@ def generate_daily_strategy(
     return {
         "date": today_date,
         "global_tone": sentiment.get("tone", "neutral"),
+        "tdx_assessments": tdx_assessments,
         "pharma": {
             "code": "603456",
             "name": "九洲药业",
@@ -432,6 +504,7 @@ def generate_daily_strategy(
             "status": pharma_status,
             "tone": pharma_tone,
             "actions": pharma_actions,
+            "tdx_assessment": jz_eval,
         },
         "dividend": {
             "headline": div_headline,

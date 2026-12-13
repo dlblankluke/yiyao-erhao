@@ -21,6 +21,15 @@ from portfolio_math import (
     settle_close_nav,
 )
 from strategy_engine import generate_daily_strategy
+from tdx_engine import (
+    TDX_FORMULA_CALCULATORS,
+    compute_tdx_from_ohlcv,
+    evaluate_feilong,
+    evaluate_kongpan,
+    evaluate_stock_tdx,
+    evaluate_zhuoyao,
+    register_formula_calculator,
+)
 
 
 def _load_fixtures():
@@ -141,6 +150,70 @@ class TestYiyaoErhao(unittest.TestCase):
         self.assertEqual(len(stored), 64)
         if "0925" in sec.get("pin_hint", ""):
             self.assertEqual(stored, hashlib.sha256(b"0925").hexdigest())
+
+    def test_tdx_feilong_zones_and_veto(self):
+        self.assertEqual(evaluate_feilong({"feilong_bo": 18.0, "feilong_duan": 15.0})["zone"], "冰点超卖区")
+        gold = evaluate_feilong({"feilong_bo": 43.63, "feilong_duan": 41.43})
+        self.assertEqual(gold["zone"], "黄金进攻区")
+        self.assertTrue(gold["is_bullish"])
+        self.assertFalse(gold["veto_new_buy"])
+        self.assertEqual(evaluate_feilong({"feilong_bo": 72.0, "feilong_duan": 70.0})["zone"], "强势拉升区")
+        over = evaluate_feilong({"feilong_bo": 92.86, "feilong_duan": 92.88, "feilong_s_signal": True})
+        self.assertTrue(over["veto_new_buy"])
+        self.assertEqual(over["zone"], "极度超买/钝化预警区")
+
+    def test_tdx_kongpan_states(self):
+        deep = evaluate_kongpan({"kongpan_degree": 100.0, "kongpan_level": 377.76, "kongpan_trend": "rising"})
+        self.assertEqual(deep["status"], "中线高度控盘")
+        self.assertTrue(deep["is_steady"])
+        steady = evaluate_kongpan({"kongpan_degree": 100.0, "kongpan_level": 76.53, "kongpan_trend": "rising"})
+        self.assertEqual(steady["status"], "控盘企稳回升")
+        self.assertTrue(steady["is_steady"])
+        self.assertTrue(evaluate_kongpan({"kongpan_degree": 80.0, "kongpan_level": 25.0})["is_loose"])
+        self.assertTrue(evaluate_kongpan({"kongpan_degree": 100.0, "kongpan_level": 60.0, "kongpan_decline_days": 3})["is_loose"])
+        self.assertTrue(evaluate_kongpan({"kongpan_degree": 100.0, "kongpan_level": 377.76, "kongpan_intraday_zero": True})["is_loose"])
+
+    def test_tdx_zhuoyao_capital_and_cost_bias(self):
+        # Price below main cost => <=0% cushion
+        low = evaluate_zhuoyao({"zhuoyao_hot": 36.67, "zhuoyao_retail": -36.67, "main_cost": 15.85}, 15.62)
+        self.assertTrue(low["capital_healthy"])
+        self.assertEqual(low["cushion_label"], "极厚安全垫")
+        self.assertFalse(low["cost_veto"])
+        # +0-5% cushion
+        tight = evaluate_zhuoyao({"zhuoyao_hot": 20.0, "zhuoyao_retail": -20.0, "main_cost": 10.0}, 10.30)
+        self.assertEqual(tight["cushion_label"], "紧贴主力成本带")
+        # > +10% / +15% => veto
+        high = evaluate_zhuoyao({"zhuoyao_hot": 73.07, "zhuoyao_retail": -73.07, "main_cost": 6.88}, 7.99)
+        self.assertTrue(high["cost_veto"])
+        self.assertGreater(high["cost_bias_pct"], 15.0)
+        # Capital reversal => retail > 0 and hot < 0
+        rev = evaluate_zhuoyao({"zhuoyao_hot": -12.0, "zhuoyao_retail": 12.0, "main_cost": 10.0}, 10.0)
+        self.assertTrue(rev["capital_reversal"])
+
+    def test_tdx_three_color_lights_and_formula_hook(self):
+        tdx_map = self.ledger["tdx_indicators"]
+        stocks = self.config["stocks"]
+        # 九洲药业 15.62 -> Green
+        jz = evaluate_stock_tdx("603456", 15.62, stocks["603456"], tdx_map["603456"], "2026-12-14", is_held=True)
+        self.assertEqual(jz["light"], "green")
+        # 江苏金租 7.99 -> Red (Feilong >85 + S signal + bias >15% + intraday_zero + no_chase)
+        js = evaluate_stock_tdx("600901", 7.99, stocks["600901"], tdx_map["600901"], "2026-12-14", is_held=False)
+        self.assertEqual(js["light"], "red")
+        # 千禾味业 7.70 -> Red (> 7.25)
+        qh = evaluate_stock_tdx("603027", 7.70, stocks["603027"], tdx_map["603027"], "2026-12-14", is_held=False)
+        self.assertEqual(qh["light"], "red")
+        # 建设银行 11.78 on 12-14 with pending TDX -> Yellow
+        ccb = evaluate_stock_tdx("601939", 11.78, stocks["601939"], tdx_map["601939"], "2026-12-14", is_held=False)
+        self.assertEqual(ccb["light"], "yellow")
+
+        # Test pluggable formula hook
+        try:
+            register_formula_calculator("mock", lambda c, rows: {"feilong_bo": 30.0, "feilong_duan": 25.0})
+            res = compute_tdx_from_ohlcv("601939", [{"close": 11.8}], tdx_map["601939"])
+            self.assertEqual(res["_source"], "formula")
+            self.assertEqual(res["feilong_bo"], 30.0)
+        finally:
+            TDX_FORMULA_CALCULATORS.pop("mock", None)
 
 
 if __name__ == "__main__":

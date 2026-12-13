@@ -129,22 +129,55 @@ def _interactive_tdx(ledger: Dict[str, Any], config: Dict[str, Any]) -> None:
     cur = tdx_map.get(code, {})
     today_str = datetime.date.today().isoformat()
 
+    prev_level = cur.get("kongpan_level")
     cur["updated_at"] = today_str
-    cur["feilong_bo"] = _prompt_float("《飞龙在天S》波数值", cur.get("feilong_bo"))
-    cur["feilong_duan"] = _prompt_float("《飞龙在天S》段数值", cur.get("feilong_duan"))
+    cur["feilong_bo"] = _prompt_float("《飞龙在天S》波数值 (0-100)", cur.get("feilong_bo"))
+    cur["feilong_duan"] = _prompt_float("《飞龙在天S》段数值 (0-100)", cur.get("feilong_duan"))
+    s_default = "y" if cur.get("feilong_s_signal") else "N"
+    s_raw = input(f"《飞龙在天S》是否出现红色 S 信号？[y/N, 当前 {s_default}]: ").strip().lower()
+    if s_raw:
+        cur["feilong_s_signal"] = s_raw == "y"
+    else:
+        cur["feilong_s_signal"] = bool(cur.get("feilong_s_signal", False))
+
     note1 = input(f"飞龙备注 [回车保留 '{cur.get('feilong_note', '')}']: ").strip()
     if note1:
         cur["feilong_note"] = note1
 
-    cur["kongpan_level"] = _prompt_float("《主力控盘监控》控盘程度", cur.get("kongpan_level"))
-    cur["kongpan_degree"] = _prompt_float("《主力控盘监控》控盘度", cur.get("kongpan_degree"))
+    new_level = _prompt_float("《主力控盘监控》控盘程度", cur.get("kongpan_level"))
+    cur["kongpan_level"] = new_level
+    cur["kongpan_degree"] = _prompt_float("《主力控盘监控》控盘度 (0-100)", cur.get("kongpan_degree"))
+
+    suggested_trend = cur.get("kongpan_trend", "flat")
+    if prev_level is not None and new_level is not None:
+        if new_level > float(prev_level) + 0.5:
+            suggested_trend = "rising"
+        elif new_level < float(prev_level) - 0.5:
+            suggested_trend = "shrinking"
+        else:
+            suggested_trend = "flat"
+    trend_raw = input(f"控盘较前日变化趋势 (rising上升 / flat走平 / shrinking萎缩) [回车 {suggested_trend}]: ").strip().lower()
+    trend = trend_raw if trend_raw in ("rising", "flat", "shrinking") else suggested_trend
+    cur["kongpan_trend"] = trend
+    if trend == "shrinking":
+        cur["kongpan_decline_days"] = int(cur.get("kongpan_decline_days", 0)) + 1
+    else:
+        cur["kongpan_decline_days"] = 0
+
+    z_default = "y" if cur.get("kongpan_intraday_zero") else "N"
+    z_raw = input(f"盘中分时控盘是否归零(0.00)？[y/N, 当前 {z_default}]: ").strip().lower()
+    if z_raw:
+        cur["kongpan_intraday_zero"] = z_raw == "y"
+    else:
+        cur["kongpan_intraday_zero"] = bool(cur.get("kongpan_intraday_zero", False))
+
     note2 = input(f"控盘备注 [回车保留 '{cur.get('kongpan_note', '')}']: ").strip()
     if note2:
         cur["kongpan_note"] = note2
 
     cur["zhuoyao_hot"] = _prompt_float("《主力捉妖》游资数值", cur.get("zhuoyao_hot"))
     cur["zhuoyao_retail"] = _prompt_float("《主力捉妖》散户数值", cur.get("zhuoyao_retail"))
-    cur["main_cost"] = _prompt_float("《主力捉妖》阶段成本", cur.get("main_cost"))
+    cur["main_cost"] = _prompt_float("《主力捉妖》阶段成本(元)", cur.get("main_cost"))
 
     tdx_map[code] = cur
     print(f"[成功] 已更新 {config['stocks'][code]['name']}({code}) 通达信指标。")

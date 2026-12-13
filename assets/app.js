@@ -115,6 +115,12 @@
     return "text-slate-300";
   }
 
+  function trafficLightClass(light) {
+    if (light === "green") return "bg-emerald-500/20 text-emerald-300 border border-emerald-500/45";
+    if (light === "red") return "bg-red-500/20 text-red-300 border border-red-500/50";
+    return "bg-amber-500/20 text-amber-300 border border-amber-500/45";
+  }
+
   function toneBadgeClass(tone) {
     switch (tone) {
       case "positive":
@@ -184,7 +190,11 @@
     renderModuleC(daily);
 
     // Module D
-    renderModuleD(daily?.tdx_indicators || ledger.tdx_indicators || {}, config);
+    renderModuleD(
+      daily?.tdx_indicators || ledger.tdx_indicators || {},
+      daily?.strategy?.tdx_assessments || {},
+      config
+    );
 
     // Module F
     renderModuleF(navHistory, ledger);
@@ -408,14 +418,21 @@
     }
 
     const p = st.pharma;
+    const pTdx = p.tdx_assessment || {};
+    const pBias = pTdx.zhuoyao?.cost_bias_pct;
     document.getElementById("strategy-pharma").innerHTML = `
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <span class="text-xs text-sky-400 font-semibold">医药进攻底仓</span>
           <h3 class="text-base font-bold text-white">${escapeHtml(p.name)} (${escapeHtml(p.code)})</h3>
         </div>
         <span class="badge-pill ${toneBadgeClass(p.tone)}">${escapeHtml(p.status)}</span>
       </div>
+      ${pTdx.light_badge ? `
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 border ${trafficLightClass(pTdx.light)} text-xs">
+        <strong>${escapeHtml(pTdx.light_badge)}</strong>
+        <span class="text-[11px]">共振分 ${pTdx.resonance_score ?? "--"}${pBias !== null && pBias !== undefined ? ` · 成本乖离 ${fmtSignedPct(pBias)}` : ""}</span>
+      </div>` : ""}
       <div class="text-xs text-slate-400 flex flex-wrap gap-3 tabular-nums">
         <span>持仓: <strong class="text-slate-200">${p.shares}股</strong> (可卖 ${p.sellable_shares})</span>
         <span>现价: <strong class="${aShareColor(p.chg_pct)}">${fmtNum(p.price)} (${fmtSignedPct(p.chg_pct)})</strong></span>
@@ -436,16 +453,23 @@
       <div class="text-xs text-violet-200 bg-violet-500/10 border border-violet-500/25 rounded-lg px-2.5 py-1.5">${escapeHtml(d.headline)}</div>
       <div class="space-y-2 text-xs">
         ${(d.candidates || [])
-          .map(
-            (c) => `
-          <div class="bg-slate-950/60 rounded-lg p-2.5 border border-slate-800/80 space-y-1">
+          .map((c) => {
+            const tdx = c.tdx_assessment || {};
+            const bias = tdx.zhuoyao?.cost_bias_pct;
+            return `
+          <div class="bg-slate-950/60 rounded-lg p-2.5 border border-slate-800/80 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <strong class="text-white">${escapeHtml(c.name)} (${escapeHtml(c.code)}) · ${fmtNum(c.price)}</strong>
               <span class="badge-pill ${toneBadgeClass(c.tone)}">${escapeHtml(c.decision)}</span>
             </div>
+            ${tdx.light_badge ? `
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="badge-pill ${trafficLightClass(tdx.light)}">${escapeHtml(tdx.light_badge)}</span>
+              ${bias !== null && bias !== undefined ? `<span class="text-slate-400">乖离 ${fmtSignedPct(bias)}</span>` : ""}
+            </div>` : ""}
             <p class="text-slate-400">${escapeHtml(c.detail)}</p>
-          </div>`
-          )
+          </div>`;
+          })
           .join("")}
       </div>`;
 
@@ -459,9 +483,11 @@
       </div>
       <div class="space-y-2 text-xs">
         ${(c.candidates || [])
-          .map(
-            (it) => `
-          <div class="bg-slate-950/60 rounded-lg p-2.5 border border-slate-800/80 space-y-1">
+          .map((it) => {
+            const tdx = it.tdx_assessment || {};
+            const bias = tdx.zhuoyao?.cost_bias_pct;
+            return `
+          <div class="bg-slate-950/60 rounded-lg p-2.5 border border-slate-800/80 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <strong class="text-white">${escapeHtml(it.name)} (${escapeHtml(it.code)})</strong>
@@ -469,10 +495,14 @@
               </div>
               <span class="tabular-nums font-semibold ${aShareColor(it.chg_pct)}">${fmtNum(it.price)} (${fmtSignedPct(it.chg_pct)})</span>
             </div>
-            <div><span class="badge-pill ${toneBadgeClass(it.tone)}">${escapeHtml(it.decision)}</span></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="badge-pill ${toneBadgeClass(it.tone)}">${escapeHtml(it.decision)}</span>
+              ${tdx.light_badge ? `<span class="badge-pill ${trafficLightClass(tdx.light)}">${escapeHtml(tdx.light_badge)}</span>` : ""}
+              ${bias !== null && bias !== undefined ? `<span class="text-[11px] text-slate-400">乖离 ${fmtSignedPct(bias)}</span>` : ""}
+            </div>
             <p class="text-slate-400">${escapeHtml(it.detail)}</p>
-          </div>`
-          )
+          </div>`;
+          })
           .join("")}
       </div>`;
 
@@ -514,44 +544,69 @@
       .join("");
   }
 
-  function renderModuleD(tdxMap, config) {
+  function renderModuleD(tdxMap, assessments, config) {
     const stocks = config.stocks || {};
     const container = document.getElementById("tdx-cards");
     container.innerHTML = Object.keys(stocks)
       .map((code) => {
         const meta = stocks[code];
         const t = tdxMap[code] || {};
-        const isHot = t.feilong_bo !== null && t.feilong_bo !== undefined && Number(t.feilong_bo) >= 85;
+        const a = assessments[code] || {};
+        const fl = a.feilong || {};
+        const kp = a.kongpan || {};
+        const zy = a.zhuoyao || {};
+        const isHot = fl.veto_new_buy || (t.feilong_bo !== null && t.feilong_bo !== undefined && Number(t.feilong_bo) > 85);
+        const trendArrow = kp.trend === "rising" ? "↑上升" : kp.trend === "shrinking" ? "↓萎缩" : "→走平";
+        const bias = zy.cost_bias_pct;
+        const triggers = a.red_triggers || [];
+
         return `
-          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 text-xs space-y-2">
-            <div class="flex items-center justify-between">
+          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5 text-xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div>
                 <strong class="text-sm text-white">${escapeHtml(meta.name)}</strong>
                 <span class="text-slate-500 ml-1">${escapeHtml(code)}</span>
+                <span class="text-[10px] text-slate-500 ml-1.5">更新: ${escapeHtml(t.updated_at || "--")}</span>
               </div>
-              <span class="text-[11px] text-slate-500">更新: ${escapeHtml(t.updated_at || "--")}</span>
+              ${a.light_badge
+                ? `<span class="badge-pill ${trafficLightClass(a.light)}">${escapeHtml(a.light_badge)} (${a.resonance_score ?? 0}分)</span>`
+                : `<span class="badge-pill bg-slate-800 text-slate-400 border border-slate-700">待评估</span>`}
             </div>
+
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80 space-y-0.5">
                 <div class="text-[10px] text-slate-400">飞龙在天S (波/段)</div>
-                <div class="font-bold mt-0.5 tabular-nums ${isHot ? "text-red-400" : "text-sky-300"}">
+                <div class="font-bold tabular-nums ${isHot ? "text-red-400" : "text-sky-300"}">
                   ${t.feilong_bo ?? "--"} / ${t.feilong_duan ?? "--"}
+                  ${t.feilong_s_signal ? '<span class="ml-1 px-1 rounded bg-red-500/30 text-red-300 text-[10px]">S</span>' : ""}
                 </div>
+                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(fl.zone || "--")}</div>
               </div>
-              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80 space-y-0.5">
                 <div class="text-[10px] text-slate-400">主力控盘 (程/度)</div>
-                <div class="font-bold mt-0.5 tabular-nums text-violet-300">
+                <div class="font-bold tabular-nums ${kp.is_loose ? "text-red-400" : "text-violet-300"}">
                   ${t.kongpan_level ?? "--"} / ${t.kongpan_degree ?? "--"}
                 </div>
+                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(kp.status || "--")} · ${trendArrow}</div>
               </div>
-              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80 space-y-0.5">
                 <div class="text-[10px] text-slate-400">捉妖(游资/成本)</div>
-                <div class="font-bold mt-0.5 tabular-nums text-amber-300">
+                <div class="font-bold tabular-nums text-amber-300">
                   ${t.zhuoyao_hot ?? "--"} / ${t.main_cost ?? "--"}
+                </div>
+                <div class="text-[10px] ${zy.cost_veto ? "text-red-400" : "text-slate-400"} truncate">
+                  ${bias !== null && bias !== undefined ? `乖离 ${fmtSignedPct(bias)} · ${escapeHtml(zy.cushion_label || "")}` : escapeHtml(zy.cushion_label || "--")}
                 </div>
               </div>
             </div>
-            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(t.feilong_note || "")}${t.kongpan_note ? " · " + escapeHtml(t.kongpan_note) : ""}</div>
+
+            ${triggers.length ? `
+              <div class="rounded-lg bg-red-950/40 border border-red-500/35 px-2.5 py-1.5 text-[11px] text-red-200">
+                红灯触发：${escapeHtml(triggers.join("；"))}
+              </div>` : `
+              <div class="text-[11px] text-slate-400 truncate">
+                ${escapeHtml(zy.cap_status || t.feilong_note || "")}${kp.label ? " · " + escapeHtml(kp.label) : ""}
+              </div>`}
           </div>`;
       })
       .join("");
