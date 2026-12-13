@@ -1387,7 +1387,13 @@
       switchMainTab(["tab-a", "tab-b", "tab-c", "tab-d"].includes(hashTab) ? hashTab : "tab-a", false);
     };
 
-    if (!sec.pin_enabled || sessionStorage.getItem(SESSION_KEY) === expectedHash) {
+    if (!sec.pin_enabled) {
+      document.getElementById("lock-btn")?.classList.add("hidden");
+      unlock();
+      return;
+    }
+
+    if (sessionStorage.getItem(SESSION_KEY) === expectedHash) {
       unlock();
       return;
     }

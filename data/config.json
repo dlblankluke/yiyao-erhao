@@ -11,9 +11,9 @@
     "transfer_fee_rate": 0.00001
   },
   "security": {
-    "pin_enabled": true,
+    "pin_enabled": false,
     "pin_sha256": "c356d8945226f7bf825a2f41dce3d8bf26e05c0f61afe42d3b9cd221469e72c2",
-    "pin_hint": "默认口令 0925，可通过 python3 scripts/log_trade.py --set-pin 修改"
+    "pin_hint": "已改由 Cloudflare Zero Trust 邮箱验证码鉴权"
   },
   "stocks": {
     "603456": {
