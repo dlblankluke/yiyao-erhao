@@ -128,30 +128,25 @@
         <div id="events-strip" class="flex flex-wrap gap-2 pt-0.5"></div>
       </div>
 
-      <!-- 简洁信号矩阵（类似参考卡片清晰感） -->
-      <div class="terminal-card p-3.5 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-base font-bold text-[#1F2329]">09:25 盘口信号与早盘作战矩阵</h2>
-            <p class="text-xs text-[#86909C]">点击任意标的所在行，展开均线、通达信三指标共振及具体点位剧本</p>
+      <!-- 上半区：核心作战池（极简紧凑 3 列单行列表，一屏 5 股全览） -->
+      <div class="terminal-card p-3.5 sm:p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm sm:text-base font-bold text-[#1F2329]">核心作战池</h2>
+          <span class="text-[11px] text-[#E8641B] font-semibold">点行看剧本 ▾</span>
+        </div>
+        <div id="core-pool-list" class="divide-y divide-[#F1EDE6]"></div>
+      </div>
+
+      <!-- 下半区：盘中板块风向标（仅参考·禁追高） -->
+      <div class="terminal-card p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-[#1F2329]">盘中板块风向标</h3>
+            <span class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold">仅参考·禁追高</span>
           </div>
-          <span class="text-[11px] text-[#86909C]">A股惯例：<span class="text-[#D9383A] font-semibold">红涨</span> / <span class="text-[#168A4C] font-semibold">绿跌</span></span>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-[#ECE7DF] text-[#86909C] text-xs">
-                <th class="py-2.5 px-2">标的 / 定位</th>
-                <th class="py-2.5 px-2 text-right">竞价/现价</th>
-                <th class="py-2.5 px-2 text-right">涨跌幅</th>
-                <th class="py-2.5 px-2 text-center hidden md:table-cell">支撑 / 压力 &amp; 乖离</th>
-                <th class="py-2.5 px-2 text-center">三色盘口信号</th>
-                <th class="py-2.5 px-2">早盘执行指令</th>
-              </tr>
-            </thead>
-            <tbody id="matrix-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
-          </table>
-        </div>
+        <div id="style-verdict-bar" class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-1.5">--</div>
+        <div id="sector-vanes-container" class="space-y-3"></div>
       </div>
 
       <!-- 可折叠早盘资讯与公告 -->

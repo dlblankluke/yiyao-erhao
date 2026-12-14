@@ -347,6 +347,11 @@ def fetch_all_market_bundle(config: Dict[str, Any]) -> Dict[str, Any]:
     for t in thermo_cfg:
         if t.get("source") == "tencent" and t.get("tx_code"):
             tx_codes.append(t["tx_code"])
+    for group in config.get("sector_vanes", []):
+        for item in group.get("items", []):
+            if item.get("tx_code"):
+                tx_codes.append(item["tx_code"])
+    tx_codes = list(dict.fromkeys(tx_codes))
 
     quotes: Dict[str, Dict[str, Any]] = {}
     try:

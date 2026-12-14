@@ -81,6 +81,15 @@ def main() -> int:
         bundle["announcements"],
     )
 
+    vane_codes = {
+        it["code"]
+        for grp in config.get("sector_vanes", [])
+        for it in grp.get("items", [])
+    }
+    sector_vanes_quotes = {
+        c: quotes[c] for c in vane_codes if c in quotes
+    }
+
     now_ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     daily_data = {
         "updated_at": now_ts,
@@ -91,6 +100,7 @@ def main() -> int:
         "sector_bk0727": sector_bk0727,
         "portfolio": snapshot,
         "monitoring_matrix": matrix,
+        "sector_vanes_quotes": sector_vanes_quotes,
         "strategy": strategy,
         "holding_strategies": ledger.get("holding_strategies", {}),
         "watchlist": ledger.get("watchlist", []),

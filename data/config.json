@@ -21,6 +21,7 @@
       "name": "九洲药业",
       "role": "pharma_core",
       "role_label": "医药进攻底仓",
+      "short_role": "医药底仓",
       "pair_group": null,
       "priority": 1,
       "secid": "1.603456",
@@ -40,6 +41,7 @@
       "name": "建设银行",
       "role": "dividend_defense",
       "role_label": "红利防守端",
+      "short_role": "红利防守",
       "pair_group": "dividend",
       "priority": 1,
       "secid": "1.601939",
@@ -59,6 +61,7 @@
       "name": "江苏金租",
       "role": "dividend_defense",
       "role_label": "红利防守端",
+      "short_role": "红利备选",
       "pair_group": "dividend",
       "priority": 2,
       "secid": "1.600901",
@@ -78,6 +81,7 @@
       "name": "千禾味业",
       "role": "consumer_offense",
       "role_label": "内需消费第一顺位",
+      "short_role": "消费首选",
       "pair_group": "consumer",
       "priority": 1,
       "secid": "1.603027",
@@ -97,6 +101,7 @@
       "name": "首旅酒店",
       "role": "consumer_offense",
       "role_label": "内需消费备选",
+      "short_role": "消费备选",
       "pair_group": "consumer",
       "priority": 2,
       "secid": "1.600258",
@@ -144,6 +149,50 @@
       "source": "tencent",
       "tradable": false,
       "role_label": "情绪温度计·禁买"
+    }
+  ],
+  "sector_vanes": [
+    {
+      "id": "tech",
+      "title": "科技跷跷板",
+      "items": [
+        {"code": "513310", "tx_code": "sh513310", "name": "中韩半导体ETF", "role": "全球芯片"},
+        {"code": "588710", "tx_code": "sh588710", "name": "科创半导体ETF", "role": "国产硬科"},
+        {"code": "159107", "tx_code": "sz159107", "name": "创业板软件ETF", "role": "AI软件"},
+        {"code": "600410", "tx_code": "sh600410", "name": "华胜天成", "role": "算力高标"}
+      ]
+    },
+    {
+      "id": "pharma",
+      "title": "医药共振",
+      "items": [
+        {"code": "603259", "tx_code": "sh603259", "name": "药明康德", "role": "CXO中军"},
+        {"code": "002317", "tx_code": "sz002317", "name": "众生药业", "role": "医药弹性"}
+      ]
+    },
+    {
+      "id": "dividend",
+      "title": "红利对照",
+      "items": [
+        {"code": "600900", "tx_code": "sh600900", "name": "长江电力", "role": "红利总锚"},
+        {"code": "600036", "tx_code": "sh600036", "name": "招商银行", "role": "股份行锚"}
+      ]
+    },
+    {
+      "id": "consumer",
+      "title": "消费情绪",
+      "items": [
+        {"code": "000888", "tx_code": "sz000888", "name": "峨眉山A", "role": "文旅高标"},
+        {"code": "603288", "tx_code": "sh603288", "name": "海天味业", "role": "调味中军"}
+      ]
+    },
+    {
+      "id": "macro",
+      "title": "大盘周期",
+      "items": [
+        {"code": "300059", "tx_code": "sz300059", "name": "东方财富", "role": "流动性锚"},
+        {"code": "601899", "tx_code": "sh601899", "name": "紫金矿业", "role": "顺周期锚"}
+      ]
     }
   ],
   "events": [

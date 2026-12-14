@@ -218,6 +218,11 @@
     (config.thermometers || []).forEach((t) => {
       if (t.tx_code) codes.push(t.tx_code);
     });
+    (config.sector_vanes || []).forEach((grp) => {
+      (grp.items || []).forEach((it) => {
+        if (it.tx_code) codes.push(it.tx_code);
+      });
+    });
     codes.push("sz399989");
     const uniqueCodes = Array.from(new Set(codes));
     if (!uniqueCodes.length) return {};
@@ -524,6 +529,125 @@
     });
   }
 
+  function compactCoreStatusBadge(code, r, a, dir, isHeld, meta) {
+    const headline = String(dir?.headline || "");
+    if (headline.includes("锁定观望")) return { label: "🔴 锁仓观望", light: "red" };
+    if (headline.includes("除权前")) return { label: "🔴 避税禁买", light: "red" };
+    if (!a) return { label: "🟡 区间观察", light: "yellow" };
+
+    const supHigh = Number(meta?.support_high || 0);
+    const resLow = Number(meta?.resist_low || 0);
+    if (a.light === "green") {
+      if (isHeld) {
+        if (supHigh > 0 && r.price > 0 && r.price <= supHigh + 0.05) {
+          return { label: "🟢 准备正T", light: "green" };
+        }
+        return { label: "🟢 底仓锁仓", light: "green" };
+      }
+      return { label: "🟢 可低吸", light: "green" };
+    }
+    if (a.light === "yellow") {
+      if (resLow > 0 && r.price >= resLow - 0.08) return { label: "🟡 盯60日线", light: "yellow" };
+      return { label: isHeld ? "🟡 持股观察" : "🟡 等信号", light: "yellow" };
+    }
+    // Red light
+    if (isHeld) return { label: "🔴 只守不补", light: "red" };
+    if (a.feilong?.veto_new_buy) return { label: "🔴 严禁追高", light: "red" };
+    return { label: "🔴 等回踩", light: "red" };
+  }
+
+  function renderSectorVanes(daily, config) {
+    const container = document.getElementById("sector-vanes-container");
+    const verdictBar = document.getElementById("style-verdict-bar");
+    if (!container || !verdictBar) return;
+
+    const groups = config.sector_vanes || [];
+    const fallbackQuotes = daily?.sector_vanes_quotes || {};
+    const avgByGroup = {};
+
+    const groupsHtml = groups
+      .map((grp) => {
+        const chgs = [];
+        const tilesHtml = (grp.items || [])
+          .map((it) => {
+            const q = liveQuotes[it.code] || fallbackQuotes[it.code] || {};
+            const price = Number(q.price || 0);
+            const chgPct = Number(q.chg_pct ?? 0);
+            if (price > 0) chgs.push(chgPct);
+            const chgCls = aShareColor(chgPct);
+            const isSurge = price > 0 && chgPct >= 3.0;
+            const isDrop = price > 0 && chgPct <= -2.0;
+            const tileCls = isSurge
+              ? "bg-[#FDECEC] border-[#F5BDBD]"
+              : isDrop
+              ? "bg-[#E6F7ED] border-[#BCE8CE]"
+              : "bg-[#FAF8F3] border-[#ECE7DF]";
+
+            return `
+              <div class="h-[46px] px-2.5 rounded-xl border ${tileCls} flex items-center justify-between gap-1.5 min-w-0">
+                <div class="min-w-0">
+                  <div class="text-[12px] font-bold text-[#1F2329] whitespace-nowrap truncate">${escapeHtml(it.name)}</div>
+                  <div class="text-[10px] text-[#86909C] whitespace-nowrap truncate">${escapeHtml(it.role)}</div>
+                </div>
+                <div class="text-right shrink-0 tabular-nums whitespace-nowrap">
+                  <div class="text-[12px] font-bold ${chgCls}">${price > 0 ? fmtNum(price, price < 5 ? 3 : 2) : "--"}</div>
+                  <div class="text-[10px] font-semibold ${chgCls}">${price > 0 ? fmtSignedPct(chgPct) : "--"}</div>
+                </div>
+              </div>`;
+          })
+          .join("");
+
+        const avg = chgs.length ? chgs.reduce((a, b) => a + b, 0) / chgs.length : null;
+        avgByGroup[grp.id] = avg;
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-xs font-bold text-[#4E5969]">${escapeHtml(grp.title)}</span>
+              ${avg !== null ? `<span class="text-[11px] font-semibold tabular-nums ${aShareColor(avg)}">均 ${fmtSignedPct(avg)}</span>` : ""}
+            </div>
+            <div class="grid grid-cols-2 gap-2">${tilesHtml}</div>
+          </div>`;
+      })
+      .join("");
+
+    container.innerHTML = groupsHtml;
+
+    const techAvg = avgByGroup["tech"];
+    const divAvg = avgByGroup["dividend"];
+    let verdict = "结构分化 · 震荡轮动";
+    let vCls = "text-[#4E5969]";
+    if (techAvg !== null && divAvg !== null) {
+      if (techAvg >= 0.8 && divAvg <= -0.2) {
+        verdict = "科技反抽 · 红利承压";
+        vCls = "text-[#D9383A]";
+      } else if (divAvg >= 0.2 && techAvg <= -0.8) {
+        verdict = "红利护盘 · 题材退潮";
+        vCls = "text-[#2A72D6]";
+      } else if (techAvg >= 0.5 && divAvg >= 0.2) {
+        verdict = "科技红利共振走强";
+        vCls = "text-[#D9383A]";
+      } else if (techAvg <= -0.8 && divAvg <= -0.3) {
+        verdict = "普跌避险 · 现金为王";
+        vCls = "text-[#168A4C]";
+      } else if (techAvg - divAvg >= 1.0) {
+        verdict = "偏向科技成长 · 红利偏弱";
+        vCls = "text-[#C76222]";
+      } else if (divAvg - techAvg >= 1.0) {
+        verdict = "偏向红利防守 · 题材降温";
+        vCls = "text-[#2A72D6]";
+      }
+    }
+
+    verdictBar.innerHTML = `
+      <span class="font-bold ${vCls}">当前风格：${escapeHtml(verdict)}</span>
+      <span class="flex items-center gap-2 text-[11px] tabular-nums">
+        <span>科技 <strong class="${aShareColor(techAvg)}">${techAvg !== null ? fmtSignedPct(techAvg) : "--"}</strong></span>
+        <span class="text-[#D5CEC2]">|</span>
+        <span>红利 <strong class="${aShareColor(divAvg)}">${divAvg !== null ? fmtSignedPct(divAvg) : "--"}</strong></span>
+      </span>`;
+  }
+
   // ==================== 模块 A：09:25 竞价与早盘作战 ====================
   function renderTabA(daily, ledger, config, sent) {
     document.getElementById("sentiment-reason").textContent = sent.reason || "";
@@ -557,34 +681,45 @@
       )
       .join("");
 
-    // Concise Signal Matrix (5 core stocks ordered nicely + thermometers)
+    // Upper section: Compact 3-column Core Strategy Pool (5 fixed stocks, ~50px row height)
     const st = daily?.strategy || {};
     const assessments = st.tdx_assessments || {};
-    const rows = daily?.monitoring_matrix || [];
-    const tbody = document.getElementById("matrix-tbody");
+    const matrixMap = {};
+    (daily?.monitoring_matrix || []).forEach((r) => {
+      matrixMap[r.code] = r;
+    });
+    const listBox = document.getElementById("core-pool-list");
+    const coreOrder = ["603456", "601939", "600901", "603027", "600258"];
 
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-[#86909C]">暂无今日竞价矩阵，请运行 python3 scripts/run_morning.py --force --no-push</td></tr>';
-    } else {
-      const dirMap = {};
-      if (st.pharma) {
-        dirMap["603456"] = { headline: st.pharma.status, details: st.pharma.actions || [] };
-      }
-      (st.dividend?.candidates || []).forEach((c) => {
-        dirMap[c.code] = { headline: c.decision, details: [c.detail] };
-      });
-      (st.consumer?.candidates || []).forEach((c) => {
-        dirMap[c.code] = { headline: c.decision, details: [c.detail] };
-      });
+    const dirMap = {};
+    if (st.pharma) {
+      dirMap["603456"] = { headline: st.pharma.status, details: st.pharma.actions || [] };
+    }
+    (st.dividend?.candidates || []).forEach((c) => {
+      dirMap[c.code] = { headline: c.decision, details: [c.detail] };
+    });
+    (st.consumer?.candidates || []).forEach((c) => {
+      dirMap[c.code] = { headline: c.decision, details: [c.detail] };
+    });
 
-      const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
-      const tdxMap = daily?.tdx_indicators || ledger?.tdx_indicators || {};
-      const stocksCfg = config.stocks || {};
+    const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
+    const tdxMap = daily?.tdx_indicators || ledger?.tdx_indicators || {};
+    const stocksCfg = config.stocks || {};
 
-      tbody.innerHTML = rows
-        .map((origRow) => {
-          const lq = liveQuotes[origRow.code];
-          const r = lq && lq.price > 0
+    listBox.innerHTML = coreOrder
+      .map((code) => {
+        const meta = stocksCfg[code] || {};
+        const origRow = matrixMap[code] || {
+          code,
+          name: meta.name || code,
+          price: 0,
+          chg_pct: 0,
+          support_zone: `${meta.support_low || "--"}-${meta.support_high || "--"}`,
+          resist_zone: meta.resist_low ? `${meta.resist_low}-${meta.resist_high}` : "-",
+        };
+        const lq = liveQuotes[code];
+        const r =
+          lq && lq.price > 0
             ? {
                 ...origRow,
                 price: lq.price,
@@ -595,67 +730,60 @@
               }
             : origRow;
 
-          const chgCls = aShareColor(r.chg_pct);
-          const meta = stocksCfg[r.code];
-          const isHeld = (ledger?.holdings?.[r.code]?.total_shares || 0) > 0;
-          const a = meta && lq
-            ? recalcTdxClient(r.code, r.price, meta, tdxMap[r.code] || {}, todayDate, isHeld)
-            : assessments[r.code];
-          const dir = dirMap[r.code];
-          const signalHtml = a
-            ? `<span class="badge-pill ${trafficLightClass(a.light)}">${escapeHtml(a.light_badge.split("·")[0].trim())}</span>`
-            : `<span class="badge-pill ${toneBadgeClass(r.badge_tone)}">${escapeHtml(r.badge)}</span>`;
-          const liveBias = a?.zhuoyao?.cost_bias_pct ?? r.cost_bias_pct;
-          const biasStr = liveBias !== null && liveBias !== undefined ? `乖离 ${fmtSignedPct(liveBias)}` : "";
-          const oneLine = dir ? dir.headline : r.tradable ? r.badge : "仅作情绪温度计，严禁买入/追反抽";
-          const maText = r.ma5 ? `MA5 ${fmtNum(r.ma5)} / MA10 ${fmtNum(r.ma10)} / MA20 ${fmtNum(r.ma20)} / MA60 ${fmtNum(r.ma60)}` : "指数/ETF 温度计";
+        const chgCls = aShareColor(r.chg_pct);
+        const isHeld = (ledger?.holdings?.[code]?.total_shares || 0) > 0;
+        const a = meta && (lq || r.price > 0)
+          ? recalcTdxClient(code, r.price, meta, tdxMap[code] || {}, todayDate, isHeld)
+          : assessments[code];
+        const dir = dirMap[code];
+        const badgeInfo = compactCoreStatusBadge(code, r, a, dir, isHeld, meta);
+        const shortRole = meta.short_role || meta.role_label || "";
+        const liveBias = a?.zhuoyao?.cost_bias_pct ?? r.cost_bias_pct;
+        const maText = r.ma5 ? `MA5 ${fmtNum(r.ma5)} / MA10 ${fmtNum(r.ma10)} / MA20 ${fmtNum(r.ma20)} / MA60 ${fmtNum(r.ma60)}` : "";
 
-          return `
-            <tr class="matrix-row cursor-pointer hover:bg-[#FAF8F3] transition ${!r.tradable ? "opacity-80" : ""}" data-code="${escapeHtml(r.code)}">
-              <td class="py-3 px-2">
-                <div class="font-bold text-[#1F2329]">${escapeHtml(r.name)} <span class="text-xs font-normal text-[#86909C]">${escapeHtml(r.code)}</span></div>
-                <div class="text-[11px] text-[#86909C]">${escapeHtml(r.role_label)}</div>
-              </td>
-              <td class="py-3 px-2 text-right font-bold tabular-nums ${chgCls}">${fmtNum(r.price, r.price < 5 ? 3 : 2)}</td>
-              <td class="py-3 px-2 text-right">${aSharePill(r.chg_pct, fmtSignedPct(r.chg_pct))}</td>
-              <td class="py-3 px-2 text-center hidden md:table-cell text-xs tabular-nums">
-                <div>
-                  <span class="text-[#168A4C] font-medium">${escapeHtml(r.support_zone)}</span>
-                  ${r.resist_zone !== "-" ? `<span class="text-[#C4BDB2] mx-1">/</span><span class="text-[#D9383A] font-medium">${escapeHtml(r.resist_zone)}</span>` : ""}
-                </div>
-                <div class="text-[11px] text-[#86909C]">${escapeHtml(biasStr)}</div>
-              </td>
-              <td class="py-3 px-2 text-center">${signalHtml}</td>
-              <td class="py-3 px-2 text-xs text-[#4E5969]">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="${a?.light === "red" ? "text-[#C92A2A] font-semibold" : a?.light === "green" ? "text-[#137A42] font-semibold" : "text-[#1F2329]"}">${escapeHtml(oneLine)}</span>
-                  <span class="text-[11px] font-semibold text-[#E8641B] shrink-0">详情 ▾</span>
-                </div>
-              </td>
-            </tr>
-            <tr id="detail-row-${escapeHtml(r.code)}" class="hidden bg-[#FAF8F3]">
-              <td colspan="6" class="px-3.5 py-3 text-xs space-y-1.5 border-t border-[#ECE7DF]">
-                <div class="flex flex-wrap gap-3 text-[#86909C]">
-                  <span>成交额：<strong class="text-[#1F2329]">${fmtNum(r.amount_wan, 0)} 万</strong></span>
-                  <span>量比：<strong class="text-[#1F2329]">${fmtNum(r.vol_ratio)}</strong></span>
-                  <span>换手：<strong class="text-[#1F2329]">${fmtNum(r.turnover_pct)}%</strong></span>
-                  <span>${escapeHtml(maText)}</span>
-                </div>
-                ${a ? `<div class="text-[#4E5969]">通达信共振：<strong class="text-[#1F2329]">${escapeHtml(a.light_badge)}</strong> (${a.resonance_score}分) · 飞龙 ${a.feilong?.zone} · ${a.kongpan?.status} · ${a.zhuoyao?.cushion_label}</div>` : ""}
-                ${a?.red_triggers?.length ? `<div class="text-[#C92A2A] font-medium">红灯触发：${escapeHtml(a.red_triggers.join("；"))}</div>` : ""}
-                ${(dir?.details || []).map((line) => `<div class="text-[#1F2329] leading-relaxed">• ${escapeHtml(line)}</div>`).join("")}
-              </td>
-            </tr>`;
-        })
-        .join("");
+        return `
+          <div>
+            <div class="core-row h-[52px] px-1 flex items-center justify-between gap-1 cursor-pointer hover:bg-[#FAF8F3] transition rounded-lg" data-code="${escapeHtml(code)}">
+              <div class="w-[42%] min-w-0 pr-1">
+                <div class="text-[14px] font-bold text-[#1F2329] whitespace-nowrap truncate">${escapeHtml(meta.name || r.name)}</div>
+                <div class="text-[11px] text-[#86909C] whitespace-nowrap truncate">${escapeHtml(code)} · ${escapeHtml(shortRole)}</div>
+              </div>
+              <div class="w-[30%] text-right tabular-nums whitespace-nowrap">
+                <div class="text-[14px] font-bold ${chgCls}">${r.price > 0 ? fmtNum(r.price, 2) : "--"}</div>
+                <div class="text-[11px] font-semibold ${chgCls}">${r.price > 0 ? fmtSignedPct(r.chg_pct) : "--"}</div>
+              </div>
+              <div class="w-[28%] text-right whitespace-nowrap">
+                <span class="badge-pill ${trafficLightClass(badgeInfo.light)} text-[11px] whitespace-nowrap">${escapeHtml(badgeInfo.label)}</span>
+              </div>
+            </div>
 
-      document.querySelectorAll(".matrix-row").forEach((tr) => {
-        tr.addEventListener("click", () => {
-          const code = tr.getAttribute("data-code");
-          document.getElementById(`detail-row-${code}`)?.classList.toggle("hidden");
-        });
+            <div id="core-detail-${escapeHtml(code)}" class="hidden bg-[#FAF8F3] rounded-xl px-3 py-2.5 mb-2 border border-[#ECE7DF] text-xs space-y-1.5">
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#86909C]">
+                <span>支撑 <strong class="text-[#168A4C]">${escapeHtml(r.support_zone)}</strong></span>
+                ${r.resist_zone && r.resist_zone !== "-" ? `<span>压力 <strong class="text-[#D9383A]">${escapeHtml(r.resist_zone)}</strong></span>` : ""}
+                ${liveBias !== null && liveBias !== undefined ? `<span>成本乖离 <strong class="text-[#1F2329]">${fmtSignedPct(liveBias)}</strong></span>` : ""}
+                <span>成交额 <strong class="text-[#1F2329]">${fmtNum(r.amount_wan, 0)}万</strong></span>
+                <span>换手 <strong class="text-[#1F2329]">${fmtNum(r.turnover_pct)}%</strong></span>
+              </div>
+              ${maText ? `<div class="text-[11px] text-[#86909C]">${escapeHtml(maText)}</div>` : ""}
+              ${a ? `<div class="text-[#4E5969]">通达信共振：<strong class="text-[#1F2329]">${escapeHtml(a.light_badge)}</strong> (${a.resonance_score}分) · 飞龙 ${a.feilong?.zone} · ${a.kongpan?.status} · ${a.zhuoyao?.cushion_label}</div>` : ""}
+              ${a?.red_triggers?.length ? `<div class="text-[#C92A2A] font-medium">红灯触发：${escapeHtml(a.red_triggers.join("；"))}</div>` : ""}
+              ${dir?.headline ? `<div class="text-[#1F2329] font-semibold">策略定调：${escapeHtml(dir.headline)}</div>` : ""}
+              ${(dir?.details || []).map((line) => `<div class="text-[#4E5969] leading-relaxed">• ${escapeHtml(line)}</div>`).join("")}
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    document.querySelectorAll(".core-row").forEach((rowEl) => {
+      rowEl.addEventListener("click", () => {
+        const c = rowEl.getAttribute("data-code");
+        document.getElementById(`core-detail-${c}`)?.classList.toggle("hidden");
       });
-    }
+    });
+
+    // Lower section: 5-group, 12-symbol Sector Vanes
+    renderSectorVanes(daily, config);
 
     const news = st.news_highlights || [];
     document.getElementById("news-list").innerHTML = news.length
