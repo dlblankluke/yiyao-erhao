@@ -13,6 +13,9 @@
   let dumbbellChart = null;
   let cachedState = null;
   let currentTab = "tab-a";
+  let liveQuotes = {};
+  let liveUpdatedAt = "";
+  let liveTimer = null;
 
   // Pure JS SHA-256 fallback so PIN lock works over HTTP LAN IP
   function sha256Fallback(ascii) {
@@ -206,6 +209,88 @@
     }
   }
 
+  async function fetchLiveTencentQuotes(config) {
+    if (!config) return {};
+    const codes = [];
+    Object.values(config.stocks || {}).forEach((s) => {
+      if (s.tx_code) codes.push(s.tx_code);
+    });
+    (config.thermometers || []).forEach((t) => {
+      if (t.tx_code) codes.push(t.tx_code);
+    });
+    codes.push("sz399989");
+    const uniqueCodes = Array.from(new Set(codes));
+    if (!uniqueCodes.length) return {};
+
+    const url = `https://qt.gtimg.cn/q=${uniqueCodes.join(",")}&_t=${Date.now()}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`行情接口 HTTP ${res.status}`);
+    const buf = await res.arrayBuffer();
+    let text = "";
+    try {
+      text = new TextDecoder("gbk").decode(buf);
+    } catch (_) {
+      text = new TextDecoder("utf-8").decode(buf);
+    }
+
+    const parsed = {};
+    text.split(/\r?\n/).forEach((line) => {
+      const idx = line.indexOf('="');
+      if (idx === -1) return;
+      const payload = line.slice(idx + 2).replace(/";?\s*$/, "");
+      const parts = payload.split("~");
+      if (parts.length < 39) return;
+      const code = (parts[2] || "").trim();
+      const prevClose = Number(parts[4] || 0);
+      const openPx = Number(parts[5] || 0);
+      const rawPx = Number(parts[3] || 0);
+      const price = rawPx > 0 ? rawPx : openPx > 0 ? openPx : prevClose;
+      let chgPct = Number(parts[32] || 0);
+      if (rawPx === 0 && price > 0 && prevClose > 0) {
+        chgPct = Math.round(((price - prevClose) / prevClose) * 10000) / 100;
+      }
+      parsed[code] = {
+        code,
+        name: (parts[1] || "").trim(),
+        price,
+        prev_close: prevClose,
+        chg_pct: chgPct,
+        amount_wan: Number(parts[37] || 0),
+        turnover_pct: Number(parts[38] || 0),
+        vol_ratio: parts.length > 49 ? Number(parts[49] || 0) : 0,
+      };
+    });
+
+    if (parsed["399989"] && !parsed["BK0727"]) {
+      parsed["BK0727"] = { ...parsed["399989"], code: "BK0727", name: "中证医疗(实时)" };
+    }
+    if (Object.keys(parsed).length) {
+      liveQuotes = parsed;
+      liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    }
+    return parsed;
+  }
+
+  async function refreshLiveOnly() {
+    if (!cachedState?.config) return;
+    try {
+      await fetchLiveTencentQuotes(cachedState.config);
+      renderAll(cachedState);
+    } catch (err) {
+      console.warn("Live quote refresh skipped:", err);
+    }
+  }
+
+  function startLivePolling() {
+    if (liveTimer) clearInterval(liveTimer);
+    liveTimer = setInterval(() => {
+      const toggle = document.getElementById("live-auto-toggle");
+      if (toggle && toggle.checked && document.visibilityState === "visible") {
+        refreshLiveOnly();
+      }
+    }, 10000);
+  }
+
   function getEffectiveLedger(baseLedger) {
     const sim = lsGet(LS_LOCAL_SIM_KEY, null);
     if (!sim) return baseLedger;
@@ -221,6 +306,11 @@
     const priceMap = {};
     matrix.forEach((r) => {
       if (r.price > 0) priceMap[r.code] = { price: r.price, chg_pct: r.chg_pct };
+    });
+    Object.keys(liveQuotes).forEach((code) => {
+      if (liveQuotes[code]?.price > 0) {
+        priceMap[code] = { price: liveQuotes[code].price, chg_pct: liveQuotes[code].chg_pct };
+      }
     });
 
     const holdings = Object.values(ledger.holdings || {}).filter((h) => h.total_shares > 0);
@@ -377,8 +467,16 @@
 
     // Header status bar
     document.getElementById("trading-date").textContent = daily?.trading_date || ledger.last_trading_date || "--";
-    document.getElementById("updated-at").textContent = daily?.updated_at || "待运行早盘/收盘脚本";
-    document.getElementById("session-badge").textContent = daily?.session_phase || "基准就绪";
+    const updEl = document.getElementById("updated-at");
+    const liveDot = document.getElementById("live-dot");
+    if (liveUpdatedAt) {
+      updEl.textContent = `实时 ${liveUpdatedAt}`;
+      liveDot?.classList.remove("hidden");
+    } else {
+      updEl.textContent = daily?.updated_at || "待运行早盘/收盘脚本";
+      liveDot?.classList.add("hidden");
+    }
+    document.getElementById("session-badge").textContent = liveUpdatedAt ? "盘中实时行情" : daily?.session_phase || "基准就绪";
 
     const sent = daily?.global?.sentiment || { label: "待抓取", tone: "neutral", reason: "请运行 run_morning.py 获取今日数据" };
     const pill = document.getElementById("sentiment-pill");
@@ -392,7 +490,7 @@
     }`;
 
     populateStockSelects(config);
-    renderTabA(daily, config, sent);
+    renderTabA(daily, ledger, config, sent);
     renderTabB(snap, ledger, daily, config);
     renderTabC(ledger, daily, config);
     renderTabD(navHistory, ledger);
@@ -411,7 +509,7 @@
   }
 
   // ==================== 模块 A：09:25 竞价与早盘作战 ====================
-  function renderTabA(daily, config, sent) {
+  function renderTabA(daily, ledger, config, sent) {
     document.getElementById("sentiment-reason").textContent = sent.reason || "";
     const items = daily?.global?.items || {};
     const order = ["gb_ixic", "gb_inx", "gb_dji", "hf_CHA50CFD", "fx_susdcnh"];
@@ -463,15 +561,36 @@
         dirMap[c.code] = { headline: c.decision, details: [c.detail] };
       });
 
+      const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
+      const tdxMap = daily?.tdx_indicators || ledger?.tdx_indicators || {};
+      const stocksCfg = config.stocks || {};
+
       tbody.innerHTML = rows
-        .map((r) => {
+        .map((origRow) => {
+          const lq = liveQuotes[origRow.code];
+          const r = lq && lq.price > 0
+            ? {
+                ...origRow,
+                price: lq.price,
+                chg_pct: lq.chg_pct,
+                amount_wan: lq.amount_wan || origRow.amount_wan,
+                vol_ratio: lq.vol_ratio || origRow.vol_ratio,
+                turnover_pct: lq.turnover_pct || origRow.turnover_pct,
+              }
+            : origRow;
+
           const chgCls = aShareColor(r.chg_pct);
-          const a = assessments[r.code];
+          const meta = stocksCfg[r.code];
+          const isHeld = (ledger?.holdings?.[r.code]?.total_shares || 0) > 0;
+          const a = meta && lq
+            ? recalcTdxClient(r.code, r.price, meta, tdxMap[r.code] || {}, todayDate, isHeld)
+            : assessments[r.code];
           const dir = dirMap[r.code];
           const signalHtml = a
             ? `<span class="badge-pill ${trafficLightClass(a.light)}">${escapeHtml(a.light_badge.split("·")[0].trim())}</span>`
             : `<span class="badge-pill ${toneBadgeClass(r.badge_tone)}">${escapeHtml(r.badge)}</span>`;
-          const biasStr = r.cost_bias_pct !== null && r.cost_bias_pct !== undefined ? `乖离 ${fmtSignedPct(r.cost_bias_pct)}` : "";
+          const liveBias = a?.zhuoyao?.cost_bias_pct ?? r.cost_bias_pct;
+          const biasStr = liveBias !== null && liveBias !== undefined ? `乖离 ${fmtSignedPct(liveBias)}` : "";
           const oneLine = dir ? dir.headline : r.tradable ? r.badge : "仅作情绪温度计，严禁买入/追反抽";
           const maText = r.ma5 ? `MA5 ${fmtNum(r.ma5)} / MA10 ${fmtNum(r.ma10)} / MA20 ${fmtNum(r.ma20)} / MA60 ${fmtNum(r.ma60)}` : "指数/ETF 温度计";
 
@@ -791,6 +910,9 @@
     (daily?.monitoring_matrix || []).forEach((r) => {
       priceMap[r.code] = r.price;
     });
+    Object.keys(liveQuotes).forEach((code) => {
+      if (liveQuotes[code]?.price > 0) priceMap[code] = liveQuotes[code].price;
+    });
     const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
 
     document.getElementById("tdx-cards").innerHTML = Object.keys(stocks)
@@ -799,7 +921,7 @@
         const t = { ...(baseTdx[code] || {}), ...(tdxOverrides[code] || {}) };
         const isHeld = (ledger.holdings?.[code]?.total_shares || 0) > 0;
         const px = Number(priceMap[code] || ledger.holdings?.[code]?.last_price || 0);
-        const a = tdxOverrides[code]
+        const a = tdxOverrides[code] || liveQuotes[code]
           ? recalcTdxClient(code, px, meta, t, todayDate, isHeld)
           : baseAssess[code] || recalcTdxClient(code, px, meta, t, todayDate, isHeld);
 
@@ -1207,8 +1329,20 @@
     });
 
     document.getElementById("refresh-btn").addEventListener("click", async () => {
-      const state = await loadAllData();
-      renderAll(state);
+      const btn = document.getElementById("refresh-btn");
+      btn.textContent = "刷新中...";
+      try {
+        const state = await loadAllData();
+        cachedState = state;
+        await fetchLiveTencentQuotes(state.config).catch(() => {});
+        renderAll(state);
+      } finally {
+        btn.textContent = "刷新";
+      }
+    });
+
+    document.getElementById("live-auto-toggle").addEventListener("change", (e) => {
+      if (e.target.checked) refreshLiveOnly();
     });
 
     document.getElementById("lock-btn").addEventListener("click", () => {
@@ -1400,6 +1534,8 @@
       renderAll(state);
       const hashTab = (window.location.hash || "").replace("#", "");
       switchMainTab(["tab-a", "tab-b", "tab-c", "tab-d"].includes(hashTab) ? hashTab : "tab-a", false);
+      refreshLiveOnly();
+      startLivePolling();
     };
 
     if (!sec.pin_enabled) {

@@ -80,7 +80,14 @@
           <span id="sentiment-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold">--</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs text-[#86909C]">
-          <span class="hidden sm:inline">刷新 <strong id="updated-at" class="text-[#4E5969]">--</strong></span>
+          <span class="inline-flex items-center gap-1.5">
+            <span id="live-dot" class="hidden w-2 h-2 rounded-full bg-[#168A4C] animate-pulse"></span>
+            <span>刷新 <strong id="updated-at" class="text-[#4E5969]">--</strong></span>
+          </span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs text-[#4E5969]" title="盘中每10秒自动拉取腾讯实时行情">
+            <input id="live-auto-toggle" type="checkbox" checked class="orange-switch" />
+            <span>实时10s</span>
+          </label>
           <button id="refresh-btn" class="px-3 py-1 rounded-full bg-white hover:border-[#E8641B] hover:text-[#E8641B] text-[#4E5969] border border-[#E5DFD5] transition font-medium">刷新</button>
           <button id="lock-btn" class="px-3 py-1 rounded-full bg-white hover:border-[#E8641B] text-[#C76222] border border-[#E5DFD5] transition font-medium">锁屏</button>
         </div>
