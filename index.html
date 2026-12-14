@@ -118,13 +118,22 @@
          ========================================================= -->
     <section id="panel-tab-a" class="tab-panel space-y-3">
       <!-- 外围 & 事件倒计时 -->
-      <div class="terminal-card p-2.5 sm:p-3 space-y-2">
+      <div class="terminal-card p-2.5 sm:p-3 space-y-1.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div class="text-xs font-bold text-[#1F2329]">外围隔夜温度与早盘情绪定调</div>
-          <p id="sentiment-reason" class="text-xs text-[#4E5969]">--</p>
+          <p id="sentiment-reason" class="text-[11px] sm:text-xs text-[#4E5969]">--</p>
         </div>
-        <div id="global-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-1.5"></div>
+        <div id="global-cards" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5"></div>
         <div id="events-strip" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- A股全市场资金流向（沪深实时） -->
+      <div id="market-flow-card" class="terminal-card px-3 py-2">
+        <div class="flex items-center justify-between gap-2 text-[11px] leading-tight">
+          <span class="font-bold text-[#1F2329]">A股全市场资金流向（沪深实时）</span>
+          <span id="market-flow-meta" class="text-[#86909C] tabular-nums">--</span>
+        </div>
+        <div id="market-flow-grid" class="grid grid-cols-2 gap-x-2 sm:gap-x-4 gap-y-1.5 mt-1.5"></div>
       </div>
 
       <!-- 上半区：核心作战池（极简紧凑 3 列单行列表，一屏 5 股全览） -->

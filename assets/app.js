@@ -14,6 +14,8 @@
   let cachedState = null;
   let currentTab = "tab-a";
   let liveQuotes = {};
+  let liveGlobal = null;
+  let liveMarketFlow = null;
   let liveUpdatedAt = "";
   let liveTimer = null;
 
@@ -276,10 +278,140 @@
     return parsed;
   }
 
+  function buildGlobalSentimentClient(items) {
+    const orderKeys = ["gb_ixic", "gb_inx", "gb_dji", "hf_CHA50CFD", "znb_NKY", "znb_KOSPI"];
+    const valid = orderKeys.map((k) => items[k]).filter((it) => it && Number.isFinite(Number(it.chg_pct)));
+    if (!valid.length) {
+      return {
+        label: "待抓取",
+        tone: "neutral",
+        avg_pct: 0,
+        reason: "外围指数暂未返回数据，聚焦核心标的均线支撑与量价节奏",
+      };
+    }
+    const avgPct = Math.round((valid.reduce((s, it) => s + Number(it.chg_pct || 0), 0) / valid.length) * 100) / 100;
+    const usVals = ["gb_ixic", "gb_inx", "gb_dji"].map((k) => items[k]).filter(Boolean);
+    const apacVals = ["hf_CHA50CFD", "znb_NKY", "znb_KOSPI"].map((k) => items[k]).filter(Boolean);
+    const usAvg = usVals.length ? usVals.reduce((s, it) => s + Number(it.chg_pct || 0), 0) / usVals.length : avgPct;
+    const apacAvg = apacVals.length ? apacVals.reduce((s, it) => s + Number(it.chg_pct || 0), 0) / apacVals.length : avgPct;
+    const a50 = Number(items.hf_CHA50CFD?.chg_pct || 0);
+    const signedAvg = `${avgPct >= 0 ? "+" : ""}${avgPct.toFixed(2)}%`;
+
+    if (usAvg >= 0.45 && apacAvg >= 0.35 && avgPct >= 0.5) {
+      return { label: "顺风", tone: "positive", avg_pct: avgPct, reason: `美股与亚太共振走强（6指均值 ${signedAvg}），留意高开承接忌盲目追高` };
+    }
+    if (avgPct >= 0.35 || (a50 >= 0.4 && usAvg >= 0.2)) {
+      return { label: "偏暖", tone: "positive", avg_pct: avgPct, reason: `外围情绪整体偏暖（6指均值 ${signedAvg}），关注核心池顺势承接节奏` };
+    }
+    if (avgPct <= -0.5 || a50 <= -1.0 || (usAvg <= -0.8 && apacAvg <= -0.4)) {
+      return { label: "冰点避险", tone: "danger", avg_pct: avgPct, reason: `外围承压偏弱（6指均值 ${signedAvg}），严守10:00前不买铁律` };
+    }
+    return { label: "中性", tone: "neutral", avg_pct: avgPct, reason: `外围分化温和（6指均值 ${signedAvg}），聚焦核心标的均线支撑与量价节奏` };
+  }
+
+  async function fetchLiveMacroAndFlow() {
+    if (window.location.protocol !== "file:") {
+      try {
+        const res = await fetch(`/api/live-macro?_t=${Date.now()}`, { cache: "no-store" });
+        const ct = res.headers.get("content-type") || "";
+        if (res.ok && ct.includes("application/json")) {
+          const data = await res.json();
+          if (data?.global?.items && Object.keys(data.global.items).length) {
+            liveGlobal = data.global;
+          }
+          if (data?.market_flow) {
+            liveMarketFlow = data.market_flow;
+          }
+          if (data?.ok) {
+            liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+            return true;
+          }
+        }
+      } catch (_) {
+        // Fallback to direct CORS endpoints below
+      }
+    }
+
+    let updated = false;
+    const flowTask = (async () => {
+      const makeUrl = (secid) =>
+        `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=${secid}&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56&_t=${Date.now()}`;
+      const [shRes, szRes] = await Promise.all([fetch(makeUrl("1.000001")), fetch(makeUrl("0.399001"))]);
+      if (!shRes.ok || !szRes.ok) return;
+      const [shJson, szJson] = await Promise.all([shRes.json(), szRes.json()]);
+      const shRows = shJson?.data?.klines || [];
+      const szRows = szJson?.data?.klines || [];
+      if (!shRows.length || !szRows.length) return;
+      const sh = String(shRows[shRows.length - 1]).split(",");
+      const sz = String(szRows[szRows.length - 1]).split(",");
+      const toYi = (v) => Math.round((v / 1e8) * 100) / 100;
+      liveMarketFlow = {
+        date: sh[0].slice(0, 10),
+        updated_at: "收盘",
+        is_intraday: false,
+        super_large_yi: toYi(Number(sh[5] || 0) + Number(sz[5] || 0)),
+        main_yi: toYi(Number(sh[1] || 0) + Number(sz[1] || 0)),
+        large_yi: toYi(Number(sh[4] || 0) + Number(sz[4] || 0)),
+        retail_yi: toYi(Number(sh[2] || 0) + Number(sh[3] || 0) + Number(sz[2] || 0) + Number(sz[3] || 0)),
+        source: "eastmoney_daykline_direct",
+      };
+      updated = true;
+    })();
+
+    const usTask = (async () => {
+      const res = await fetch(`https://qt.gtimg.cn/q=usIXIC,usINX,usDJI&_t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const buf = await res.arrayBuffer();
+      let txt = "";
+      try {
+        txt = new TextDecoder("gbk").decode(buf);
+      } catch (_) {
+        txt = new TextDecoder("utf-8").decode(buf);
+      }
+      const usMap = {
+        usIXIC: { key: "gb_ixic", short_name: "纳斯达克" },
+        usINX: { key: "gb_inx", short_name: "标普500" },
+        usDJI: { key: "gb_dji", short_name: "道琼斯" },
+      };
+      const items = { ...(liveGlobal?.items || {}) };
+      txt.split(/\r?\n/).forEach((line) => {
+        const idx = line.indexOf('="');
+        if (idx === -1) return;
+        const rawKey = line.slice(0, idx).replace("v_", "").trim();
+        const meta = usMap[rawKey];
+        if (!meta) return;
+        const parts = line.slice(idx + 2).replace(/";?\s*$/, "").split("~");
+        if (parts.length < 34) return;
+        items[meta.key] = {
+          key: meta.key,
+          name: meta.short_name,
+          short_name: meta.short_name,
+          price: Math.round(Number(parts[3] || 0) * 100) / 100,
+          chg_pct: Math.round(Number(parts[32] || 0) * 100) / 100,
+          chg: Math.round(Number(parts[31] || 0) * 100) / 100,
+          status: items[meta.key]?.status || "实时",
+        };
+        updated = true;
+      });
+      if (Object.keys(items).length) {
+        liveGlobal = { items, sentiment: buildGlobalSentimentClient(items) };
+      }
+    })();
+
+    await Promise.allSettled([flowTask, usTask]);
+    if (updated) {
+      liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    }
+    return updated;
+  }
+
   async function refreshLiveOnly() {
     if (!cachedState?.config) return;
     try {
-      await fetchLiveTencentQuotes(cachedState.config);
+      await Promise.allSettled([
+        fetchLiveTencentQuotes(cachedState.config),
+        fetchLiveMacroAndFlow(),
+      ]);
       renderAll(cachedState);
     } catch (err) {
       console.warn("Live quote refresh skipped:", err);
@@ -641,23 +773,73 @@
 
   // ==================== 模块 A：09:25 竞价与早盘作战 ====================
   function renderTabA(daily, ledger, config, sent) {
-    document.getElementById("sentiment-reason").textContent = sent.reason || "";
-    const items = daily?.global?.items || {};
-    const order = ["gb_ixic", "gb_inx", "gb_dji", "hf_CHA50CFD"];
-    document.getElementById("global-cards").innerHTML = order
-      .map((k) => {
-        const it = items[k] || { name: k, price: "--", chg_pct: 0 };
-        const valForPill = Number(it.chg_pct || 0);
-        return `
-          <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] px-2.5 py-1.5">
-            <div class="text-[11px] text-[#86909C] truncate">${escapeHtml(it.name)}</div>
-            <div class="flex items-center justify-between mt-0.5 tabular-nums">
-              <span class="text-xs sm:text-sm font-bold text-[#1F2329]">${fmtNum(it.price, 2)}</span>
-              ${aSharePill(valForPill, fmtSignedPct(it.chg_pct))}
-            </div>
-          </div>`;
-      })
-      .join("");
+    const mergedGlobalItems = {
+      ...(daily?.global?.items || {}),
+      ...(liveGlobal?.items || {}),
+    };
+    const dynSent = Object.keys(mergedGlobalItems).length
+      ? buildGlobalSentimentClient(mergedGlobalItems)
+      : sent;
+    document.getElementById("sentiment-reason").textContent = dynSent?.reason || "";
+
+    const GLOBAL_ORDER = [
+      { key: "gb_ixic", short_name: "纳斯达克" },
+      { key: "gb_inx", short_name: "标普500" },
+      { key: "gb_dji", short_name: "道琼斯" },
+      { key: "hf_CHA50CFD", short_name: "富时A50" },
+      { key: "znb_NKY", short_name: "日经225" },
+      { key: "znb_KOSPI", short_name: "韩国综合" },
+    ];
+    document.getElementById("global-cards").innerHTML = GLOBAL_ORDER.map((spec) => {
+      const it = mergedGlobalItems[spec.key] || {};
+      const px = Number(it.price || 0);
+      const hasPrice = px > 0;
+      const chgPct = Number(it.chg_pct ?? 0);
+      const chgCls = hasPrice ? aShareColor(chgPct) : "text-[#86909C]";
+      const statusText = it.status || (hasPrice ? "已收盘" : "");
+      const isLive = statusText === "交易中";
+      const statusCls = isLive
+        ? "bg-[#E6F7ED] text-[#168A4C]"
+        : "bg-[#F1EDE6] text-[#86909C]";
+      return `
+        <div class="rounded-lg bg-[#FAF8F3] border border-[#ECE7DF] px-2 py-1.5 text-center min-w-0">
+          <div class="flex items-center justify-between gap-0.5 text-[11px] text-[#86909C] leading-tight">
+            <span class="truncate font-medium">${escapeHtml(it.short_name || spec.short_name)}</span>
+            ${statusText ? `<span class="text-[9px] px-1 leading-[13px] rounded ${statusCls} shrink-0 whitespace-nowrap">${escapeHtml(statusText)}</span>` : ""}
+          </div>
+          <div class="text-[13px] font-bold text-[#1F2329] tabular-nums leading-snug mt-0.5 whitespace-nowrap">${hasPrice ? fmtNum(px, 2) : "--"}</div>
+          <div class="text-[12px] font-semibold ${chgCls} tabular-nums leading-tight whitespace-nowrap">${hasPrice ? fmtSignedPct(chgPct) : "--"}</div>
+        </div>`;
+    }).join("");
+
+    // Market capital flow (2x2 compact card)
+    const flow = liveMarketFlow || daily?.market_flow || null;
+    const flowMetaEl = document.getElementById("market-flow-meta");
+    const flowGridEl = document.getElementById("market-flow-grid");
+    if (flowMetaEl && flowGridEl) {
+      flowMetaEl.textContent = flow
+        ? `${flow.date || ""} ${flow.is_intraday ? `实时 ${flow.updated_at || ""}` : "收盘"}`.trim()
+        : "休市/待更新";
+      const flowRows = [
+        { color: "#F04864", label: "机构(超大单)：", val: flow?.super_large_yi },
+        { color: "#F59E0B", label: "主力(合计)：", val: flow?.main_yi },
+        { color: "#06B6D4", label: "大户(大单)：", val: flow?.large_yi },
+        { color: "#3B82F6", label: "散户(中小单)：", val: flow?.retail_yi },
+      ];
+      flowGridEl.innerHTML = flowRows
+        .map((r) => {
+          const hasVal = r.val !== null && r.val !== undefined && !Number.isNaN(Number(r.val));
+          const num = Number(r.val || 0);
+          const valCls = !hasVal ? "text-[#86909C]" : aShareColor(num);
+          const valText = hasVal ? `${fmtNum(num, 2)}亿` : "--";
+          return `
+            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs leading-tight whitespace-nowrap min-w-0">
+              <span class="w-2.5 h-2.5 rounded-[3px] shrink-0" style="background-color:${r.color};"></span>
+              <span class="text-[#4E5969] truncate">${escapeHtml(r.label)}<strong class="tabular-nums font-bold ${valCls}">${valText}</strong></span>
+            </div>`;
+        })
+        .join("");
+    }
 
     const events = daily?.strategy?.events || config.events || [];
     document.getElementById("events-strip").innerHTML = events
@@ -666,7 +848,7 @@
         <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F3] border border-[#ECE7DF] px-2.5 py-0.5 text-[11px] text-[#4E5969]">
           <span class="px-1.5 rounded-full bg-[#FEF1E4] text-[#C76222] font-semibold">${escapeHtml(ev.status || ev.date)}</span>
           <strong class="text-[#1F2329]">${escapeHtml(ev.title)}</strong>
-          <span class="text-[#86909C] hidden sm:inline">(${escapeHtml(ev.detail)})</span>
+          ${ev.detail ? `<span class="text-[#86909C] hidden sm:inline">(${escapeHtml(ev.detail)})</span>` : ""}
         </span>`
       )
       .join("");
@@ -1648,7 +1830,10 @@
       try {
         const state = await loadAllData();
         cachedState = state;
-        await fetchLiveTencentQuotes(state.config).catch(() => {});
+        await Promise.allSettled([
+          fetchLiveTencentQuotes(state.config),
+          fetchLiveMacroAndFlow(),
+        ]);
         renderAll(state);
       } finally {
         btn.textContent = "刷新";

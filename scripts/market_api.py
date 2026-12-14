@@ -103,11 +103,41 @@ def fetch_tencent_quotes(tx_codes: List[str]) -> Dict[str, Dict[str, Any]]:
     return results
 
 
+_GLOBAL_META = {
+    "gb_ixic": {"short_name": "纳斯达克", "name": "纳斯达克"},
+    "gb_inx": {"short_name": "标普500", "name": "标普500"},
+    "gb_dji": {"short_name": "道琼斯", "name": "道琼斯"},
+    "hf_CHA50CFD": {"short_name": "富时A50", "name": "富时中国A50期货"},
+    "znb_NKY": {"short_name": "日经225", "name": "日经225"},
+    "znb_KOSPI": {"short_name": "韩国综合", "name": "韩国综合"},
+}
+
+
+def _is_within_minutes_bjt(date_str: str, time_str: str, max_minutes: int = 15) -> bool:
+    """Return True if YYYY-MM-DD + HH:MM(:SS) in Asia/Shanghai is within max_minutes of now."""
+    m_date = re.search(r"(\d{4}-\d{2}-\d{2})", date_str or "")
+    m_time = re.search(r"(\d{1,2}):(\d{2})(?::(\d{2}))?", time_str or "")
+    if not m_date or not m_time:
+        return False
+    try:
+        tz_bjt = datetime.timezone(datetime.timedelta(hours=8))
+        d = datetime.date.fromisoformat(m_date.group(1))
+        hh = int(m_time.group(1))
+        mm = int(m_time.group(2))
+        ss = int(m_time.group(3) or 0)
+        target = datetime.datetime(d.year, d.month, d.day, hh, mm, ss, tzinfo=tz_bjt)
+        now_bjt = datetime.datetime.now(tz_bjt)
+        return abs((now_bjt - target).total_seconds()) <= max_minutes * 60
+    except ValueError:
+        return False
+
+
 def fetch_global_markets() -> Dict[str, Any]:
-    """Fetch overnight US indices, FTSE A50 futures, and USD/CNH from Sina."""
-    url = "https://hq.sinajs.cn/list=gb_ixic,gb_inx,gb_dji,hf_CHA50CFD,fx_susdcnh"
+    """Fetch 6 global benchmarks (US 3 + FTSE A50 + Nikkei 225 + KOSPI) from Sina."""
+    url = "https://hq.sinajs.cn/list=gb_ixic,gb_inx,gb_dji,hf_CHA50CFD,znb_NKY,znb_KOSPI"
     raw = _http_get(url, headers={"Referer": "https://finance.sina.com.cn"}, encoding="gbk")
     items: Dict[str, Dict[str, Any]] = {}
+    today_bjt = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date().isoformat()
 
     for line in raw.strip().splitlines():
         if '="' not in line:
@@ -115,40 +145,56 @@ def fetch_global_markets() -> Dict[str, Any]:
         lhs, rhs = line.split('="', 1)
         key = lhs.replace("var hq_str_", "").strip()
         vals = rhs.rstrip('";').split(",")
+        meta = _GLOBAL_META.get(key)
+        if not meta:
+            continue
         if key.startswith("gb_") and len(vals) >= 5:
+            ts = vals[3].strip()
+            parts_ts = ts.split(" ", 1)
+            d_part = parts_ts[0] if parts_ts else ""
+            t_part = parts_ts[1] if len(parts_ts) > 1 else ""
             items[key] = {
                 "key": key,
-                "name": vals[0],
+                "name": meta["name"],
+                "short_name": meta["short_name"],
                 "price": round(_safe_float(vals[1]), 2),
                 "chg_pct": round(_safe_float(vals[2]), 2),
                 "chg": round(_safe_float(vals[4]), 2),
-                "time": vals[3],
+                "time": ts,
+                "status": "交易中" if _is_within_minutes_bjt(d_part, t_part, 15) else "已收盘",
             }
         elif key == "hf_CHA50CFD" and len(vals) >= 14:
             price = _safe_float(vals[0])
             prev_settle = _safe_float(vals[7]) or price
             chg = price - prev_settle
             chg_pct = (chg / prev_settle * 100.0) if prev_settle else 0.0
+            d_part = vals[12].strip()
+            t_part = vals[6].strip()
             items[key] = {
                 "key": key,
-                "name": vals[13] or "富时中国A50期货",
+                "name": meta["name"],
+                "short_name": meta["short_name"],
                 "price": round(price, 2),
                 "chg_pct": round(chg_pct, 2),
                 "chg": round(chg, 2),
-                "time": f"{vals[12]} {vals[6]}".strip(),
+                "time": f"{d_part} {t_part}".strip(),
+                "status": "交易中" if _is_within_minutes_bjt(d_part, t_part, 15) else "已收盘",
             }
-        elif key == "fx_susdcnh" and len(vals) >= 12:
+        elif key.startswith("znb_") and len(vals) >= 8:
             price = _safe_float(vals[1])
-            chg_pct = _safe_float(vals[10])
-            chg = _safe_float(vals[11])
-            date_str = vals[17] if len(vals) > 17 else ""
+            chg = _safe_float(vals[2])
+            chg_pct = _safe_float(vals[3])
+            d_part = vals[6].strip() or today_bjt
+            t_part = vals[7].strip()
             items[key] = {
                 "key": key,
-                "name": "离岸人民币(USD/CNH)",
-                "price": round(price, 4),
+                "name": meta["name"],
+                "short_name": meta["short_name"],
+                "price": round(price, 2),
                 "chg_pct": round(chg_pct, 2),
-                "chg": round(chg, 4),
-                "time": f"{date_str} {vals[0]}".strip(),
+                "chg": round(chg, 2),
+                "time": f"{d_part} {t_part}".strip(),
+                "status": "交易中" if _is_within_minutes_bjt(d_part, t_part, 15) else "已收盘",
             }
 
     sentiment = classify_global_sentiment(items)
@@ -156,31 +202,48 @@ def fetch_global_markets() -> Dict[str, Any]:
 
 
 def classify_global_sentiment(items: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
-    """Classify overnight external risk appetite as 顺风 / 中性 / 冰点避险."""
-    ixic = _safe_float(items.get("gb_ixic", {}).get("chg_pct"))
-    inx = _safe_float(items.get("gb_inx", {}).get("chg_pct"))
-    a50 = _safe_float(items.get("hf_CHA50CFD", {}).get("chg_pct"))
-    usdcnh = _safe_float(items.get("fx_susdcnh", {}).get("chg_pct"))
-    # USD/CNH falling means RMB appreciating (positive for A-shares)
-    score = a50 * 0.45 + ixic * 0.25 + inx * 0.20 - usdcnh * 0.30
+    """Classify 6-index global external risk appetite based on average and resonance."""
+    ordered_keys = ["gb_ixic", "gb_inx", "gb_dji", "hf_CHA50CFD", "znb_NKY", "znb_KOSPI"]
+    valid = [items[k] for k in ordered_keys if k in items and items[k].get("chg_pct") is not None]
+    if not valid:
+        return {
+            "label": "待抓取",
+            "tone": "neutral",
+            "score": 0.0,
+            "avg_pct": 0.0,
+            "reason": "外围指数暂未返回数据，聚焦核心标的均线支撑与量价节奏",
+        }
 
-    if a50 <= -1.0 or (ixic <= -1.5 and inx <= -1.0) or score <= -0.75:
-        label = "冰点避险"
-        tone = "danger"
-        reason = "外围或A50明显承压，开盘警惕情绪冲击，严守10:00前不买铁律"
-    elif a50 >= 0.4 and score >= 0.35:
+    avg_pct = round(sum(_safe_float(it.get("chg_pct")) for it in valid) / len(valid), 2)
+    us_vals = [_safe_float(items[k].get("chg_pct")) for k in ("gb_ixic", "gb_inx", "gb_dji") if k in items]
+    apac_vals = [_safe_float(items[k].get("chg_pct")) for k in ("hf_CHA50CFD", "znb_NKY", "znb_KOSPI") if k in items]
+    us_avg = sum(us_vals) / len(us_vals) if us_vals else avg_pct
+    apac_avg = sum(apac_vals) / len(apac_vals) if apac_vals else avg_pct
+    a50 = _safe_float(items.get("hf_CHA50CFD", {}).get("chg_pct"))
+    signed_avg = f"{avg_pct:+.2f}%"
+
+    if us_avg >= 0.45 and apac_avg >= 0.35 and avg_pct >= 0.50:
         label = "顺风"
         tone = "positive"
-        reason = "外围与A50偏暖，留意高开后是否放量承接，忌盲目追高"
+        reason = f"美股与亚太共振走强（6指均值 {signed_avg}），留意高开承接忌盲目追高"
+    elif avg_pct >= 0.35 or (a50 >= 0.40 and us_avg >= 0.20):
+        label = "偏暖"
+        tone = "positive"
+        reason = f"外围情绪整体偏暖（6指均值 {signed_avg}），关注核心池顺势承接节奏"
+    elif avg_pct <= -0.50 or a50 <= -1.00 or (us_avg <= -0.80 and apac_avg <= -0.40):
+        label = "冰点避险"
+        tone = "danger"
+        reason = f"外围承压偏弱（6指均值 {signed_avg}），严守10:00前不买铁律"
     else:
         label = "中性"
         tone = "neutral"
-        reason = "外围波动温和，聚焦核心标的均线支撑位与自身量价节奏"
+        reason = f"外围分化温和（6指均值 {signed_avg}），聚焦核心标的均线支撑与量价节奏"
 
     return {
         "label": label,
         "tone": tone,
-        "score": round(score, 2),
+        "score": avg_pct,
+        "avg_pct": avg_pct,
         "reason": reason,
     }
 
@@ -337,6 +400,61 @@ def fetch_stock_announcements(codes: List[str], limit: int = 8) -> List[Dict[str
     return result
 
 
+def merge_eastmoney_market_flow(
+    sh_kline_row: str,
+    sz_kline_row: str,
+    is_intraday: bool,
+    source: str = "eastmoney",
+) -> Dict[str, Any]:
+    """Merge SH (1.000001) and SZ (0.399001) fflow kline rows into 亿元 (round 2)."""
+    sh = sh_kline_row.split(",")
+    sz = sz_kline_row.split(",")
+    if len(sh) < 6 or len(sz) < 6:
+        raise ValueError("Invalid Eastmoney fflow kline row format")
+    ts = sh[0].strip()
+    date_str = ts[:10]
+    time_part = ts[11:16] if len(ts) > 10 else "15:00"
+
+    main_yuan = _safe_float(sh[1]) + _safe_float(sz[1])
+    retail_yuan = _safe_float(sh[2]) + _safe_float(sh[3]) + _safe_float(sz[2]) + _safe_float(sz[3])
+    large_yuan = _safe_float(sh[4]) + _safe_float(sz[4])
+    super_large_yuan = _safe_float(sh[5]) + _safe_float(sz[5])
+
+    return {
+        "date": date_str,
+        "updated_at": time_part,
+        "is_intraday": bool(is_intraday),
+        "super_large_yi": round(super_large_yuan / 1e8, 2),
+        "main_yi": round(main_yuan / 1e8, 2),
+        "large_yi": round(large_yuan / 1e8, 2),
+        "retail_yi": round(retail_yuan / 1e8, 2),
+        "source": source,
+    }
+
+
+def fetch_market_capital_flow() -> Dict[str, Any]:
+    """Fetch combined SH + SZ 4-tier capital flow from Eastmoney (intraday kline then daykline)."""
+    endpoints = [
+        ("https://push2.eastmoney.com/api/qt/stock/fflow/kline/get?lmt=1&klt=1", True, "eastmoney_fflow"),
+        ("https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101", False, "eastmoney_daykline"),
+    ]
+    last_err: Optional[Exception] = None
+    for base_url, is_intraday, source in endpoints:
+        try:
+            sh_url = f"{base_url}&secid=1.000001&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56"
+            sz_url = f"{base_url}&secid=0.399001&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56"
+            sh_data = json.loads(_http_get(sh_url)).get("data") or {}
+            sz_data = json.loads(_http_get(sz_url)).get("data") or {}
+            sh_klines = sh_data.get("klines") or []
+            sz_klines = sz_data.get("klines") or []
+            if not sh_klines or not sz_klines:
+                continue
+            return merge_eastmoney_market_flow(sh_klines[-1], sz_klines[-1], is_intraday=is_intraday, source=source)
+        except Exception as exc:
+            last_err = exc
+    raise urllib.error.URLError(str(last_err or "东财沪深资金流接口不可用"))
+
+
 def fetch_all_market_bundle(config: Dict[str, Any]) -> Dict[str, Any]:
     """Fetch quotes, global markets, sector index, MAs, news, and announcements safely."""
     errors: List[str] = []
@@ -391,9 +509,16 @@ def fetch_all_market_bundle(config: Dict[str, Any]) -> Dict[str, Any]:
     except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
         errors.append(f"个股公告抓取失败: {exc}")
 
+    market_flow: Optional[Dict[str, Any]] = None
+    try:
+        market_flow = fetch_market_capital_flow()
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        errors.append(f"沪深资金流向抓取失败: {exc}")
+
     return {
         "quotes": quotes,
         "global": global_info,
+        "market_flow": market_flow,
         "sector_bk0727": sector_bk0727,
         "mas": mas,
         "news": news,

@@ -41,12 +41,62 @@ def _stance_tone(stance: str) -> str:
     return "neutral"
 
 
+def _parse_event_line(ln: str, packet_date: str) -> Optional[Dict[str, Any]]:
+    """Parse an event capsule line in pipe format or shorthand ('今日 千禾味业临时股东会')."""
+    if "|" in ln:
+        parts = [p.strip() for p in ln.split("|")]
+        if len(parts) < 2:
+            return None
+        raw_date = parts[0]
+        if "今日" in raw_date or "今天" in raw_date:
+            ev_date = packet_date
+        else:
+            m_full = re.search(r"(\d{4}-\d{2}-\d{2})", raw_date)
+            m_short = re.search(r"(\d{1,2})-(\d{1,2})", raw_date)
+            if m_full:
+                ev_date = m_full.group(1)
+            elif m_short:
+                ev_date = f"{packet_date[:4]}-{int(m_short.group(1)):02d}-{int(m_short.group(2)):02d}"
+            else:
+                ev_date = packet_date
+        title = parts[1]
+        detail = parts[2] if len(parts) > 2 else ""
+        code_m = re.search(r"(\d{6})", parts[3]) if len(parts) > 3 else re.search(r"(\d{6})", title + detail)
+        return {
+            "date": ev_date,
+            "title": title,
+            "detail": detail,
+            "code": code_m.group(1) if code_m else "",
+        }
+
+    # Shorthand: "今日 千禾味业临时股东会" or "2026-12-15 千禾味业临时股东会"
+    ev_date = packet_date
+    rest = ln.strip()
+    m_full = re.match(r"^(\d{4}-\d{2}-\d{2})\s*(.*)$", rest)
+    if m_full:
+        ev_date = m_full.group(1)
+        rest = m_full.group(2).strip()
+    elif rest.startswith(("今日", "今天")):
+        ev_date = packet_date
+        rest = re.sub(r"^(?:今日|今天)\s*[:：]?\s*", "", rest).strip()
+    if not rest:
+        return None
+    code_m = re.search(r"(\d{6})", rest)
+    return {
+        "date": ev_date,
+        "title": rest,
+        "detail": "",
+        "code": code_m.group(1) if code_m else "",
+    }
+
+
 def absorb_packet_text(
     text: str,
     ledger: Dict[str, Any],
     default_date: Optional[str] = None,
+    config: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Parse structured 09:25/15:00 packet text and apply updates to ledger in place."""
+    """Parse structured 09:25/15:00 packet text and apply updates to ledger (and optionally config) in place."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     packet_type = "morning_0925" if "09:25" in text else ("close_1500" if "15:00" in text else "custom")
 
@@ -63,6 +113,7 @@ def absorb_packet_text(
     updated_strategies: List[str] = []
     updated_watchlist: List[Dict[str, Any]] = []
     updated_tdx: List[str] = []
+    updated_events: List[Dict[str, Any]] = []
     cash_updated: Optional[float] = None
 
     for ln in lines:
@@ -138,6 +189,12 @@ def absorb_packet_text(
             )
             continue
 
+        if section in ("事件提醒", "重要事件", "事件胶囊"):
+            ev = _parse_event_line(ln, packet_date)
+            if ev:
+                updated_events.append(ev)
+            continue
+
         if section == "通达信指标":
             # Format: 名称(代码): 飞龙 波44.46/段42.44 [S] | 控盘 77.82/100 [归零] | 捉妖 游资+33.34 散户-33.34 成本15.85
             m_head = re.search(r"(\d{6})", ln)
@@ -186,6 +243,8 @@ def absorb_packet_text(
 
     if updated_watchlist:
         ledger["watchlist"] = updated_watchlist
+    if updated_events and config is not None:
+        config["events"] = updated_events
 
     return {
         "packet_type": packet_type,
@@ -195,7 +254,37 @@ def absorb_packet_text(
         "updated_strategies": updated_strategies,
         "updated_watchlist_count": len(updated_watchlist),
         "updated_tdx": updated_tdx,
+        "updated_events": updated_events,
     }
+
+
+def _sync_daily_events(daily_path: Path, events_cfg: List[Dict[str, Any]]) -> bool:
+    """Update strategy.events inside daily_data.json if present so UI capsules refresh immediately."""
+    if not daily_path.exists():
+        return False
+    with daily_path.open("r", encoding="utf-8") as f:
+        daily = json.load(f)
+    today_date = str(daily.get("trading_date") or datetime.date.today().isoformat())
+    d0 = datetime.date.fromisoformat(today_date)
+    events_out: List[Dict[str, Any]] = []
+    for ev in events_cfg:
+        d1 = datetime.date.fromisoformat(ev["date"])
+        days_left = (d1 - d0).days
+        events_out.append(
+            {
+                "date": ev["date"],
+                "title": ev["title"],
+                "detail": ev.get("detail", ""),
+                "code": ev.get("code", ""),
+                "days_left": days_left,
+                "status": "今日" if days_left == 0 else (f"还有 {days_left} 天" if days_left > 0 else f"已过去 {abs(days_left)} 天"),
+            }
+        )
+    daily.setdefault("strategy", {})["events"] = events_out
+    with daily_path.open("w", encoding="utf-8") as f:
+        json.dump(daily, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return True
 
 
 def main() -> int:
@@ -211,22 +300,40 @@ def main() -> int:
         text = sys.stdin.read()
 
     ledger_path = DATA_DIR / "portfolio_ledger.json"
+    config_path = DATA_DIR / "config.json"
+    daily_path = DATA_DIR / "daily_data.json"
     with ledger_path.open("r", encoding="utf-8") as f:
         ledger = json.load(f)
+    with config_path.open("r", encoding="utf-8") as f:
+        config = json.load(f)
 
-    summary = absorb_packet_text(text, ledger, default_date=args.date or None)
+    summary = absorb_packet_text(text, ledger, default_date=args.date or None, config=config)
     with ledger_path.open("w", encoding="utf-8") as f:
         json.dump(ledger, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
+    changed_files = ["data/portfolio_ledger.json", "data/bundle.js"]
+    if summary["updated_events"]:
+        with config_path.open("w", encoding="utf-8") as f:
+            json.dump(config, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        changed_files.append("data/config.json")
+        if _sync_daily_events(daily_path, config.get("events", [])):
+            changed_files.append("data/daily_data.json")
+
     write_data_bundle(DATA_DIR)
-    print(f"[absorb] 已吸收 {summary['packet_type']} ({summary['packet_date']}) | T+1解锁={summary['t1_unlocked']} | 持仓策略={summary['updated_strategies']} | 观察股={summary['updated_watchlist_count']} | TDX={summary['updated_tdx']}")
+    print(
+        f"[absorb] 已吸收 {summary['packet_type']} ({summary['packet_date']}) | "
+        f"T+1解锁={summary['t1_unlocked']} | 持仓策略={summary['updated_strategies']} | "
+        f"观察股={summary['updated_watchlist_count']} | TDX={summary['updated_tdx']} | "
+        f"事件={len(summary['updated_events'])}"
+    )
 
     if not args.no_push:
         sync_res = git_commit_and_push(
             ROOT_DIR,
             message=f"chore(packet): {summary['packet_date']} {summary['packet_type']} 策略包同步",
-            files=["data/portfolio_ledger.json", "data/bundle.js"],
+            files=changed_files,
             push=True,
         )
         print(f"[absorb] Git同步: {sync_res['detail']}")

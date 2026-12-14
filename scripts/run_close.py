@@ -116,6 +116,7 @@ def main() -> int:
         "session_phase": "收盘已结算",
         "is_trading_day": is_trading_day(today, config.get("holidays", [])),
         "global": bundle["global"],
+        "market_flow": bundle.get("market_flow"),
         "sector_bk0727": sector_bk0727,
         "portfolio": snapshot,
         "monitoring_matrix": matrix,

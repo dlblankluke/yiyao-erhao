@@ -14,6 +14,7 @@ DATA_DIR = SCRIPT_DIR.parent / "data"
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from absorb_packet import absorb_packet_text
+from market_api import classify_global_sentiment, merge_eastmoney_market_flow
 from portfolio_math import (
     apply_trade,
     calc_trade_fee,
@@ -405,6 +406,67 @@ class TestYiyaoErhao(unittest.TestCase):
         self.assertEqual(ledger["watchlist"][0]["plan_shares"], 400)
         self.assertEqual(ledger["tdx_indicators"]["603027"]["kongpan_level"], 45.2)
         self.assertFalse(ledger["tdx_indicators"]["603027"]["kongpan_intraday_zero"])
+
+    def test_global_six_indices_sentiment(self):
+        bull = classify_global_sentiment({
+            "gb_ixic": {"chg_pct": 1.1},
+            "gb_inx": {"chg_pct": 0.7},
+            "gb_dji": {"chg_pct": 0.4},
+            "hf_CHA50CFD": {"chg_pct": 0.6},
+            "znb_NKY": {"chg_pct": 1.2},
+            "znb_KOSPI": {"chg_pct": 0.8},
+        })
+        self.assertEqual(bull["label"], "顺风")
+        self.assertEqual(bull["tone"], "positive")
+        self.assertIn("6指均值", bull["reason"])
+
+        bear = classify_global_sentiment({
+            "gb_ixic": {"chg_pct": -1.4},
+            "gb_inx": {"chg_pct": -1.0},
+            "gb_dji": {"chg_pct": -0.7},
+            "hf_CHA50CFD": {"chg_pct": -1.2},
+            "znb_NKY": {"chg_pct": -0.9},
+            "znb_KOSPI": {"chg_pct": -0.6},
+        })
+        self.assertEqual(bear["label"], "冰点避险")
+        self.assertEqual(bear["tone"], "danger")
+
+        mild = classify_global_sentiment({
+            "gb_ixic": {"chg_pct": 0.3},
+            "gb_inx": {"chg_pct": 0.1},
+            "gb_dji": {"chg_pct": -0.1},
+            "hf_CHA50CFD": {"chg_pct": -0.1},
+            "znb_NKY": {"chg_pct": 0.2},
+            "znb_KOSPI": {"chg_pct": 0.0},
+        })
+        self.assertEqual(mild["label"], "中性")
+
+    def test_market_flow_merge_calculation(self):
+        # 2026-12-14 SH & SZ real daykline sample values
+        sh_row = "2026-12-14,-2049716224.0,2961006592.0,-911286272.0,-3380973568.0,1331257344.0"
+        sz_row = "2026-12-14,-1530540032.0,3352633344.0,-1822093312.0,-4477157376.0,2946617344.0"
+        flow = merge_eastmoney_market_flow(sh_row, sz_row, is_intraday=False, source="eastmoney_daykline")
+        self.assertEqual(flow["date"], "2026-12-14")
+        self.assertAlmostEqual(flow["super_large_yi"], 42.78, places=2)
+        self.assertAlmostEqual(flow["main_yi"], -35.80, places=2)
+        self.assertAlmostEqual(flow["large_yi"], -78.58, places=2)
+        self.assertAlmostEqual(flow["retail_yi"], 35.80, places=2)
+        self.assertAlmostEqual(flow["super_large_yi"] + flow["large_yi"], flow["main_yi"], places=2)
+
+    def test_absorb_packet_replaces_events(self):
+        ledger = copy.deepcopy(self.ledger)
+        cfg = copy.deepcopy(self.config)
+        pkt = """【09:25 反重力竞价更新包】
+日期: 2026-12-15
+[事件提醒]
+今日 | 千禾味业临时股东会 | 关注内需调味品催化 | 603027
+2026-12-21 | 九洲药业第四次临时股东大会 | 关注治理与订单预期 | 603456
+"""
+        res = absorb_packet_text(pkt, ledger, config=cfg)
+        self.assertEqual(len(res["updated_events"]), 2)
+        self.assertEqual(cfg["events"][0]["date"], "2026-12-15")
+        self.assertEqual(cfg["events"][0]["title"], "千禾味业临时股东会")
+        self.assertEqual(cfg["events"][0]["code"], "603027")
 
 
 if __name__ == "__main__":
