@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-14 15:34:46",
+  "updated_at": "2026-12-14 15:35:06",
   "trading_date": "2026-12-14",
-  "session_phase": "早盘竞价策略",
+  "session_phase": "收盘已结算",
   "is_trading_day": true,
   "global": {
     "items": {
@@ -32,18 +32,18 @@
       "hf_CHA50CFD": {
         "key": "hf_CHA50CFD",
         "name": "富时中国A50期货",
-        "price": 12663.3,
-        "chg_pct": 0.05,
-        "chg": 6.3,
-        "time": "2026-12-14 15:34:41"
+        "price": 12662.05,
+        "chg_pct": 0.04,
+        "chg": 5.05,
+        "time": "2026-12-14 15:35:04"
       },
       "fx_susdcnh": {
         "key": "fx_susdcnh",
         "name": "离岸人民币(USD/CNH)",
-        "price": 6.6877,
+        "price": 6.6879,
         "chg_pct": 0.06,
-        "chg": 0.0037,
-        "time": "2026-12-14 15:34:36"
+        "chg": 0.0039,
+        "time": "2026-12-14 15:34:57"
       }
     },
     "sentiment": {
