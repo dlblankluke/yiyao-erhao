@@ -35,6 +35,54 @@
     }
   },
   "pending_orders": [],
+  "holding_strategies": {
+    "603456": {
+      "strategy_date": "2026-12-15",
+      "stance": "底仓锁仓 / 仅做正T",
+      "stance_tone": "positive",
+      "buy_t_low": 15.35,
+      "buy_t_high": 15.52,
+      "buy_t_cond": "10:00后缩量回踩止跌不破15.33，动用300股正T",
+      "sell_t_low": 15.85,
+      "sell_t_high": 15.95,
+      "sell_t_cond": "缩量滞涨提前挂卖300股老仓占坑；换手≥1.5%放量站稳则锁仓",
+      "t_opportunity": "可正T",
+      "key_levels": "20日线 15.52 · 主力成本 15.85 · 60日线 15.87"
+    },
+    "601939": {
+      "strategy_date": "2026-12-15",
+      "stance": "只守不补 / 压舱石",
+      "stance_tone": "warning",
+      "buy_t_low": 11.4,
+      "buy_t_high": 11.5,
+      "buy_t_cond": "除权后短线游资转负，暂不主动加仓，仅深踩支撑再评估",
+      "sell_t_low": 11.85,
+      "sell_t_high": 12.0,
+      "sell_t_cond": "反抽填权遇阻再评估差价，常规防守持有",
+      "t_opportunity": "无做T机会",
+      "key_levels": "持仓成本 11.633 · 主力成本 12.20 · 中线控盘 267.67"
+    }
+  },
+  "watchlist": [
+    {
+      "code": "603027",
+      "name": "千禾味业",
+      "role_tag": "消费进攻·第一顺位",
+      "buy_low": 7.1,
+      "buy_high": 7.25,
+      "plan_shares": 400,
+      "strategy_note": "10:00后或14:30尾盘，缩量回踩7.10-7.25且控盘脱离0.00企稳再低吸"
+    },
+    {
+      "code": "600258",
+      "name": "首旅酒店",
+      "role_tag": "消费进攻·备选",
+      "buy_low": 13.6,
+      "buy_high": 13.85,
+      "plan_shares": 200,
+      "strategy_note": "飞龙92.62极度超买禁追，仅10:00后缩量深踩13.60-13.85才考虑"
+    }
+  ],
   "tdx_indicators": {
     "603456": {
       "updated_at": "2026-12-14",
