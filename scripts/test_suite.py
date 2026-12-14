@@ -13,6 +13,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_DIR = SCRIPT_DIR.parent / "data"
 sys.path.insert(0, str(SCRIPT_DIR))
 
+from absorb_packet import absorb_packet_text
 from portfolio_math import (
     apply_trade,
     calc_trade_fee,
@@ -367,6 +368,43 @@ class TestYiyaoErhao(unittest.TestCase):
         self.assertLess(rec2["cum_pnl_rmb"], rec2["strict_cum_pnl_rmb"])
         self.assertLess(rec2["discipline_gap_rmb"], 0.0)
         self.assertLess(rec2["discipline_gap_pct"], 0.0)
+
+    def test_absorb_0925_and_1500_packets(self):
+        ledger = copy.deepcopy(self.ledger)
+        # Simulate CCB bought on 2026-12-14 (sellable_shares=0)
+        apply_trade(ledger, self.config, "buy", "2026-12-14", code="601939", price=11.62, shares=400, actual_fee=5.05)
+        self.assertEqual(ledger["holdings"]["601939"]["sellable_shares"], 0)
+
+        # 09:25 packet on 2026-12-15 should auto-unlock CCB 400 shares and update holding strategy
+        pkt_0925 = """【09:25 反重力竞价更新包】
+日期: 2026-12-15
+[账户校准]
+可用现金: 17789.43
+[持仓策略]
+603456 | 底仓锁仓 / 仅做正T | 15.40-15.55 10:00后缩量止跌买300股 | 15.85-15.95 缩量滞涨挂卖300股 | 可正T | 20日线15.52 / 主力成本15.85
+601939 | 只守不补 / 压舱石 | 11.40-11.50 除权深踩再看 | 11.85-12.00 填权遇阻再看 | 无做T机会 | 成本11.633 / 控盘267.67
+"""
+        res1 = absorb_packet_text(pkt_0925, ledger)
+        self.assertEqual(res1["packet_type"], "morning_0925")
+        self.assertTrue(res1["t1_unlocked"])
+        self.assertEqual(ledger["holdings"]["601939"]["sellable_shares"], 400)
+        self.assertEqual(ledger["holding_strategies"]["603456"]["buy_t_low"], 15.40)
+
+        # 15:00 packet updates watchlist and TDX indicators
+        pkt_1500 = """【15:00 反重力盘后全量策略包】
+日期: 2026-12-15
+[观察个股]
+603027 | 千禾味业 | 消费进攻·第一顺位 | 7.10-7.25 | 400 | 10:00后缩量回踩企稳低吸
+600258 | 首旅酒店 | 消费进攻·备选 | 13.60-13.85 | 200 | 等超买降温后回踩
+[通达信指标]
+千禾味业(603027): 飞龙 波52.10/段43.00 | 控盘 45.20/100 | 捉妖 游资+68.00 散户-68.00 成本7.15
+"""
+        res2 = absorb_packet_text(pkt_1500, ledger)
+        self.assertEqual(res2["packet_type"], "close_1500")
+        self.assertEqual(res2["updated_watchlist_count"], 2)
+        self.assertEqual(ledger["watchlist"][0]["plan_shares"], 400)
+        self.assertEqual(ledger["tdx_indicators"]["603027"]["kongpan_level"], 45.2)
+        self.assertFalse(ledger["tdx_indicators"]["603027"]["kongpan_intraday_zero"])
 
 
 if __name__ == "__main__":

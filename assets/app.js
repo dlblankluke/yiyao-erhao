@@ -301,6 +301,14 @@
     return baseLedger;
   }
 
+  function getChinaDateStr() {
+    try {
+      return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
+    } catch (_) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
   function computeSnapshotClient(ledger, daily, config) {
     const matrix = daily?.monitoring_matrix || [];
     const priceMap = {};
@@ -312,6 +320,10 @@
         priceMap[code] = { price: liveQuotes[code].price, chg_pct: liveQuotes[code].chg_pct };
       }
     });
+
+    // Preview T+1 auto-unlock when Beijing date moves past ledger.last_trading_date
+    const chinaToday = getChinaDateStr();
+    const isNewDayT1Unlocked = Boolean(ledger.last_trading_date && chinaToday > String(ledger.last_trading_date));
 
     const holdings = Object.values(ledger.holdings || {}).filter((h) => h.total_shares > 0);
     let mv = 0;
@@ -326,9 +338,13 @@
       if (h.role === "pharma_core") pharma += val;
       if (h.role === "dividend_defense") divi += val;
       if (h.role === "consumer_offense") cons += val;
+      const effectiveSellable = isNewDayT1Unlocked ? h.total_shares : Number(h.sellable_shares || 0);
       return {
         ...h,
+        sellable_shares: effectiveSellable,
+        t1_preview_unlocked: isNewDayT1Unlocked && effectiveSellable > Number(h.sellable_shares || 0),
         price: px,
+        chg_pct: Number(q.chg_pct || 0),
         market_value: val,
         unrealized_pnl: (px - h.avg_cost) * h.total_shares,
         unrealized_pct: h.avg_cost > 0 ? ((px - h.avg_cost) / h.avg_cost) * 100 : 0,
@@ -818,25 +834,87 @@
       statusEl.className = "badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
     }
 
+    const holdingStrategies = ledger.holding_strategies || daily?.holding_strategies || {};
     document.getElementById("b-holdings-strip").innerHTML = snap.holdings.length
       ? snap.holdings
-          .map(
-            (h) => `
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F3] rounded-xl px-3 py-2 border border-[#ECE7DF]">
-            <div>
-              <strong class="text-[#1F2329]">${escapeHtml(h.name)}</strong>
-              <span class="text-[#86909C] ml-1">${escapeHtml(h.code)}</span>
-              <span class="ml-2 text-[#4E5969] font-medium">${h.total_shares} 股</span>
-              <span class="ml-1.5 px-1.5 py-0.5 rounded bg-[#E8F3FF] text-[#2A72D6] text-[10px] font-semibold">可卖老仓 ${h.sellable_shares} 股</span>
+          .map((h) => {
+            const meta = (config.stocks || {})[h.code] || {};
+            const st = holdingStrategies[h.code] || {
+              stance: "策略待更新",
+              stance_tone: "neutral",
+              buy_t_low: meta.support_low || 0,
+              buy_t_high: meta.support_high || 0,
+              buy_t_cond: "缩量回踩支撑企稳",
+              sell_t_low: meta.resist_low || 0,
+              sell_t_high: meta.resist_high || 0,
+              sell_t_cond: "冲高阻力带盯换手",
+              t_opportunity: h.sellable_shares > 0 ? "可正T" : "无做T机会",
+              key_levels: `支撑 ${meta.support_low || "--"}-${meta.support_high || "--"}`,
+            };
+            const sellLocked = h.sellable_shares <= 0;
+            const buyTouched = h.price > 0 && st.buy_t_low > 0 && h.price >= st.buy_t_low && h.price <= st.buy_t_high;
+            const sellTouched = !sellLocked && h.price > 0 && st.sell_t_low > 0 && h.price >= st.sell_t_low && h.price <= st.sell_t_high;
+            const tLabel = sellLocked ? "T+1锁仓 · 不可卖/反T" : st.t_opportunity || "无做T机会";
+            const tTone = sellLocked ? "muted" : tLabel.includes("可") ? "positive" : "warning";
+
+            return `
+          <div class="rounded-2xl bg-[#FAF8F3] border ${buyTouched || sellTouched ? "border-[#E8641B] ring-1 ring-[#E8641B]/25" : "border-[#ECE7DF]"} p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="text-sm text-[#1F2329]">${escapeHtml(h.name)}</strong>
+                <span class="text-[#86909C]">${escapeHtml(h.code)}</span>
+                <span class="text-[#4E5969] font-semibold">${h.total_shares} 股</span>
+                <span class="px-1.5 py-0.5 rounded ${sellLocked ? "bg-[#F3F4F6] text-[#6B7280]" : "bg-[#E8F3FF] text-[#2A72D6]"} text-[10px] font-semibold">
+                  可卖老仓 ${h.sellable_shares} 股${h.t1_preview_unlocked ? "(今日已解锁)" : ""}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 tabular-nums">
+                <span class="text-[#86909C] text-[11px]">成本 ${fmtNum(h.avg_cost, 3)} / 现价 <strong class="text-[#1F2329]">${fmtNum(h.price, 2)}</strong></span>
+                ${aSharePill(h.unrealized_pnl, `${fmtSignedRmb(h.unrealized_pnl)} (${fmtSignedPct(h.unrealized_pct)})`)}
+              </div>
             </div>
-            <div class="flex items-center gap-2.5 tabular-nums">
-              <span class="text-[#86909C]">成本 ${fmtNum(h.avg_cost, 3)} / 现价 ${fmtNum(h.price, 2)}</span>
-              ${aSharePill(h.unrealized_pnl, `${fmtSignedRmb(h.unrealized_pnl)} (${fmtSignedPct(h.unrealized_pct)})`)}
+
+            <!-- 内嵌 5 字段次日/当日交易策略区 -->
+            <div class="rounded-xl bg-white border border-[#ECE7DF] p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] text-[#86909C]">① 定调</span>
+                  <span class="badge-pill ${toneBadgeClass(st.stance_tone)}">${escapeHtml(st.stance)}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] text-[#86909C]">④ 做T</span>
+                  <span class="badge-pill ${toneBadgeClass(tTone)}">${escapeHtml(tLabel)}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                <div class="rounded-lg p-2 border ${buyTouched ? "bg-[#E6F7ED] border-[#168A4C]" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
+                  <div class="flex items-center justify-between gap-1 font-semibold">
+                    <span class="text-[#137A42]">② 买入/正T：${st.buy_t_low > 0 ? `${fmtNum(st.buy_t_low)}–${fmtNum(st.buy_t_high)}` : "暂不开仓"}</span>
+                    ${buyTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#168A4C] text-white text-[10px]">⚡已触达</span>' : ""}
+                  </div>
+                  <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(st.buy_t_cond)}</div>
+                </div>
+
+                <div class="rounded-lg p-2 border ${sellLocked ? "bg-[#F5F5F4] border-[#E5E7EB] opacity-60" : sellTouched ? "bg-[#FDECEC] border-[#D9383A]" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
+                  <div class="flex items-center justify-between gap-1 font-semibold">
+                    <span class="${sellLocked ? "text-[#6B7280]" : "text-[#D9383A]"}">③ 卖出/反T：${st.sell_t_low > 0 ? `${fmtNum(st.sell_t_low)}–${fmtNum(st.sell_t_high)}` : "--"}</span>
+                    ${sellLocked ? '<span class="px-1.5 py-0.2 rounded bg-[#E5E7EB] text-[#6B7280] text-[10px]">T+1锁仓</span>' : sellTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#D9383A] text-white text-[10px]">⚡已触达</span>' : ""}
+                  </div>
+                  <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(sellLocked ? "今日新买入筹码 T+1 锁定，严禁当日卖出/反T" : st.sell_t_cond)}</div>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-[#4E5969] pt-0.5 border-t border-[#F1EDE6]">
+                <span class="text-[#86909C] mr-1">⑤ 关键防守/突破位：</span><strong class="text-[#1F2329]">${escapeHtml(st.key_levels)}</strong>
+              </div>
             </div>
-          </div>`
-          )
+          </div>`;
+          })
           .join("")
       : '<div class="text-[#86909C]">当前空仓</div>';
+
+    renderWatchlist(snap, ledger, daily, config);
 
     if (window.echarts) {
       const dom = document.getElementById("dumbbell-chart");
@@ -872,6 +950,106 @@
 
     renderPendingOrders(snap, ledger, daily, config);
     renderGallery("trade-gallery", LS_TRADE_SHOTS_KEY);
+  }
+
+  function renderWatchlist(snap, ledger, daily, config) {
+    const grid = document.getElementById("b-watchlist-grid");
+    const budgetHint = document.getElementById("b-watchlist-budget-hint");
+    if (!grid) return;
+    if (budgetHint) {
+      budgetHint.textContent = `距 50% 红线余 ${fmtNum(snap.safe_buy_budget)} 元`;
+    }
+
+    const rawList = ledger.watchlist || daily?.watchlist || [];
+    const heldCodes = new Set(
+      Object.values(ledger.holdings || {})
+        .filter((h) => Number(h.total_shares || 0) > 0)
+        .map((h) => h.code)
+    );
+    const items = rawList.filter((w) => !heldCodes.has(w.code));
+
+    if (!items.length) {
+      grid.innerHTML = '<div class="col-span-full text-xs text-[#86909C] py-2">当前观察名单均已建仓或暂空</div>';
+      return;
+    }
+
+    const matrixMap = {};
+    (daily?.monitoring_matrix || []).forEach((r) => {
+      matrixMap[r.code] = r;
+    });
+
+    grid.innerHTML = items
+      .map((w) => {
+        const lq = liveQuotes[w.code];
+        const mr = matrixMap[w.code] || {};
+        const price = Number(lq?.price || mr.price || 0);
+        const chgPct = Number(lq?.chg_pct ?? mr.chg_pct ?? 0);
+        const buyLow = Number(w.buy_low || 0);
+        const buyHigh = Number(w.buy_high || 0);
+        const devPct = buyHigh > 0 && price > 0 ? Math.round(((price - buyHigh) / buyHigh) * 10000) / 100 : null;
+        const inZone = devPct !== null && devPct <= 0;
+
+        const planShares = Number(w.plan_shares || 0);
+        const estUnitPx = price > 0 && price <= buyHigh ? price : buyHigh;
+        const estAmt = Math.round(planShares * estUnitPx);
+        const withinRedline = estAmt <= snap.safe_buy_budget + 0.01;
+        const maxLots = estUnitPx > 0 ? Math.floor(snap.safe_buy_budget / (estUnitPx * 100)) * 100 : 0;
+
+        return `
+          <div class="rounded-2xl p-3.5 border ${inZone ? "bg-[#F3FBF6] border-[#168A4C]" : "bg-[#FAF8F3] border-[#ECE7DF]"} text-xs space-y-2">
+            <!-- ① 头部 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="text-sm text-[#1F2329]">${escapeHtml(w.name)}</strong>
+                <span class="text-[#86909C]">${escapeHtml(w.code)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold">${escapeHtml(w.role_tag)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 tabular-nums">
+                <strong class="text-sm ${aShareColor(chgPct)}">${fmtNum(price)}</strong>
+                ${aSharePill(chgPct, fmtSignedPct(chgPct))}
+              </div>
+            </div>
+
+            <!-- ② 核心参数行 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#ECE7DF]">
+              <div>
+                <span class="text-[#86909C]">目标买点：</span>
+                <strong class="text-[#168A4C] tabular-nums">${fmtNum(buyLow)}–${fmtNum(buyHigh)} 元</strong>
+              </div>
+              <div>
+                ${
+                  devPct === null
+                    ? '<span class="badge-pill bg-[#F3F4F6] text-[#6B7280]">待开盘定价</span>'
+                    : inZone
+                    ? `<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">🟢 进入伏击区 (${fmtSignedPct(devPct)})</span>`
+                    : `<span class="badge-pill bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]">偏高等待 (${fmtSignedPct(devPct)})</span>`
+                }
+              </div>
+            </div>
+
+            <!-- ③ 预算与红线联动 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#ECE7DF]">
+              <div class="tabular-nums">
+                <span class="text-[#86909C]">计划：</span>
+                <strong class="text-[#1F2329]">${planShares} 股</strong>
+                <span class="text-[#86909C]">(约 ${fmtNum(estAmt, 0)} 元)</span>
+              </div>
+              <div>
+                ${
+                  withinRedline
+                    ? '<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ 符合50%红线</span>'
+                    : `<span class="badge-pill bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]">⚠️ 超红线需减股数 (最多 ${maxLots} 股)</span>`
+                }
+              </div>
+            </div>
+
+            <!-- ④ 买入策略简述 -->
+            <div class="text-[11px] text-[#4E5969] leading-relaxed">
+              <span class="text-[#86909C] font-semibold">伏击条件：</span>${escapeHtml(w.strategy_note)}
+            </div>
+          </div>`;
+      })
+      .join("");
   }
 
   function renderPendingOrders(snap, ledger, daily, config) {

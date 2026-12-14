@@ -112,6 +112,8 @@ def main() -> int:
         "portfolio": snapshot,
         "monitoring_matrix": matrix,
         "strategy": strategy,
+        "holding_strategies": ledger.get("holding_strategies", {}),
+        "watchlist": ledger.get("watchlist", []),
         "tdx_indicators": ledger.get("tdx_indicators", {}),
         "errors": bundle["errors"],
     }

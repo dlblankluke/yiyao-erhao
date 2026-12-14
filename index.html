@@ -186,62 +186,76 @@
          模块 B：账户资产、持仓明细、交易/挂单截图上传与实时挂单建议
          ========================================================= -->
     <section id="panel-tab-b" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 terminal-card p-4 sm:p-5 flex flex-col justify-between space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-[#1F2329]">账户实时资产与 50% 仓位红线</h2>
-            <span id="redline-status" class="badge-pill">--</span>
-          </div>
+      <!-- 账户实时资产 + 50% 仓位红线 + 当前持仓（内置次日/当日策略） -->
+      <div class="terminal-card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-[#1F2329]">账户实时资产与 50% 仓位红线</h2>
+          <span id="redline-status" class="badge-pill">--</span>
+        </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-            <div class="metric-box">
-              <div class="metric-label">实时总资产</div>
-              <div id="b-total-assets" class="metric-value">--</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">今日盈亏</div>
-              <div id="b-today-pnl" class="metric-value">--</div>
-              <div id="b-today-pnl-pct" class="mt-0.5"></div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">可用现金</div>
-              <div id="b-cash" class="metric-value text-[#2A72D6]">--</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">持仓市值</div>
-              <div id="b-mv" class="metric-value">--</div>
-            </div>
-            <div class="metric-box col-span-2 sm:col-span-1">
-              <div class="metric-label">距 50% 可用预算</div>
-              <div id="b-safe-budget" class="metric-value text-[#E8641B]">--</div>
-            </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="metric-box">
+            <div class="metric-label">实时总资产</div>
+            <div id="b-total-assets" class="metric-value">--</div>
           </div>
-
-          <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3.5">
-            <div class="flex items-center justify-between text-xs mb-2 text-[#4E5969]">
-              <span>当前总仓位：<strong id="b-pos-pct" class="text-[#1F2329] text-sm">--%</strong></span>
-              <span>警戒 48% · 硬上限 <strong class="text-[#D9383A]">50.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
-            </div>
-            <div class="relative h-3.5 w-full rounded-full bg-[#ECE7DF] overflow-hidden">
-              <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-[#E8641B]" style="width: 0%"></div>
-              <div class="absolute top-0 bottom-0 w-0.5 bg-[#D9383A]" style="left: 50%;"></div>
-              <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 48%;"></div>
-            </div>
+          <div class="metric-box">
+            <div class="metric-label">今日盈亏</div>
+            <div id="b-today-pnl" class="metric-value">--</div>
+            <div id="b-today-pnl-pct" class="mt-0.5"></div>
           </div>
+          <div class="metric-box">
+            <div class="metric-label">可用现金</div>
+            <div id="b-cash" class="metric-value text-[#2A72D6]">--</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">持仓市值</div>
+            <div id="b-mv" class="metric-value">--</div>
+          </div>
+        </div>
 
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 text-[#4E5969]">
+            <span>
+              当前总仓位：<strong id="b-pos-pct" class="text-[#1F2329] text-sm">--%</strong>
+              <span class="text-[#E8641B] font-semibold ml-1.5">· 余 <span id="b-safe-budget">--</span> 元</span>
+            </span>
+            <span>警戒 48% · 硬上限 <strong class="text-[#D9383A]">50.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
+          </div>
+          <div class="relative h-3 w-full rounded-full bg-[#ECE7DF] overflow-hidden">
+            <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-[#E8641B]" style="width: 0%"></div>
+            <div class="absolute top-0 bottom-0 w-0.5 bg-[#D9383A]" style="left: 50%;"></div>
+            <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 48%;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-bold text-[#1F2329]">当前持仓 &amp; 内嵌交易策略</span>
+            <span class="text-[11px] text-[#86909C]">实时价触达区间自动高亮「⚡已触达」· T+1 老仓自动校验</span>
+          </div>
+          <div id="b-holdings-strip" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- 重点观察个股（待伏击） -->
+      <div class="terminal-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-semibold text-[#86909C] mb-2">当前持仓（T+1 可卖老仓实时校验）</div>
-            <div id="b-holdings-strip" class="space-y-2 text-xs"></div>
+            <h3 class="text-base font-bold text-[#1F2329]">重点观察个股（待伏击）</h3>
+            <p class="text-[11px] text-[#86909C]">空仓跟踪买点偏离度，自动联动距 50% 红线剩余预算校验</p>
           </div>
+          <span id="b-watchlist-budget-hint" class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-semibold">--</span>
         </div>
+        <div id="b-watchlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
 
-        <div class="lg:col-span-5 terminal-card p-4 sm:p-5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#4E5969]">哑铃仓位结构雷达</span>
-            <span class="text-[11px] text-[#86909C]">医药 / 红利 / 消费 / 现金</span>
-          </div>
-          <div id="dumbbell-chart" class="w-full h-56"></div>
+      <!-- 哑铃仓位结构雷达 -->
+      <div class="terminal-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#4E5969]">哑铃仓位结构雷达</span>
+          <span class="text-[11px] text-[#86909C]">医药 / 红利 / 消费 / 现金</span>
         </div>
+        <div id="dumbbell-chart" class="w-full h-56"></div>
       </div>
 
       <!-- 交易/挂单截图上传区 + 挂单诊断与操作记录录入 -->
