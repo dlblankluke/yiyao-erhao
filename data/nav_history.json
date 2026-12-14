@@ -40,11 +40,11 @@
     "discipline_gap_rmb": 0.0,
     "alpha_pct": 0.0,
     "max_drawdown_pct": 0.0,
-    "t_profit_total": 0.0,
-    "swing_pnl_total": 27.5,
+    "t_profit_total": 0,
+    "swing_pnl_total": 22.46,
     "win_rate_pct": null,
     "discipline_score_pct": 100.0,
-    "total_trades": 0,
+    "total_trades": 1,
     "closed_trades": 0
   }
 }
