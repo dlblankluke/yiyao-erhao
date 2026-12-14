@@ -500,15 +500,6 @@
     document.getElementById("session-badge").textContent = liveUpdatedAt ? "盘中实时行情" : daily?.session_phase || "基准就绪";
 
     const sent = daily?.global?.sentiment || { label: "待抓取", tone: "neutral", reason: "请运行 run_morning.py 获取今日数据" };
-    const pill = document.getElementById("sentiment-pill");
-    pill.textContent = `外围 ${sent.label}`;
-    pill.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-      sent.tone === "positive"
-        ? "bg-[#FDECEC] text-[#D9383A] border border-[#F5BDBD]"
-        : sent.tone === "danger"
-        ? "bg-[#E6F7ED] text-[#168A4C] border border-[#BCE8CE]"
-        : "bg-[#FEF1E4] text-[#C76222] border border-[#F5D3B3]"
-    }`;
 
     populateStockSelects(config);
     renderTabA(daily, ledger, config, sent);
@@ -652,17 +643,16 @@
   function renderTabA(daily, ledger, config, sent) {
     document.getElementById("sentiment-reason").textContent = sent.reason || "";
     const items = daily?.global?.items || {};
-    const order = ["gb_ixic", "gb_inx", "gb_dji", "hf_CHA50CFD", "fx_susdcnh"];
+    const order = ["gb_ixic", "gb_inx", "gb_dji", "hf_CHA50CFD"];
     document.getElementById("global-cards").innerHTML = order
       .map((k) => {
         const it = items[k] || { name: k, price: "--", chg_pct: 0 };
-        const isFx = k === "fx_susdcnh";
-        const valForPill = isFx ? -Number(it.chg_pct || 0) : Number(it.chg_pct || 0);
+        const valForPill = Number(it.chg_pct || 0);
         return `
-          <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] px-3 py-2">
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] px-2.5 py-1.5">
             <div class="text-[11px] text-[#86909C] truncate">${escapeHtml(it.name)}</div>
-            <div class="flex items-center justify-between mt-1 tabular-nums">
-              <span class="text-xs sm:text-sm font-bold text-[#1F2329]">${isFx ? fmtNum(it.price, 4) : fmtNum(it.price, 2)}</span>
+            <div class="flex items-center justify-between mt-0.5 tabular-nums">
+              <span class="text-xs sm:text-sm font-bold text-[#1F2329]">${fmtNum(it.price, 2)}</span>
               ${aSharePill(valForPill, fmtSignedPct(it.chg_pct))}
             </div>
           </div>`;
@@ -673,8 +663,8 @@
     document.getElementById("events-strip").innerHTML = events
       .map(
         (ev) => `
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F3] border border-[#ECE7DF] px-3 py-1 text-[11px] text-[#4E5969]">
-          <span class="px-2 py-0.2 rounded-full bg-[#FEF1E4] text-[#C76222] font-semibold">${escapeHtml(ev.status || ev.date)}</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F3] border border-[#ECE7DF] px-2.5 py-0.5 text-[11px] text-[#4E5969]">
+          <span class="px-1.5 rounded-full bg-[#FEF1E4] text-[#C76222] font-semibold">${escapeHtml(ev.status || ev.date)}</span>
           <strong class="text-[#1F2329]">${escapeHtml(ev.title)}</strong>
           <span class="text-[#86909C] hidden sm:inline">(${escapeHtml(ev.detail)})</span>
         </span>`

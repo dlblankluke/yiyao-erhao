@@ -67,8 +67,8 @@
   <div id="app-shell" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pb-8">
 
     <!-- 吸顶精简状态栏 + 顶部单排胶囊 Tab 导航 -->
-    <header class="sticky top-0 z-30 pt-3 pb-2.5 bg-[#FBF9F4]/95 backdrop-blur-md border-b border-[#EAE4D9] mb-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5">
+    <header class="sticky top-0 z-30 pt-2 pb-2 bg-[#FBF9F4]/95 backdrop-blur-md border-b border-[#EAE4D9] mb-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pb-1.5">
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-xs font-bold">医药二号</span>
           <h1 class="text-base sm:text-lg font-bold text-[#1F2329]">哑铃策略终端</h1>
@@ -77,7 +77,6 @@
             <span id="trading-date">--</span>
           </span>
           <span id="session-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-white text-[#4E5969] border border-[#E5DFD5]">--</span>
-          <span id="sentiment-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold">--</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs text-[#86909C]">
           <span class="inline-flex items-center gap-1.5">
@@ -117,15 +116,15 @@
     <!-- =========================================================
          模块 A：09:25 盘前竞价、外围宏观、核心五股盘口信号与早盘纪律
          ========================================================= -->
-    <section id="panel-tab-a" class="tab-panel space-y-4">
+    <section id="panel-tab-a" class="tab-panel space-y-3">
       <!-- 外围 & 事件倒计时 -->
-      <div class="terminal-card p-3.5 sm:p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+      <div class="terminal-card p-2.5 sm:p-3 space-y-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div class="text-xs font-bold text-[#1F2329]">外围隔夜温度与早盘情绪定调</div>
           <p id="sentiment-reason" class="text-xs text-[#4E5969]">--</p>
         </div>
-        <div id="global-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
-        <div id="events-strip" class="flex flex-wrap gap-2 pt-0.5"></div>
+        <div id="global-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-1.5"></div>
+        <div id="events-strip" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- 上半区：核心作战池（极简紧凑 3 列单行列表，一屏 5 股全览） -->
