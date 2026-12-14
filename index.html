@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -7,16 +7,15 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            terminal: {
-              bg: '#090d16',
-              card: '#111827',
-              panel: '#161f30',
-              border: '#243047',
-              accent: '#38bdf8'
+            cream: {
+              bg: '#FBF9F4',
+              card: '#FFFFFF',
+              subtle: '#FAF8F3',
+              border: '#ECE7DF',
+              orange: '#E8641B'
             }
           }
         }
@@ -27,28 +26,28 @@
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
-<body class="bg-terminal-bg text-slate-100 antialiased min-h-screen selection:bg-sky-500/30">
+<body class="bg-[#FBF9F4] text-[#1F2329] antialiased min-h-screen selection:bg-[#E8641B]/20">
 
-  <!-- PIN 访问口令锁 -->
-  <div id="pin-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
-    <div class="w-full max-w-sm rounded-2xl border border-slate-700/80 bg-terminal-card p-6 shadow-2xl">
+  <!-- PIN 访问口令锁（当 pin_enabled=false 时自动跳过） -->
+  <div id="pin-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#FBF9F4]/95 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-[#ECE7DF] bg-white p-6 shadow-xl">
       <div class="flex items-center gap-3 mb-4">
-        <div class="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold text-lg">医2</div>
+        <div class="h-10 w-10 rounded-xl bg-[#FEF1E4] border border-[#F5D3B3] flex items-center justify-center text-[#E8641B] font-bold text-lg">医2</div>
         <div>
-          <h2 class="text-lg font-bold tracking-wide text-white">「医药二号」私有看板</h2>
-          <p class="text-xs text-slate-400">请输入访问口令解锁持仓与资产详情</p>
+          <h2 class="text-lg font-bold tracking-wide text-[#1F2329]">「医药二号」私有看板</h2>
+          <p class="text-xs text-[#86909C]">请输入访问口令解锁持仓与资产详情</p>
         </div>
       </div>
       <form id="pin-form" class="space-y-4">
         <div>
           <input id="pin-input" type="password" inputmode="numeric" autocomplete="off"
-                 placeholder="输入访问口令 (默认 0925)"
-                 class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-center text-lg tracking-[0.35em] text-white focus:border-sky-400 focus:outline-none" />
+                 placeholder="输入访问口令"
+                 class="w-full rounded-xl bg-[#FAF8F3] border border-[#E2DDD4] px-4 py-3 text-center text-lg tracking-[0.35em] text-[#1F2329] focus:border-[#E8641B] focus:outline-none" />
         </div>
-        <p id="pin-error" class="text-xs text-red-400 hidden text-center">口令错误，请重试</p>
-        <p id="pin-hint" class="text-[11px] text-slate-500 text-center"></p>
+        <p id="pin-error" class="text-xs text-[#D9383A] hidden text-center">口令错误，请重试</p>
+        <p id="pin-hint" class="text-[11px] text-[#86909C] text-center"></p>
         <button type="submit"
-                class="w-full rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] transition py-2.5 text-sm font-semibold text-slate-950">
+                class="w-full rounded-full bg-[#E8641B] hover:bg-[#D45512] active:scale-[0.99] transition py-2.5 text-sm font-semibold text-white">
           解锁进入看板
         </button>
       </form>
@@ -56,37 +55,39 @@
   </div>
 
   <!-- 截图全屏灯箱 -->
-  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative max-w-4xl w-full flex flex-col items-center gap-3">
-      <button id="lightbox-close" class="self-end px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700">关闭预览 ✕</button>
-      <img id="lightbox-img" src="" alt="截图预览" class="max-h-[82vh] w-auto rounded-xl border border-slate-700 shadow-2xl object-contain" />
-      <div id="lightbox-caption" class="text-xs text-slate-400"></div>
+      <button id="lightbox-close" class="self-end px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FAF8F3] text-xs font-semibold text-[#1F2329] shadow">关闭预览 ✕</button>
+      <img id="lightbox-img" src="" alt="截图预览" class="max-h-[82vh] w-auto rounded-2xl border border-white/40 shadow-2xl object-contain bg-white" />
+      <div id="lightbox-caption" class="text-xs text-white/90"></div>
     </div>
   </div>
 
   <!-- 主界面 -->
   <div id="app-shell" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pb-8">
 
-    <!-- 吸顶精简状态栏 + 顶部单排 Tab 切换导航 -->
-    <header class="sticky top-0 z-30 pt-3 pb-2 bg-terminal-bg/95 backdrop-blur-md border-b border-slate-800/80 mb-4">
+    <!-- 吸顶精简状态栏 + 顶部单排胶囊 Tab 导航 -->
+    <header class="sticky top-0 z-30 pt-3 pb-2.5 bg-[#FBF9F4]/95 backdrop-blur-md border-b border-[#EAE4D9] mb-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold">医药二号</span>
-          <h1 class="text-base sm:text-lg font-bold text-white">哑铃策略终端</h1>
-          <span id="session-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-800 text-slate-300 border border-slate-700">--</span>
-          <span id="sentiment-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold">--</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-xs font-bold">医药二号</span>
+          <h1 class="text-base sm:text-lg font-bold text-[#1F2329]">哑铃策略终端</h1>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F2329] ml-0.5">
+            <span class="date-dot"></span>
+            <span id="trading-date">--</span>
+          </span>
+          <span id="session-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-white text-[#4E5969] border border-[#E5DFD5]">--</span>
+          <span id="sentiment-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold">--</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-          <span>交易日 <strong id="trading-date" class="text-slate-200">--</strong></span>
-          <span class="hidden sm:inline">·</span>
-          <span class="hidden sm:inline">刷新 <strong id="updated-at" class="text-slate-200">--</strong></span>
-          <button id="refresh-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">刷新</button>
-          <button id="lock-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">锁屏</button>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[#86909C]">
+          <span class="hidden sm:inline">刷新 <strong id="updated-at" class="text-[#4E5969]">--</strong></span>
+          <button id="refresh-btn" class="px-3 py-1 rounded-full bg-white hover:border-[#E8641B] hover:text-[#E8641B] text-[#4E5969] border border-[#E5DFD5] transition font-medium">刷新</button>
+          <button id="lock-btn" class="px-3 py-1 rounded-full bg-white hover:border-[#E8641B] text-[#C76222] border border-[#E5DFD5] transition font-medium">锁屏</button>
         </div>
       </div>
 
-      <!-- 顶部单排四模块切换栏 -->
-      <nav aria-label="主模块切换" class="grid grid-cols-4 gap-1.5 sm:gap-2">
+      <!-- 顶部单排四模块胶囊切换栏 -->
+      <nav aria-label="主模块切换" class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
         <button data-main-tab="tab-a" class="main-tab-btn active-main-tab">
           <span class="tab-code">模块 A</span>
           <span class="tab-title">09:25 竞价作战</span>
@@ -113,61 +114,64 @@
       <!-- 外围 & 事件倒计时 -->
       <div class="terminal-card p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-          <div class="text-xs font-semibold text-slate-300">外围隔夜温度与早盘情绪定调</div>
-          <p id="sentiment-reason" class="text-xs text-slate-400">--</p>
+          <div class="text-xs font-bold text-[#1F2329]">外围隔夜温度与早盘情绪定调</div>
+          <p id="sentiment-reason" class="text-xs text-[#4E5969]">--</p>
         </div>
         <div id="global-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
-        <div id="events-strip" class="flex flex-wrap gap-2 pt-1"></div>
+        <div id="events-strip" class="flex flex-wrap gap-2 pt-0.5"></div>
       </div>
 
-      <!-- 简洁信号矩阵（类似原模块 C，一眼看穿 5 标的盘口信号 + 4 温度计） -->
+      <!-- 简洁信号矩阵（类似参考卡片清晰感） -->
       <div class="terminal-card p-3.5 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base font-bold text-white">09:25 盘口信号与早盘作战矩阵</h2>
-            <p class="text-xs text-slate-400">点击任意标的所在行，可展开查看均线、通达信三指标共振及具体点位剧本</p>
+            <h2 class="text-base font-bold text-[#1F2329]">09:25 盘口信号与早盘作战矩阵</h2>
+            <p class="text-xs text-[#86909C]">点击任意标的所在行，展开均线、通达信三指标共振及具体点位剧本</p>
           </div>
-          <span class="text-[11px] text-slate-400">A股惯例：<span class="text-red-400">红涨</span> / <span class="text-emerald-400">绿跌</span></span>
+          <span class="text-[11px] text-[#86909C]">A股惯例：<span class="text-[#D9383A] font-semibold">红涨</span> / <span class="text-[#168A4C] font-semibold">绿跌</span></span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="border-b border-slate-800 text-slate-400 text-xs">
+              <tr class="border-b border-[#ECE7DF] text-[#86909C] text-xs">
                 <th class="py-2.5 px-2">标的 / 定位</th>
                 <th class="py-2.5 px-2 text-right">竞价/现价</th>
                 <th class="py-2.5 px-2 text-right">涨跌幅</th>
                 <th class="py-2.5 px-2 text-center hidden md:table-cell">支撑 / 压力 &amp; 乖离</th>
                 <th class="py-2.5 px-2 text-center">三色盘口信号</th>
-                <th class="py-2.5 px-2">早盘执行指令（点击展开详情）</th>
+                <th class="py-2.5 px-2">早盘执行指令</th>
               </tr>
             </thead>
-            <tbody id="matrix-tbody" class="divide-y divide-slate-800/80"></tbody>
+            <tbody id="matrix-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
           </table>
         </div>
       </div>
 
       <!-- 可折叠早盘资讯与公告 -->
       <div class="terminal-card overflow-hidden">
-        <button id="toggle-news-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition">
-          <span class="text-xs sm:text-sm font-semibold text-slate-200">早盘重磅政策快讯 &amp; 核心池个股公告</span>
-          <span id="news-chevron" class="text-xs text-sky-400">展开 / 收起</span>
+        <button id="toggle-news-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#FAF8F3] transition">
+          <span class="text-xs sm:text-sm font-bold text-[#1F2329]">早盘重磅政策快讯 &amp; 核心池个股公告</span>
+          <span id="news-chevron" class="text-xs font-semibold text-[#E8641B]">展开全文 ▾</span>
         </button>
-        <div id="news-collapse" class="hidden border-t border-slate-800 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="news-collapse" class="hidden border-t border-[#ECE7DF] p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
-            <div class="text-xs font-semibold text-sky-300 mb-2">7×24 政策与宏观焦点</div>
-            <div id="news-list" class="space-y-1.5 text-xs max-h-48 overflow-y-auto pr-1"></div>
+            <div class="text-xs font-bold text-[#2A72D6] mb-2">7×24 政策与宏观焦点</div>
+            <div id="news-list" class="space-y-2 text-xs max-h-48 overflow-y-auto pr-1"></div>
           </div>
           <div>
-            <div class="text-xs font-semibold text-emerald-300 mb-2">核心池个股公告预警</div>
-            <div id="ann-list" class="space-y-1.5 text-xs max-h-48 overflow-y-auto pr-1"></div>
+            <div class="text-xs font-bold text-[#C76222] mb-2">核心池个股公告预警</div>
+            <div id="ann-list" class="space-y-2 text-xs max-h-48 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
 
-      <!-- 置顶早盘执行纪律 -->
-      <div class="rounded-2xl bg-red-950/30 border border-red-500/40 p-4">
-        <div class="text-xs font-bold text-red-300 mb-2">早盘执行纪律红线（09:25 强制校验）</div>
-        <ul id="discipline-bar" class="space-y-1.5 text-xs text-red-100/90 list-disc list-inside"></ul>
+      <!-- 置顶早盘执行纪律（参考图珊瑚红线边框重点卡） -->
+      <div class="focus-card p-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2 py-0.5 rounded bg-[#FDECEC] text-[#D9383A] text-[11px] font-bold">早盘执行纪律</span>
+          <span class="text-xs font-bold text-[#1F2329]">09:25 强制校验底线（严禁突破）</span>
+        </div>
+        <ul id="discipline-bar" class="space-y-1.5 text-xs text-[#4E5969] list-disc list-inside"></ul>
       </div>
     </section>
 
@@ -175,11 +179,10 @@
          模块 B：账户资产、持仓明细、交易/挂单截图上传与实时挂单建议
          ========================================================= -->
     <section id="panel-tab-b" class="tab-panel hidden space-y-4">
-      <!-- 资产概况 + 50% 红线 + 哑铃结构 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 terminal-card p-4 sm:p-5 flex flex-col justify-between space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-white">账户实时资产与 50% 仓位红线</h2>
+            <h2 class="text-base font-bold text-[#1F2329]">账户实时资产与 50% 仓位红线</h2>
             <span id="redline-status" class="badge-pill">--</span>
           </div>
 
@@ -190,7 +193,7 @@
             </div>
             <div class="metric-box">
               <div class="metric-label">可用现金</div>
-              <div id="b-cash" class="metric-value text-sky-300">--</div>
+              <div id="b-cash" class="metric-value text-[#2A72D6]">--</div>
             </div>
             <div class="metric-box">
               <div class="metric-label">持仓市值</div>
@@ -198,32 +201,32 @@
             </div>
             <div class="metric-box">
               <div class="metric-label">距 50% 可用预算</div>
-              <div id="b-safe-budget" class="metric-value text-emerald-300">--</div>
+              <div id="b-safe-budget" class="metric-value text-[#E8641B]">--</div>
             </div>
           </div>
 
-          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
-            <div class="flex items-center justify-between text-xs mb-2">
-              <span>当前总仓位：<strong id="b-pos-pct" class="text-white text-sm">--%</strong></span>
-              <span class="text-slate-400">警戒 48% · 硬上限 <strong class="text-red-400">50.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3.5">
+            <div class="flex items-center justify-between text-xs mb-2 text-[#4E5969]">
+              <span>当前总仓位：<strong id="b-pos-pct" class="text-[#1F2329] text-sm">--%</strong></span>
+              <span>警戒 48% · 硬上限 <strong class="text-[#D9383A]">50.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
             </div>
-            <div class="relative h-3.5 w-full rounded-full bg-slate-800 overflow-hidden">
-              <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-sky-400" style="width: 0%"></div>
-              <div class="absolute top-0 bottom-0 w-0.5 bg-red-500/90" style="left: 50%;"></div>
-              <div class="absolute top-0 bottom-0 w-0.5 bg-amber-400/70" style="left: 48%;"></div>
+            <div class="relative h-3.5 w-full rounded-full bg-[#ECE7DF] overflow-hidden">
+              <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-[#E8641B]" style="width: 0%"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-[#D9383A]" style="left: 50%;"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 48%;"></div>
             </div>
           </div>
 
           <div>
-            <div class="text-xs font-semibold text-slate-400 mb-2">当前持仓（T+1 可卖老仓实时校验）</div>
+            <div class="text-xs font-semibold text-[#86909C] mb-2">当前持仓（T+1 可卖老仓实时校验）</div>
             <div id="b-holdings-strip" class="space-y-2 text-xs"></div>
           </div>
         </div>
 
         <div class="lg:col-span-5 terminal-card p-4 sm:p-5">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">哑铃仓位结构雷达</span>
-            <span class="text-[11px] text-slate-400">医药 / 红利 / 消费 / 现金</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#4E5969]">哑铃仓位结构雷达</span>
+            <span class="text-[11px] text-[#86909C]">医药 / 红利 / 消费 / 现金</span>
           </div>
           <div id="dumbbell-chart" class="w-full h-56"></div>
         </div>
@@ -231,29 +234,27 @@
 
       <!-- 交易/挂单截图上传区 + 挂单诊断与操作记录录入 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- 左侧：截图上传工作台 -->
         <div class="lg:col-span-5 terminal-card p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">交易 / 挂单截图上传区</h3>
-            <span class="text-[11px] text-sky-400">支持手机相册 / Ctrl+V 粘贴</span>
+            <h3 class="text-sm font-bold text-[#1F2329]">交易 / 挂单截图上传区</h3>
+            <span class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-semibold">手机相册 / Ctrl+V</span>
           </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            上传券商「当日委托/成交」截图，留存于本设备对照核验；如需 AI 自动识图写入云端账本，把截图直接发到聊天窗口即可。
+          <p class="text-[11px] text-[#86909C] leading-relaxed">
+            上传券商「当日委托/成交」截图，保存在本设备随时对照；如需 AI 识图永久同步到云端账本，直接把截图发到对话窗口即可。
           </p>
 
           <label id="trade-dropzone" class="upload-dropzone">
             <input id="trade-file-input" type="file" accept="image/*" multiple class="hidden" />
-            <div class="text-sky-300 font-semibold text-xs">点击选择截图 / 拖拽至此 / 页面内 Ctrl+V</div>
-            <div class="text-[11px] text-slate-500 mt-1">自动压缩存储到浏览器本地，不上传第三方</div>
+            <div class="text-[#E8641B] font-semibold text-xs">点击选择截图 / 拖拽至此 / Ctrl+V 粘贴</div>
+            <div class="text-[11px] text-[#86909C] mt-1">本地压缩存储，不上传第三方</div>
           </label>
 
           <div id="trade-gallery" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
-        <!-- 右侧：实时挂单建议引擎 + 成交试算同步 -->
         <div class="lg:col-span-7 terminal-card p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-white">挂单实时诊断 &amp; 操作记录更新</h3>
+            <h3 class="text-sm font-bold text-[#1F2329]">挂单实时诊断 &amp; 操作记录更新</h3>
             <div class="flex gap-1.5 text-xs">
               <button data-bmode="order" class="bmode-tab active-tab">挂单策略建议</button>
               <button data-bmode="trade" class="bmode-tab">录入成交记录</button>
@@ -270,21 +271,21 @@
               </select>
               <input id="po-price" type="number" step="0.01" min="0.01" placeholder="委托价" required class="input-dark" />
               <input id="po-shares" type="number" step="100" min="100" placeholder="股数(100倍数)" required class="input-dark" />
-              <button type="submit" class="col-span-2 sm:col-span-5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition">
+              <button type="submit" class="col-span-2 sm:col-span-5 py-2 rounded-full bg-[#E8641B] hover:bg-[#D45512] text-white font-semibold transition shadow-sm">
                 添加挂单并生成实时策略建议
               </button>
             </form>
 
             <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs text-slate-400">
+              <div class="flex items-center justify-between text-xs text-[#86909C]">
                 <span>当前活跃挂单 &amp; 诊断建议</span>
-                <button id="clear-orders-btn" class="text-[11px] text-slate-500 hover:text-red-400">清空挂单</button>
+                <button id="clear-orders-btn" class="text-[11px] text-[#86909C] hover:text-[#D9383A]">清空挂单</button>
               </div>
               <div id="pending-orders-list" class="space-y-2 text-xs"></div>
             </div>
           </div>
 
-          <!-- 模式 2：已成交操作记录更新（本地试算 + 生成云端同步命令） -->
+          <!-- 模式 2：已成交操作记录更新 -->
           <div id="bmode-trade" class="hidden space-y-3">
             <form id="quick-trade-form" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <select id="qt-type" class="input-dark">
@@ -296,23 +297,23 @@
               <input id="qt-price" type="number" step="0.01" min="0.01" placeholder="买入/成交价" required class="input-dark" />
               <input id="qt-shares" type="number" step="100" min="100" placeholder="股数" required class="input-dark" />
               <input id="qt-sell-price" type="number" step="0.01" min="0.01" placeholder="正T卖出价(仅正T填)" class="input-dark hidden sm:col-span-2" />
-              <label class="col-span-2 flex items-center gap-2 text-slate-300 px-1">
-                <input id="qt-strict" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-400" />
-                <span>严格遵守交易纪律（✅ 打卡）</span>
+              <label class="col-span-2 flex items-center gap-2 text-[#4E5969] px-1">
+                <input id="qt-strict" type="checkbox" checked class="orange-switch" />
+                <span>严格遵守交易纪律</span>
               </label>
-              <button type="submit" class="col-span-2 sm:col-span-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition">
+              <button type="submit" class="col-span-2 sm:col-span-4 py-2 rounded-full bg-[#E8641B] hover:bg-[#D45512] text-white font-semibold transition">
                 实时试算更新本地账户并生成同步指令
               </button>
             </form>
-            <div id="qt-cli-box" class="hidden rounded-xl bg-slate-950 border border-sky-500/35 p-3 text-xs space-y-2">
+            <div id="qt-cli-box" class="hidden rounded-xl bg-[#FAF8F3] border border-[#E8641B]/40 p-3 text-xs space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-sky-300 font-semibold">已在网页端本地试算更新；在 Mac 终端执行下面命令即可永久写入云端：</span>
-                <button id="copy-qt-cli" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30">复制</button>
+                <span class="text-[#C76222] font-semibold">已在网页试算更新；发给我或终端运行即可同步云端：</span>
+                <button id="copy-qt-cli" class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] hover:bg-[#FDE2C7] font-semibold">复制</button>
               </div>
-              <code id="qt-cli-text" class="block text-slate-200 break-all"></code>
+              <code id="qt-cli-text" class="block text-[#1F2329] break-all"></code>
             </div>
             <div class="flex justify-end">
-              <button id="reset-local-sim-btn" class="text-[11px] text-slate-500 hover:text-amber-300">恢复云端原始账本状态</button>
+              <button id="reset-local-sim-btn" class="text-[11px] text-[#86909C] hover:text-[#E8641B]">恢复云端原始账本状态</button>
             </div>
           </div>
         </div>
@@ -323,35 +324,33 @@
          模块 C：通达信专属指标维护卡片 + 截图上传与本地快调
          ========================================================= -->
     <section id="panel-tab-c" class="tab-panel hidden space-y-4">
-      <!-- 截图上传区 -->
       <div class="terminal-card p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-white">通达信指标截图上传 &amp; 量化维护</h2>
-            <p class="text-xs text-slate-400">上传通达信主图/副图截图（《飞龙在天S》《主力控盘监控》《主力捉妖》），可随时对照更新或发给对话中的我自动识图同步。</p>
+            <h2 class="text-base font-bold text-[#1F2329]">通达信指标截图上传 &amp; 量化维护</h2>
+            <p class="text-xs text-[#86909C]">上传《飞龙在天S》《主力控盘监控》《主力捉妖》截图对照录入，或直接把截图发到对话窗口自动识图同步。</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <select id="tdx-upload-stock" class="input-dark"></select>
-            <button id="tdx-help-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 shrink-0">命令行录入</button>
+            <button id="tdx-help-btn" class="px-3 py-1.5 rounded-full bg-white hover:border-[#E8641B] border border-[#E5DFD5] text-[#E8641B] font-semibold shrink-0">命令行录入</button>
           </div>
         </div>
 
-        <div id="tdx-cmd-box" class="hidden rounded-xl bg-slate-950 border border-sky-500/30 p-3 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <code>cd /Users/admin/.gemini/antigravity/scratch/yiyao-erhao &amp;&amp; python3 scripts/log_trade.py --tdx</code>
-          <button id="copy-tdx-btn" class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 text-xs">复制命令</button>
+        <div id="tdx-cmd-box" class="hidden rounded-xl bg-[#FAF8F3] border border-[#E8641B]/35 p-3 text-xs text-[#4E5969] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <code class="text-[#1F2329]">cd /Users/admin/.gemini/antigravity/scratch/yiyao-erhao &amp;&amp; python3 scripts/log_trade.py --tdx</code>
+          <button id="copy-tdx-btn" class="px-3 py-1 rounded-full bg-[#FEF1E4] text-[#C76222] font-semibold text-xs shrink-0">复制命令</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
           <label id="tdx-dropzone" class="lg:col-span-4 upload-dropzone">
             <input id="tdx-file-input" type="file" accept="image/*" multiple class="hidden" />
-            <div class="text-sky-300 font-semibold text-xs">点击上传通达信截图 / 拖拽至此</div>
-            <div class="text-[11px] text-slate-500 mt-1">支持多图按标的归档保存在本机</div>
+            <div class="text-[#E8641B] font-semibold text-xs">点击上传通达信截图 / 拖拽至此</div>
+            <div class="text-[11px] text-[#86909C] mt-1">按标的归档保存在本机浏览器</div>
           </label>
           <div id="tdx-gallery" class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         </div>
       </div>
 
-      <!-- 5 标的通达信三指标量化卡片（支持卡片内快速微调重算） -->
       <div id="tdx-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
@@ -362,17 +361,17 @@
       <div class="terminal-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">净值追踪：我的实盘 vs 严格执行交易纪律</h2>
-            <p class="text-xs text-slate-400">自 2026-12-14 起算（12-11 为 T=0 锚点），采用份额净值法剔除银证转账干扰，精确量化纪律执行偏差收益</p>
+            <h2 class="text-base sm:text-lg font-bold text-[#1F2329]">净值追踪：我的实盘 vs 严格执行交易纪律</h2>
+            <p class="text-xs text-[#86909C]">自 2026-12-14 起算（12-11 为 T=0 锚点），份额净值法精确量化实盘操作与严格守纪的收益差异</p>
           </div>
-          <div class="flex flex-wrap gap-4 text-xs text-slate-300">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input id="toggle-sh-index" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-400 focus:ring-0" />
-              叠加「上证指数」
+          <div class="flex flex-wrap gap-4 text-xs text-[#4E5969]">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggle-sh-index" type="checkbox" checked class="orange-switch" />
+              <span>叠加「上证指数」</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input id="toggle-med-index" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-sky-400 focus:ring-0" />
-              叠加「医疗服务指数」
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggle-med-index" type="checkbox" class="orange-switch" />
+              <span>叠加「医疗服务指数」</span>
             </label>
           </div>
         </div>
@@ -380,48 +379,48 @@
         <!-- 4 联横向对比 KPI 卡 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="kpi-card">
-            <div class="text-xs text-slate-400">我的实盘收益率 &amp; 净盈亏</div>
+            <div class="text-xs text-[#86909C]">我的实盘收益率 &amp; 净盈亏</div>
             <div id="kpi-cum-ret" class="text-2xl font-bold mt-1">--</div>
-            <div id="kpi-cum-pnl" class="text-xs text-slate-400 mt-1">--</div>
+            <div id="kpi-cum-pnl" class="text-xs text-[#86909C] mt-1">--</div>
           </div>
           <div class="kpi-card">
-            <div class="text-xs text-slate-400">严格执行纪律收益率</div>
+            <div class="text-xs text-[#86909C]">严格执行纪律收益率</div>
             <div id="kpi-strict-ret" class="text-2xl font-bold mt-1">--</div>
-            <div id="kpi-strict-pnl" class="text-xs text-slate-400 mt-1">--</div>
+            <div id="kpi-strict-pnl" class="text-xs text-[#86909C] mt-1">--</div>
           </div>
           <div class="kpi-card">
-            <div class="text-xs text-slate-400">纪律偏差损益 (实盘 − 严纪)</div>
+            <div class="text-xs text-[#86909C]">纪律偏差损益 (实盘 − 严纪)</div>
             <div id="kpi-gap" class="text-2xl font-bold mt-1">--</div>
-            <div id="kpi-discipline" class="text-xs text-slate-300 mt-1">--</div>
+            <div id="kpi-discipline" class="text-xs text-[#4E5969] mt-1">--</div>
           </div>
           <div class="kpi-card">
-            <div class="text-xs text-slate-400">跑赢上证 Alpha &amp; 最大回撤</div>
+            <div class="text-xs text-[#86909C]">跑赢上证 Alpha &amp; 最大回撤</div>
             <div id="kpi-alpha" class="text-2xl font-bold mt-1">--</div>
-            <div id="kpi-breakdown" class="text-xs text-slate-400 mt-1">--</div>
+            <div id="kpi-breakdown" class="text-xs text-[#86909C] mt-1">--</div>
           </div>
         </div>
 
         <!-- ECharts 实盘 vs 严纪对比曲线 -->
-        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3">
           <div id="nav-chart" class="w-full h-72 sm:h-80"></div>
         </div>
 
         <!-- 每日对比与流水明细 -->
-        <div class="rounded-xl bg-slate-900/60 border border-slate-800 overflow-hidden">
-          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
+        <div class="rounded-xl bg-white border border-[#ECE7DF] overflow-hidden">
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#ECE7DF] bg-[#FAF8F3]">
             <div class="flex gap-2 text-xs">
               <button data-tab="nav" class="ledger-tab active-tab">实盘 vs 严纪每日对比</button>
               <button data-tab="trades" class="ledger-tab">实盘交易与纪律打卡</button>
               <button data-tab="sample" class="ledger-tab">12-11 实战样本复盘</button>
             </div>
-            <span class="text-[11px] text-slate-400">记账命令：<code>python3 scripts/log_trade.py</code></span>
+            <span class="text-[11px] text-[#86909C]">记账：<code>python3 scripts/log_trade.py</code></span>
           </div>
 
           <div class="p-3 sm:p-4">
             <div id="tab-nav" class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr class="border-b border-slate-800 text-slate-400">
+                  <tr class="border-b border-[#ECE7DF] text-[#86909C]">
                     <th class="py-2 px-2">日期</th>
                     <th class="py-2 px-2 text-right">实盘总资产</th>
                     <th class="py-2 px-2 text-right">实盘累计%</th>
@@ -433,14 +432,14 @@
                     <th class="py-2 px-2">操作摘要</th>
                   </tr>
                 </thead>
-                <tbody id="nav-records-tbody" class="divide-y divide-slate-800/70"></tbody>
+                <tbody id="nav-records-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
               </table>
             </div>
 
             <div id="tab-trades" class="hidden overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr class="border-b border-slate-800 text-slate-400">
+                  <tr class="border-b border-[#ECE7DF] text-[#86909C]">
                     <th class="py-2 px-2">日期</th>
                     <th class="py-2 px-2">类型</th>
                     <th class="py-2 px-2">标的</th>
@@ -451,20 +450,20 @@
                     <th class="py-2 px-2 text-right">纪律打卡</th>
                   </tr>
                 </thead>
-                <tbody id="trades-tbody" class="divide-y divide-slate-800/70"></tbody>
+                <tbody id="trades-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
               </table>
             </div>
 
-            <div id="tab-sample" class="hidden rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-xs space-y-2">
-              <div id="sample-title" class="font-bold text-amber-300"></div>
-              <ul id="sample-list" class="space-y-1.5 text-slate-300 list-disc list-inside"></ul>
+            <div id="tab-sample" class="hidden rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-4 text-xs space-y-2">
+              <div id="sample-title" class="font-bold text-[#C76222]"></div>
+              <ul id="sample-list" class="space-y-1.5 text-[#4E5969] list-disc list-inside"></ul>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <footer class="text-center text-[11px] text-slate-500 pt-6">
+    <footer class="text-center text-[11px] text-[#86909C] pt-6">
       「医药二号」私有策略终端 · 严守 T+1 / 50% 仓位红线 / 哑铃锁池
     </footer>
   </div>

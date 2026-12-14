@@ -36,9 +36,67 @@ def _load_fixtures():
     with (DATA_DIR / "config.json").open("r", encoding="utf-8") as f:
         config = json.load(f)
     with (DATA_DIR / "portfolio_ledger.json").open("r", encoding="utf-8") as f:
-        ledger = json.load(f)
-    with (DATA_DIR / "nav_history.json").open("r", encoding="utf-8") as f:
-        nav_history = json.load(f)
+        live_ledger = json.load(f)
+    # Build an isolated T=0 baseline fixture so unit tests remain unaffected by live trades
+    ledger = {
+        "account_name": "医药二号",
+        "strategy_start_date": "2026-12-14",
+        "baseline_date": "2026-12-11",
+        "last_trading_date": "2026-12-11",
+        "initial_total_assets": 30252.48,
+        "net_contributed_capital": 30252.48,
+        "fund_total_shares": 30252.48,
+        "last_nav": 1.0,
+        "cash": 22442.48,
+        "holdings": {
+            "603456": {
+                "code": "603456",
+                "name": "九洲药业",
+                "role": "pharma_core",
+                "total_shares": 500,
+                "sellable_shares": 500,
+                "bought_today_shares": 0,
+                "avg_cost": 15.565,
+                "last_price": 15.62,
+                "realized_swing_pnl": 0.0,
+                "realized_t_pnl": 0.0,
+            }
+        },
+        "tdx_indicators": live_ledger.get("tdx_indicators", {}),
+        "trades": [],
+    }
+    nav_history = {
+        "benchmarks_anchor": {"sh000001": 3629.10, "BK0727": 1262.63},
+        "records": [
+            {
+                "date": "2026-12-11",
+                "is_anchor": True,
+                "total_assets": 30252.48,
+                "cash": 22442.48,
+                "market_value": 7810.0,
+                "position_ratio_pct": 25.82,
+                "fund_total_shares": 30252.48,
+                "nav": 1.0,
+                "daily_return_pct": 0.0,
+                "cum_return_pct": 0.0,
+                "cum_pnl_rmb": 0.0,
+                "strict_total_assets": 30252.48,
+                "strict_nav": 1.0,
+                "strict_cum_return_pct": 0.0,
+                "strict_cum_pnl_rmb": 0.0,
+                "discipline_gap_pct": 0.0,
+                "discipline_gap_rmb": 0.0,
+                "sh_close": 3629.1,
+                "sh_cum_return_pct": 0.0,
+                "med_close": 1262.63,
+                "med_cum_return_pct": 0.0,
+                "alpha_pct": 0.0,
+                "drawdown_pct": 0.0,
+                "summary": "T=0 基准锚点",
+            }
+        ],
+        "summary_metrics": {},
+    }
     return config, ledger, nav_history
 
 
