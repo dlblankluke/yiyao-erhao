@@ -35,9 +35,7 @@ from tdx_engine import (
 def _load_fixtures():
     with (DATA_DIR / "config.json").open("r", encoding="utf-8") as f:
         config = json.load(f)
-    with (DATA_DIR / "portfolio_ledger.json").open("r", encoding="utf-8") as f:
-        live_ledger = json.load(f)
-    # Build an isolated T=0 baseline fixture so unit tests remain unaffected by live trades
+    # Build an isolated T=0 baseline fixture (including T=0 TDX snapshot) so unit tests remain unaffected by live trades/updates
     ledger = {
         "account_name": "医药二号",
         "strategy_start_date": "2026-12-14",
@@ -62,7 +60,78 @@ def _load_fixtures():
                 "realized_t_pnl": 0.0,
             }
         },
-        "tdx_indicators": live_ledger.get("tdx_indicators", {}),
+        "tdx_indicators": {
+            "603456": {
+                "updated_at": "2026-12-11",
+                "feilong_bo": 43.63,
+                "feilong_duan": 41.43,
+                "feilong_s_signal": False,
+                "kongpan_level": 76.53,
+                "kongpan_degree": 100.0,
+                "kongpan_trend": "rising",
+                "kongpan_decline_days": 0,
+                "kongpan_intraday_zero": False,
+                "zhuoyao_hot": 36.67,
+                "zhuoyao_retail": -36.67,
+                "main_cost": 15.85,
+            },
+            "601939": {
+                "updated_at": "2026-12-11",
+                "feilong_bo": None,
+                "feilong_duan": None,
+                "feilong_s_signal": False,
+                "kongpan_level": None,
+                "kongpan_degree": None,
+                "kongpan_trend": "flat",
+                "kongpan_decline_days": 0,
+                "kongpan_intraday_zero": False,
+                "zhuoyao_hot": None,
+                "zhuoyao_retail": None,
+                "main_cost": None,
+            },
+            "600901": {
+                "updated_at": "2026-12-11",
+                "feilong_bo": 92.86,
+                "feilong_duan": 92.88,
+                "feilong_s_signal": True,
+                "kongpan_level": 377.76,
+                "kongpan_degree": 100.0,
+                "kongpan_trend": "shrinking",
+                "kongpan_decline_days": 0,
+                "kongpan_intraday_zero": True,
+                "zhuoyao_hot": 73.07,
+                "zhuoyao_retail": -73.07,
+                "main_cost": 6.88,
+            },
+            "603027": {
+                "updated_at": "2026-12-11",
+                "feilong_bo": None,
+                "feilong_duan": None,
+                "feilong_s_signal": False,
+                "kongpan_level": None,
+                "kongpan_degree": None,
+                "kongpan_trend": "flat",
+                "kongpan_decline_days": 0,
+                "kongpan_intraday_zero": False,
+                "zhuoyao_hot": None,
+                "zhuoyao_retail": None,
+                "main_cost": 7.1,
+            },
+            "600258": {
+                "updated_at": "2026-12-11",
+                "feilong_bo": 90.0,
+                "feilong_duan": 90.0,
+                "feilong_s_signal": False,
+                "kongpan_level": None,
+                "kongpan_degree": None,
+                "kongpan_trend": "flat",
+                "kongpan_decline_days": 0,
+                "kongpan_intraday_zero": False,
+                "zhuoyao_hot": None,
+                "zhuoyao_retail": None,
+                "main_cost": None,
+            },
+        },
         "trades": [],
     }
     nav_history = {
