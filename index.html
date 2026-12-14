@@ -179,6 +179,31 @@
         <div id="sector-vanes-container" class="space-y-3"></div>
       </div>
 
+      <!-- 底部参考：长线聪明钱 · 社保风向 -->
+      <div id="social-security-card" class="terminal-card px-3.5 py-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 class="text-sm font-bold text-[#1F2329] whitespace-nowrap">社保风向</h3>
+            <span id="ss-period-badge" class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold whitespace-nowrap">2026Q3 增配+3.91%</span>
+          </div>
+          <div id="ss-live-quote" class="flex items-center gap-1.5 text-[11px] tabular-nums whitespace-nowrap">--</div>
+        </div>
+        <div class="space-y-1.5 text-[11px]">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span class="text-[#86909C] shrink-0 whitespace-nowrap">稳健底仓：</span>
+            <div id="ss-base-row" class="flex items-center gap-1.5 flex-wrap"></div>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span class="text-[#86909C] shrink-0 whitespace-nowrap">新进增持：</span>
+            <div id="ss-add-row" class="flex items-center gap-1.5 flex-wrap"></div>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[#FAF8F3] border border-[#ECE7DF] px-2.5 py-1.5 text-[11px] text-[#4E5969]">
+          <span class="text-[#86909C]">池内社保背书：</span><strong id="ss-pool-endorse" class="text-[#1F2329] font-semibold">--</strong>
+        </div>
+        <div id="ss-footnote" class="text-[10px] text-[#86909C] leading-snug">--</div>
+      </div>
+
       <!-- 可折叠早盘资讯与公告 -->
       <div class="terminal-card overflow-hidden">
         <button id="toggle-news-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#FAF8F3] transition">

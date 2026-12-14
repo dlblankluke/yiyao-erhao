@@ -333,23 +333,140 @@ async function fetchMarketFlow() {
   }
 }
 
+async function fetchSocialSecurityBK0520() {
+  const nowStr = nowBJTString();
+  let price = null;
+  let chgPct = null;
+  let mainYi = null;
+  let dateStr = nowStr.slice(0, 10);
+  let source = "eastmoney_ulist";
+
+  try {
+    const ulistUrl =
+      "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f4,f12,f14,f62&secids=90.BK0520";
+    const res = await fetchWithTimeout(ulistUrl, {
+      headers: { "User-Agent": "Mozilla/5.0", Referer: "https://quote.eastmoney.com/" },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const row = (data?.data?.diff || [])[0];
+      if (row) {
+        if (row.f2 !== undefined && row.f2 !== "-") price = round2(toNum(row.f2, 0));
+        if (row.f3 !== undefined && row.f3 !== "-") chgPct = round2(toNum(row.f3, 0));
+        if (row.f62 !== undefined && row.f62 !== "-") mainYi = round2(toNum(row.f62, 0) / 1e8);
+      }
+    }
+  } catch (_) {}
+
+  if (price === null || chgPct === null || mainYi === null) {
+    const quoteFallback = async () => {
+      try {
+        const res = await fetchWithTimeout(
+          "https://push2.eastmoney.com/api/qt/stock/get?secid=90.BK0520&fields=f43,f57,f58,f60,f62,f169,f170",
+          { headers: { "User-Agent": "Mozilla/5.0", Referer: "https://quote.eastmoney.com/" } }
+        );
+        if (res.ok) {
+          const d = (await res.json())?.data;
+          if (d && d.f43 !== undefined && d.f43 !== "-") {
+            return {
+              price: round2(toNum(d.f43, 0) / 100),
+              chgPct: round2(toNum(d.f170, 0) / 100),
+              mainYi: d.f62 !== undefined && d.f62 !== "-" ? round2(toNum(d.f62, 0) / 1e8) : null,
+              source: "eastmoney_stock_get",
+            };
+          }
+        }
+      } catch (_) {}
+      const kRes = await fetchWithTimeout(
+        "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=90.BK0520&klt=101&fqt=1&lmt=1&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f59",
+        { headers: { "User-Agent": "Mozilla/5.0", Referer: "https://quote.eastmoney.com/" } }
+      );
+      if (!kRes.ok) throw new Error(`BK0520 kline HTTP ${kRes.status}`);
+      const klines = (await kRes.json())?.data?.klines || [];
+      if (!klines.length) throw new Error("BK0520 empty klines");
+      const parts = String(klines[klines.length - 1]).split(",");
+      return {
+        date: parts[0],
+        price: round2(toNum(parts[2], 0)),
+        chgPct: round2(toNum(parts[6], 0)),
+        mainYi: null,
+        source: "eastmoney_his_kline",
+      };
+    };
+
+    const flowFallback = async () => {
+      const endpoints = [
+        ["https://push2.eastmoney.com/api/qt/stock/fflow/kline/get?lmt=1&klt=1&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52", "eastmoney_fflow"],
+        ["https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52", "eastmoney_daykline"],
+      ];
+      for (const [url, tag] of endpoints) {
+        try {
+          const r = await fetchWithTimeout(url, { headers: { "User-Agent": "Mozilla/5.0", Referer: "https://data.eastmoney.com/" } });
+          if (!r.ok) continue;
+          const klines = (await r.json())?.data?.klines || [];
+          if (!klines.length) continue;
+          const parts = String(klines[klines.length - 1]).split(",");
+          return { date: String(parts[0] || "").slice(0, 10), mainYi: round2(toNum(parts[1], 0) / 1e8), tag };
+        } catch (_) {}
+      }
+      return null;
+    };
+
+    const [qRes, fRes] = await Promise.allSettled([
+      price === null || chgPct === null ? quoteFallback() : Promise.resolve(null),
+      mainYi === null ? flowFallback() : Promise.resolve(null),
+    ]);
+    if (qRes.status === "fulfilled" && qRes.value) {
+      price = qRes.value.price;
+      chgPct = qRes.value.chgPct;
+      if (mainYi === null && qRes.value.mainYi !== null) mainYi = qRes.value.mainYi;
+      if (qRes.value.date) dateStr = qRes.value.date;
+      source = qRes.value.source;
+    }
+    if (fRes.status === "fulfilled" && fRes.value) {
+      if (mainYi === null) mainYi = fRes.value.mainYi;
+      if (fRes.value.date) dateStr = fRes.value.date;
+    }
+  }
+
+  if (price === null && mainYi === null) {
+    throw new Error("BK0520 社保重仓接口暂不可用");
+  }
+  return {
+    code: "BK0520",
+    name: "社保重仓",
+    price,
+    chg_pct: chgPct,
+    main_yi: mainYi,
+    date: dateStr,
+    updated_at: nowStr.slice(11, 16),
+    source,
+  };
+}
+
 export async function onRequestGet() {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "Access-Control-Allow-Origin": "*",
   };
-  const [globalRes, flowRes] = await Promise.allSettled([fetchGlobal6(), fetchMarketFlow()]);
+  const [globalRes, flowRes, ssRes] = await Promise.allSettled([
+    fetchGlobal6(),
+    fetchMarketFlow(),
+    fetchSocialSecurityBK0520(),
+  ]);
 
   const body = {
-    ok: globalRes.status === "fulfilled" || flowRes.status === "fulfilled",
+    ok: globalRes.status === "fulfilled" || flowRes.status === "fulfilled" || ssRes.status === "fulfilled",
     fetched_at: nowBJTString(),
     global: globalRes.status === "fulfilled" ? globalRes.value : null,
     market_flow: flowRes.status === "fulfilled" ? flowRes.value : null,
+    social_security: ssRes.status === "fulfilled" ? ssRes.value : null,
     errors: [],
   };
   if (globalRes.status === "rejected") body.errors.push(`global: ${globalRes.reason?.message || globalRes.reason}`);
   if (flowRes.status === "rejected") body.errors.push(`flow: ${flowRes.reason?.message || flowRes.reason}`);
+  if (ssRes.status === "rejected") body.errors.push(`social_security: ${ssRes.reason?.message || ssRes.reason}`);
 
   return new Response(JSON.stringify(body), {
     status: body.ok ? 200 : 502,

@@ -98,6 +98,7 @@ def main() -> int:
         "is_trading_day": is_trading_day(today, config.get("holidays", [])),
         "global": bundle["global"],
         "market_flow": bundle.get("market_flow"),
+        "social_security_quote": bundle.get("social_security_quote"),
         "sector_bk0727": sector_bk0727,
         "portfolio": snapshot,
         "monitoring_matrix": matrix,

@@ -468,6 +468,39 @@ class TestYiyaoErhao(unittest.TestCase):
         self.assertEqual(cfg["events"][0]["title"], "千禾味业临时股东会")
         self.assertEqual(cfg["events"][0]["code"], "603027")
 
+    def test_absorb_packet_social_security_optional_override(self):
+        ledger = copy.deepcopy(self.ledger)
+        cfg = copy.deepcopy(self.config)
+        orig_ss = copy.deepcopy(cfg["social_security"])
+
+        # 1. Packet without [社保风向] must preserve existing social_security snapshot unchanged
+        pkt_plain = """【09:25 反重力竞价更新包】
+日期: 2026-12-15
+[账户校准]
+可用现金: 17789.43
+"""
+        res1 = absorb_packet_text(pkt_plain, ledger, config=cfg)
+        self.assertEqual(res1["updated_social_security"], {})
+        self.assertEqual(cfg["social_security"], orig_ss)
+
+        # 2. Packet with [社保风向] overrides selectively
+        pkt_ss = """【15:00 反重力盘后全量策略包】
+日期: 2026-12-15
+[社保风向]
+周期: 2026年报 增配+4.20%
+稳健底仓: 大型银行 | 锁仓 · 5800亿总盘
+新进增持: 创新药 · 半导体 · 消费龙头
+池内社保背书: 千禾味业(604组合) · 九洲药业(108组合)
+注: 仅盘中参考 BK0520
+"""
+        res2 = absorb_packet_text(pkt_ss, ledger, config=cfg)
+        self.assertEqual(res2["updated_social_security"]["period_badge"], "2026年报 增配+4.20%")
+        self.assertEqual(cfg["social_security"]["base_label"], "大型银行")
+        self.assertEqual(cfg["social_security"]["base_detail"], "锁仓 · 5800亿总盘")
+        self.assertEqual(cfg["social_security"]["add_sectors"], ["创新药", "半导体", "消费龙头"])
+        self.assertEqual(cfg["social_security"]["pool_endorse"], "千禾味业(604组合) · 九洲药业(108组合)")
+        self.assertEqual(cfg["social_security"]["footnote"], "注：仅盘中参考 BK0520")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

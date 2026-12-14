@@ -455,6 +455,69 @@ def fetch_market_capital_flow() -> Dict[str, Any]:
     raise urllib.error.URLError(str(last_err or "东财沪深资金流接口不可用"))
 
 
+def fetch_social_security_bk0520() -> Dict[str, Any]:
+    """Fetch Eastmoney 社保重仓 (90.BK0520) chg_pct and main net inflow (亿元)."""
+    price: Optional[float] = None
+    chg_pct: Optional[float] = None
+    main_yi: Optional[float] = None
+    date_str = ""
+    source = "eastmoney"
+
+    # 1. Try quote + main flow
+    try:
+        q_url = "https://push2.eastmoney.com/api/qt/stock/get?secid=90.BK0520&fields=f43,f57,f58,f60,f62,f169,f170"
+        d = json.loads(_http_get(q_url, headers={"Referer": "https://quote.eastmoney.com/"})).get("data") or {}
+        if d.get("f43") not in (None, "-"):
+            price = round(_safe_float(d.get("f43")) / 100.0, 2)
+        if d.get("f170") not in (None, "-"):
+            chg_pct = round(_safe_float(d.get("f170")) / 100.0, 2)
+        if d.get("f62") not in (None, "-"):
+            main_yi = round(_safe_float(d.get("f62")) / 1e8, 2)
+    except Exception:
+        pass
+
+    if price is None or chg_pct is None:
+        k_url = (
+            "https://push2his.eastmoney.com/api/qt/stock/kline/get"
+            "?secid=90.BK0520&klt=101&fqt=1&lmt=1&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f59"
+        )
+        klines = (json.loads(_http_get(k_url)).get("data") or {}).get("klines") or []
+        if klines:
+            parts = str(klines[-1]).split(",")
+            date_str = parts[0]
+            price = round(_safe_float(parts[2]), 2)
+            chg_pct = round(_safe_float(parts[6]), 2)
+            source = "eastmoney_his_kline"
+
+    if main_yi is None:
+        for url in (
+            "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get?lmt=1&klt=1&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52",
+            "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52",
+        ):
+            try:
+                klines = (json.loads(_http_get(url)).get("data") or {}).get("klines") or []
+                if klines:
+                    parts = str(klines[-1]).split(",")
+                    date_str = date_str or str(parts[0])[:10]
+                    main_yi = round(_safe_float(parts[1]) / 1e8, 2)
+                    break
+            except Exception:
+                continue
+
+    if price is None and main_yi is None:
+        raise urllib.error.URLError("BK0520 社保重仓接口暂不可用")
+
+    return {
+        "code": "BK0520",
+        "name": "社保重仓",
+        "price": price,
+        "chg_pct": chg_pct,
+        "main_yi": main_yi,
+        "date": date_str,
+        "source": source,
+    }
+
+
 def fetch_all_market_bundle(config: Dict[str, Any]) -> Dict[str, Any]:
     """Fetch quotes, global markets, sector index, MAs, news, and announcements safely."""
     errors: List[str] = []
@@ -515,10 +578,17 @@ def fetch_all_market_bundle(config: Dict[str, Any]) -> Dict[str, Any]:
     except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
         errors.append(f"沪深资金流向抓取失败: {exc}")
 
+    social_security_quote: Optional[Dict[str, Any]] = None
+    try:
+        social_security_quote = fetch_social_security_bk0520()
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        errors.append(f"社保重仓(BK0520)抓取失败: {exc}")
+
     return {
         "quotes": quotes,
         "global": global_info,
         "market_flow": market_flow,
+        "social_security_quote": social_security_quote,
         "sector_bk0727": sector_bk0727,
         "mas": mas,
         "news": news,

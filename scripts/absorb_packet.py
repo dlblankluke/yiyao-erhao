@@ -114,6 +114,7 @@ def absorb_packet_text(
     updated_watchlist: List[Dict[str, Any]] = []
     updated_tdx: List[str] = []
     updated_events: List[Dict[str, Any]] = []
+    updated_social_security: Dict[str, Any] = {}
     cash_updated: Optional[float] = None
 
     for ln in lines:
@@ -195,6 +196,35 @@ def absorb_packet_text(
                 updated_events.append(ev)
             continue
 
+        if section in ("社保风向", "社保配置"):
+            m_kv = re.match(r"^(周期|稳健底仓|新进增持|池内社保背书|池内背书|备注|注)[:：]\s*(.+)$", ln)
+            if not m_kv:
+                continue
+            k, val = m_kv.group(1), m_kv.group(2).strip()
+            if k == "周期":
+                updated_social_security["period_badge"] = val
+            elif k == "稳健底仓":
+                if "|" in val:
+                    b_label, b_detail = [p.strip() for p in val.split("|", 1)]
+                    updated_social_security["base_label"] = b_label
+                    updated_social_security["base_detail"] = b_detail
+                else:
+                    m_paren = re.match(r"^([^（(]+)[（(]([^）)]+)[）)]$", val)
+                    if m_paren:
+                        updated_social_security["base_label"] = m_paren.group(1).strip()
+                        updated_social_security["base_detail"] = m_paren.group(2).strip()
+                    else:
+                        updated_social_security["base_label"] = val
+            elif k == "新进增持":
+                sectors = [s.strip() for s in re.split(r"[·、/,，]+", val) if s.strip()]
+                if sectors:
+                    updated_social_security["add_sectors"] = sectors
+            elif k in ("池内社保背书", "池内背书"):
+                updated_social_security["pool_endorse"] = val
+            elif k in ("备注", "注"):
+                updated_social_security["footnote"] = val if val.startswith("注") else f"注：{val}"
+            continue
+
         if section == "通达信指标":
             # Format: 名称(代码): 飞龙 波44.46/段42.44 [S] | 控盘 77.82/100 [归零] | 捉妖 游资+33.34 散户-33.34 成本15.85
             m_head = re.search(r"(\d{6})", ln)
@@ -245,6 +275,8 @@ def absorb_packet_text(
         ledger["watchlist"] = updated_watchlist
     if updated_events and config is not None:
         config["events"] = updated_events
+    if updated_social_security and config is not None:
+        config.setdefault("social_security", {}).update(updated_social_security)
 
     return {
         "packet_type": packet_type,
@@ -255,6 +287,7 @@ def absorb_packet_text(
         "updated_watchlist_count": len(updated_watchlist),
         "updated_tdx": updated_tdx,
         "updated_events": updated_events,
+        "updated_social_security": updated_social_security,
     }
 
 
@@ -313,11 +346,12 @@ def main() -> int:
         f.write("\n")
 
     changed_files = ["data/portfolio_ledger.json", "data/bundle.js"]
-    if summary["updated_events"]:
+    if summary["updated_events"] or summary["updated_social_security"]:
         with config_path.open("w", encoding="utf-8") as f:
             json.dump(config, f, ensure_ascii=False, indent=2)
             f.write("\n")
         changed_files.append("data/config.json")
+    if summary["updated_events"]:
         if _sync_daily_events(daily_path, config.get("events", [])):
             changed_files.append("data/daily_data.json")
 

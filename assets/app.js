@@ -16,6 +16,7 @@
   let liveQuotes = {};
   let liveGlobal = null;
   let liveMarketFlow = null;
+  let liveSocialSecurity = null;
   let liveUpdatedAt = "";
   let liveTimer = null;
 
@@ -322,6 +323,9 @@
           if (data?.market_flow) {
             liveMarketFlow = data.market_flow;
           }
+          if (data?.social_security) {
+            liveSocialSecurity = data.social_security;
+          }
           if (data?.ok) {
             liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
             return true;
@@ -398,7 +402,40 @@
       }
     })();
 
-    await Promise.allSettled([flowTask, usTask]);
+    const ssTask = (async () => {
+      const kUrl = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=90.BK0520&klt=101&fqt=1&lmt=1&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f59&_t=${Date.now()}`;
+      const fUrl = `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52&_t=${Date.now()}`;
+      const [kRes, fRes] = await Promise.allSettled([fetch(kUrl), fetch(fUrl)]);
+      const ss = { code: "BK0520", name: "社保重仓", price: null, chg_pct: null, main_yi: null, source: "eastmoney_his" };
+      let got = false;
+      if (kRes.status === "fulfilled" && kRes.value.ok) {
+        const kj = await kRes.value.json();
+        const kl = kj?.data?.klines || [];
+        if (kl.length) {
+          const p = String(kl[kl.length - 1]).split(",");
+          ss.date = p[0];
+          ss.price = Math.round(Number(p[2] || 0) * 100) / 100;
+          ss.chg_pct = Math.round(Number(p[6] || 0) * 100) / 100;
+          got = true;
+        }
+      }
+      if (fRes.status === "fulfilled" && fRes.value.ok) {
+        const fj = await fRes.value.json();
+        const kl = fj?.data?.klines || [];
+        if (kl.length) {
+          const p = String(kl[kl.length - 1]).split(",");
+          ss.date = ss.date || String(p[0] || "").slice(0, 10);
+          ss.main_yi = Math.round((Number(p[1] || 0) / 1e8) * 100) / 100;
+          got = true;
+        }
+      }
+      if (got) {
+        liveSocialSecurity = ss;
+        updated = true;
+      }
+    })();
+
+    await Promise.allSettled([flowTask, usTask, ssTask]);
     if (updated) {
       liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
     }
@@ -471,8 +508,13 @@
 
   function getEffectiveConfig(baseConfig, baseLedger) {
     const ov = lsGet(LS_PACKET_OVERRIDE_KEY, null);
-    if (ov && ov.events?.length && (ov.base_trades_len ?? 0) === (baseLedger?.trades || []).length) {
-      return { ...baseConfig, events: ov.events };
+    if (ov && (ov.base_trades_len ?? 0) === (baseLedger?.trades || []).length) {
+      const next = { ...baseConfig };
+      if (ov.events?.length) next.events = ov.events;
+      if (ov.social_security && Object.keys(ov.social_security).length) {
+        next.social_security = { ...(baseConfig.social_security || {}), ...ov.social_security };
+      }
+      return next;
     }
     return baseConfig;
   }
@@ -620,6 +662,37 @@
         continue;
       }
 
+      if (["社保风向", "社保配置"].includes(section)) {
+        const mkv = ln.match(/^(周期|稳健底仓|新进增持|池内社保背书|池内背书|备注|注)[:：]\s*(.+)$/);
+        if (!mkv) continue;
+        const k = mkv[1], val = mkv[2].trim();
+        ov.social_security = ov.social_security || {};
+        if (k === "周期") ov.social_security.period_badge = val;
+        else if (k === "稳健底仓") {
+          if (val.includes("|")) {
+            const parts = val.split("|");
+            ov.social_security.base_label = parts[0].trim();
+            ov.social_security.base_detail = parts.slice(1).join("|").trim();
+          } else {
+            const mp = val.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
+            if (mp) {
+              ov.social_security.base_label = mp[1].trim();
+              ov.social_security.base_detail = mp[2].trim();
+            } else {
+              ov.social_security.base_label = val;
+            }
+          }
+        } else if (k === "新进增持") {
+          const secs = val.split(/[·、/,，]+/).map((s) => s.trim()).filter(Boolean);
+          if (secs.length) ov.social_security.add_sectors = secs;
+        } else if (k === "池内社保背书" || k === "池内背书") {
+          ov.social_security.pool_endorse = val;
+        } else if (k === "备注" || k === "注") {
+          ov.social_security.footnote = val.startsWith("注") ? val : `注：${val}`;
+        }
+        continue;
+      }
+
       if (section === "通达信指标") {
         const mh = ln.match(/(\d{6})/);
         if (!mh) continue;
@@ -651,8 +724,8 @@
     if (parsedWatchlist.length) ov.watchlist = parsedWatchlist;
     if (parsedEvents.length) ov.events = parsedEvents;
 
-    if (!cntStrategies && !parsedWatchlist.length && !cntTdx && !parsedEvents.length && ov.cash === undefined) {
-      throw new Error("未识别到有效策略区块，请确认包含 [持仓策略] / [观察个股] / [通达信指标] / [事件提醒]");
+    if (!cntStrategies && !parsedWatchlist.length && !cntTdx && !parsedEvents.length && !ov.social_security && ov.cash === undefined) {
+      throw new Error("未识别到有效策略区块，请确认包含 [持仓策略] / [观察个股] / [通达信指标] / [事件提醒] / [社保风向]");
     }
     lsSet(LS_PACKET_OVERRIDE_KEY, ov);
     return { packetDate, cntStrategies, cntWatch: parsedWatchlist.length, cntTdx, cntEvents: parsedEvents.length };
@@ -981,6 +1054,51 @@
       </span>`;
   }
 
+  function renderSocialSecurityCard(daily, config) {
+    const ss = config.social_security || {};
+    const periodEl = document.getElementById("ss-period-badge");
+    const quoteEl = document.getElementById("ss-live-quote");
+    const baseRowEl = document.getElementById("ss-base-row");
+    const addRowEl = document.getElementById("ss-add-row");
+    const endorseEl = document.getElementById("ss-pool-endorse");
+    const footEl = document.getElementById("ss-footnote");
+    if (!periodEl || !quoteEl) return;
+
+    periodEl.textContent = ss.period_badge || "2026Q3 增配+3.91%";
+
+    const q = liveSocialSecurity || daily?.social_security_quote || null;
+    if (q && (q.chg_pct !== null || q.main_yi !== null)) {
+      const chg = Number(q.chg_pct ?? 0);
+      const mainYi = q.main_yi !== null && q.main_yi !== undefined ? Number(q.main_yi) : null;
+      const chgBadge = q.chg_pct !== null && q.chg_pct !== undefined
+        ? aSharePill(chg, `BK0520 ${fmtSignedPct(chg)}`)
+        : '<span class="px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#86909C] text-[11px]">BK0520 --</span>';
+      const flowTxt = mainYi !== null
+        ? `<span class="font-semibold ${aShareColor(mainYi)}">主力 ${mainYi >= 0 ? "+" : ""}${fmtNum(mainYi, 2)}亿</span>`
+        : '<span class="text-[#86909C]">主力 --</span>';
+      quoteEl.innerHTML = `${chgBadge}${flowTxt}`;
+    } else {
+      quoteEl.innerHTML = '<span class="px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#86909C] text-[11px]">BK0520 待抓</span>';
+    }
+
+    if (baseRowEl) {
+      baseRowEl.innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-[#E8F3FF] text-[#2A72D6] font-semibold whitespace-nowrap">${escapeHtml(ss.base_label || "大型银行")}</span>
+        ${ss.base_detail ? `<span class="text-[#4E5969] whitespace-nowrap">(${escapeHtml(ss.base_detail)})</span>` : ""}
+      `;
+    }
+    if (addRowEl) {
+      const list = ss.add_sectors || [];
+      addRowEl.innerHTML = list
+        .map(
+          (sec) => `<span class="px-2 py-0.5 rounded-md bg-[#FAF8F3] border border-[#ECE7DF] text-[#1F2329] font-medium whitespace-nowrap">${escapeHtml(sec)}</span>`
+        )
+        .join("");
+    }
+    if (endorseEl) endorseEl.textContent = ss.pool_endorse || "--";
+    if (footEl) footEl.textContent = ss.footnote || "";
+  }
+
   // ==================== 模块 A：09:25 竞价与早盘作战 ====================
   function renderTabA(daily, ledger, config, sent) {
     const mergedGlobalItems = {
@@ -1180,6 +1298,7 @@
 
     // Lower section: 5-group, 12-symbol Sector Vanes
     renderSectorVanes(daily, config);
+    renderSocialSecurityCard(daily, config);
 
     const news = st.news_highlights || [];
     document.getElementById("news-list").innerHTML = news.length
