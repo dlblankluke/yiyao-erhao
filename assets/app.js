@@ -491,7 +491,7 @@
 
     populateStockSelects(config);
     renderTabA(daily, ledger, config, sent);
-    renderTabB(snap, ledger, daily, config);
+    renderTabB(snap, ledger, navHistory, daily, config);
     renderTabC(ledger, daily, config);
     renderTabD(navHistory, ledger);
   }
@@ -775,8 +775,26 @@
     return { verdict, tone, reasons };
   }
 
-  function renderTabB(snap, ledger, daily, config) {
+  function renderTabB(snap, ledger, navHistory, daily, config) {
     document.getElementById("b-total-assets").textContent = `${fmtNum(snap.total_assets)} 元`;
+
+    // Live Today PnL = current total_assets - previous trading day close total_assets - today's net capital transfers
+    const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
+    const prevRecs = (navHistory?.records || []).filter((r) => String(r.date) < todayDate);
+    const prevAssets = prevRecs.length
+      ? Number(prevRecs[prevRecs.length - 1].total_assets)
+      : Number(ledger.initial_total_assets || 30252.48);
+    const todayTransfers = (ledger.trades || [])
+      .filter((t) => t.date === todayDate && (t.type === "transfer_in" || t.type === "transfer_out"))
+      .reduce((acc, t) => acc + Number(t.net_cash_flow || 0), 0);
+    const todayPnlRmb = snap.total_assets - prevAssets - todayTransfers;
+    const todayPnlPct = prevAssets > 0 ? (todayPnlRmb / prevAssets) * 100 : 0;
+
+    const pnlEl = document.getElementById("b-today-pnl");
+    pnlEl.textContent = fmtSignedRmb(todayPnlRmb);
+    pnlEl.className = `metric-value ${aShareColor(todayPnlRmb)}`;
+    document.getElementById("b-today-pnl-pct").innerHTML = aSharePill(todayPnlPct, fmtSignedPct(todayPnlPct));
+
     document.getElementById("b-cash").textContent = `${fmtNum(snap.cash)} 元`;
     document.getElementById("b-mv").textContent = `${fmtNum(snap.market_value)} 元`;
     document.getElementById("b-safe-budget").textContent = `${fmtNum(snap.safe_buy_budget)} 元`;

@@ -193,10 +193,15 @@
             <span id="redline-status" class="badge-pill">--</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             <div class="metric-box">
               <div class="metric-label">实时总资产</div>
               <div id="b-total-assets" class="metric-value">--</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">今日盈亏</div>
+              <div id="b-today-pnl" class="metric-value">--</div>
+              <div id="b-today-pnl-pct" class="mt-0.5"></div>
             </div>
             <div class="metric-box">
               <div class="metric-label">可用现金</div>
@@ -206,7 +211,7 @@
               <div class="metric-label">持仓市值</div>
               <div id="b-mv" class="metric-value">--</div>
             </div>
-            <div class="metric-box">
+            <div class="metric-box col-span-2 sm:col-span-1">
               <div class="metric-label">距 50% 可用预算</div>
               <div id="b-safe-budget" class="metric-value text-[#E8641B]">--</div>
             </div>
