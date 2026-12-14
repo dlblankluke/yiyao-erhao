@@ -376,11 +376,15 @@ def generate_daily_strategy(
         div_winner = "600901"
         div_headline = "已选择 江苏金租(600901)，建设银行永久锁定观望"
 
-    # 3. Consumer Offense Pair (603027 千禾味业第一顺位 vs 600258 首旅酒店备选)
-    qh_held = "603027" in holdings and holdings["603027"].get("total_shares", 0) > 0
-    sl_held = "600258" in holdings and holdings["600258"].get("total_shares", 0) > 0
+    # 3. Consumer / Tactical Offense Pool (3-pick-1: 603027 千禾味业第一顺位 / 600258 首旅酒店备选 / 600821 金开新能第三候补)
+    consumer_codes = [
+        c
+        for c, m in sorted(stocks_cfg.items(), key=lambda kv: int(kv[1].get("priority", 99)))
+        if m.get("pair_group") == "consumer"
+    ]
+    held_consumers = [c for c in consumer_codes if c in holdings and holdings[c].get("total_shares", 0) > 0]
 
-    def _eval_consumer(code: str, sibling_held: bool) -> Dict[str, Any]:
+    def _eval_consumer(code: str) -> Dict[str, Any]:
         meta = stocks_cfg[code]
         q = quotes.get(code, {})
         ma = mas.get(code, {})
@@ -391,25 +395,28 @@ def generate_daily_strategy(
         plan_shares = int(meta["plan_shares"])
         max_b = min(float(meta["budget_max"]), safe_budget)
         rec_shares = _calc_lots(max_b, price, plan_shares)
+        prio = int(meta.get("priority", 99))
+        priority_tag = "第一顺位" if prio == 1 else ("备选" if prio == 2 else f"第{prio}候补")
+        sibling_held = any(hc != code for hc in held_consumers)
 
         if sibling_held:
             return {
                 "code": code,
                 "name": meta["name"],
-                "priority_tag": "第一顺位" if meta["priority"] == 1 else "备选",
+                "priority_tag": priority_tag,
                 "price": price,
                 "chg_pct": q.get("chg_pct", 0.0),
-                "decision": "锁定观望（内需二选一已持仓另一只）",
+                "decision": "锁定观望（候补多选一已持仓另一只）",
                 "tone": "muted",
                 "rec_shares": 0,
-                "detail": "避免内需仓位分散，集中火力。",
+                "detail": "避免进攻候补仓位分散，集中火力。",
                 "tdx_assessment": tdx_eval,
             }
         if code in holdings and holdings[code].get("total_shares", 0) > 0:
             return {
                 "code": code,
                 "name": meta["name"],
-                "priority_tag": "第一顺位" if meta["priority"] == 1 else "备选",
+                "priority_tag": priority_tag,
                 "price": price,
                 "chg_pct": q.get("chg_pct", 0.0),
                 "decision": f"已持仓 {holdings[code]['total_shares']} 股",
@@ -420,23 +427,26 @@ def generate_daily_strategy(
             }
         if price > no_chase:
             over_pct = _pct_diff(price, no_chase) or 0.0
+            detail_msg = meta.get("custom_playbook") or (
+                f"现价 {price:.2f} 高于狙击上限 {no_chase:.2f}（偏离 +{over_pct:.2f}%），绝不追高接飞刀！"
+            )
             return {
                 "code": code,
                 "name": meta["name"],
-                "priority_tag": "第一顺位" if meta["priority"] == 1 else "备选",
+                "priority_tag": priority_tag,
                 "price": price,
                 "chg_pct": q.get("chg_pct", 0.0),
                 "decision": "严禁追高，继续空仓熬买点",
                 "tone": "danger",
                 "rec_shares": 0,
-                "detail": f"现价 {price:.2f} 高于狙击上限 {no_chase:.2f}（偏离 +{over_pct:.2f}%），绝不追高接飞刀！",
+                "detail": detail_msg,
                 "tdx_assessment": tdx_eval,
             }
         if tdx_eval["light"] == "red":
             return {
                 "code": code,
                 "name": meta["name"],
-                "priority_tag": "第一顺位" if meta["priority"] == 1 else "备选",
+                "priority_tag": priority_tag,
                 "price": price,
                 "chg_pct": q.get("chg_pct", 0.0),
                 "decision": "管住手，严禁追高（红灯一票否决）",
@@ -449,7 +459,7 @@ def generate_daily_strategy(
             return {
                 "code": code,
                 "name": meta["name"],
-                "priority_tag": "第一顺位" if meta["priority"] == 1 else "备选",
+                "priority_tag": priority_tag,
                 "price": price,
                 "chg_pct": q.get("chg_pct", 0.0),
                 "decision": f"进入狙击区 · 建议低吸 {rec_shares} 股" if rec_shares >= 100 else "进入狙击区但预算不足",
@@ -461,7 +471,7 @@ def generate_daily_strategy(
         return {
             "code": code,
             "name": meta["name"],
-            "priority_tag": "第一顺位" if meta["priority"] == 1 else "备选",
+            "priority_tag": priority_tag,
             "price": price,
             "chg_pct": q.get("chg_pct", 0.0),
             "decision": "跌破下沿·观察企稳",
@@ -471,8 +481,7 @@ def generate_daily_strategy(
             "tdx_assessment": tdx_eval,
         }
 
-    qh_eval = _eval_consumer("603027", sl_held)
-    sl_eval = _eval_consumer("600258", qh_held)
+    consumer_candidates = [_eval_consumer(c) for c in consumer_codes]
 
     # Event countdowns
     events_out: List[Dict[str, Any]] = []
@@ -512,7 +521,7 @@ def generate_daily_strategy(
             "candidates": [ccb_eval, js_eval],
         },
         "consumer": {
-            "candidates": [qh_eval, sl_eval],
+            "candidates": consumer_candidates,
         },
         "events": events_out,
         "discipline_bar": [

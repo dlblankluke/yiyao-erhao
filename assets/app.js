@@ -675,6 +675,9 @@
     }
     // Red light
     if (isHeld) return { label: "🔴 只守不补", light: "red" };
+    if (meta?.custom_status_badge && Number(meta?.no_chase_above || 0) > 0 && r.price > Number(meta.no_chase_above)) {
+      return { label: meta.custom_status_badge, light: "red" };
+    }
     if (a.feilong?.veto_new_buy) return { label: "🔴 严禁追高", light: "red" };
     return { label: "🔴 等回踩", light: "red" };
   }
@@ -861,7 +864,9 @@
       matrixMap[r.code] = r;
     });
     const listBox = document.getElementById("core-pool-list");
-    const coreOrder = ["603456", "601939", "600901", "603027", "600258"];
+    const baseOrder = ["603456", "601939", "600901", "603027", "600258", "600821"];
+    const extraCodes = Object.keys(config.stocks || {}).filter((c) => !baseOrder.includes(c));
+    const coreOrder = [...baseOrder, ...extraCodes];
 
     const dirMap = {};
     if (st.pharma) {
@@ -941,6 +946,7 @@
               ${a ? `<div class="text-[#4E5969]">通达信共振：<strong class="text-[#1F2329]">${escapeHtml(a.light_badge)}</strong> (${a.resonance_score}分) · 飞龙 ${a.feilong?.zone} · ${a.kongpan?.status} · ${a.zhuoyao?.cushion_label}</div>` : ""}
               ${a?.red_triggers?.length ? `<div class="text-[#C92A2A] font-medium">红灯触发：${escapeHtml(a.red_triggers.join("；"))}</div>` : ""}
               ${dir?.headline ? `<div class="text-[#1F2329] font-semibold">策略定调：${escapeHtml(dir.headline)}</div>` : ""}
+              ${meta?.custom_playbook && !(dir?.details || []).some((d) => d.includes(meta.custom_playbook.slice(0, 12))) ? `<div class="text-[#4E5969] leading-relaxed">• ${escapeHtml(meta.custom_playbook)}</div>` : ""}
               ${(dir?.details || []).map((line) => `<div class="text-[#4E5969] leading-relaxed">• ${escapeHtml(line)}</div>`).join("")}
             </div>
           </div>`;
@@ -1051,11 +1057,13 @@
       }
     }
     if (meta.pair_group === "consumer") {
-      const sibling = code === "603027" ? "600258" : "603027";
-      if (holdings[sibling]?.total_shares > 0) {
-        verdict = "违反消费二选一 · 必须撤单";
+      const heldSibling = Object.keys(config.stocks || {}).find(
+        (c) => c !== code && config.stocks[c]?.pair_group === "consumer" && holdings[c]?.total_shares > 0
+      );
+      if (heldSibling) {
+        verdict = "违反候补多选一 · 必须撤单";
         tone = "danger";
-        reasons.push(`已持有 ${config.stocks[sibling].name}，避免内需仓位分散。`);
+        reasons.push(`已持有 ${config.stocks[heldSibling].name}，避免进攻候补仓位分散。`);
       }
     }
 
@@ -1435,6 +1443,7 @@
                 <strong class="text-sm text-[#1F2329]">${escapeHtml(meta.name)}</strong>
                 <span class="text-[#86909C] ml-1">${escapeHtml(code)}</span>
                 <span class="text-[10px] text-[#86909C] ml-1">${tdxOverrides[code] ? "本地已微调" : escapeHtml(t.updated_at || "--")}</span>
+                ${String(t.feilong_note || "").includes("主升启动") ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold">主升启动</span>' : ""}
               </div>
               <span class="badge-pill ${trafficLightClass(a.light)}">${escapeHtml(a.light_badge)} (${a.resonance_score}分)</span>
             </div>
@@ -1467,6 +1476,7 @@
             </div>
 
             ${triggers.length ? `<div class="rounded-lg bg-[#FDECEC] border border-[#F5BDBD] px-2.5 py-1.5 text-[11px] text-[#C92A2A]">红灯：${escapeHtml(triggers.join("；"))}</div>` : `<div class="text-[11px] text-[#4E5969] truncate">${escapeHtml(zy.cap_status || "")} · ${escapeHtml(kp.label || "")}</div>`}
+            ${t.ma_snapshot ? `<div class="text-[10px] text-[#86909C] truncate">${escapeHtml(t.ma_snapshot)}</div>` : ""}
 
             <div class="flex items-center justify-between pt-1 border-t border-[#F1EDE6]">
               <button data-edit-tdx="${escapeHtml(code)}" class="text-[11px] font-semibold text-[#E8641B] hover:text-[#D45512]">快速录入/微调数值 ▾</button>

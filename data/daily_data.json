@@ -268,6 +268,31 @@
       "badge_tone": "danger"
     },
     {
+      "code": "600821",
+      "name": "金开新能",
+      "role_label": "算力电力·第三候补",
+      "tradable": true,
+      "price": 5.4,
+      "prev_close": 4.91,
+      "chg_pct": 9.98,
+      "amount_wan": 45761.0,
+      "vol_ratio": 3.07,
+      "turnover_pct": 4.63,
+      "support_zone": "5.10-5.33",
+      "resist_zone": "-",
+      "dev_support_pct": 1.31,
+      "dev_resist_pct": null,
+      "cost_bias_pct": 8.22,
+      "light": "red",
+      "light_badge": "🔴 红灯 · 纪律禁买区",
+      "ma5": 4.96,
+      "ma10": 4.94,
+      "ma20": 4.92,
+      "ma60": 5.33,
+      "badge": "🔴 纪律禁买",
+      "badge_tone": "danger"
+    },
+    {
       "code": "000001",
       "name": "上证指数",
       "role_label": "大盘基准",
@@ -316,12 +341,12 @@
       "name": "中韩半导体ETF",
       "role_label": "情绪温度计·禁买",
       "tradable": false,
-      "price": 3.663,
-      "prev_close": 3.649,
-      "chg_pct": 0.38,
-      "amount_wan": 1373638.0,
-      "vol_ratio": 0.51,
-      "turnover_pct": 134.27,
+      "price": 0.0,
+      "prev_close": 0.0,
+      "chg_pct": 0.0,
+      "amount_wan": 0.0,
+      "vol_ratio": 0.0,
+      "turnover_pct": 0.0,
       "support_zone": "-",
       "resist_zone": "-",
       "dev_support_pct": null,
@@ -338,12 +363,12 @@
       "name": "科创半导体设备ETF",
       "role_label": "情绪温度计·禁买",
       "tradable": false,
-      "price": 0.821,
-      "prev_close": 0.834,
-      "chg_pct": -1.56,
-      "amount_wan": 247772.0,
-      "vol_ratio": 0.68,
-      "turnover_pct": 16.22,
+      "price": 0.0,
+      "prev_close": 0.0,
+      "chg_pct": 0.0,
+      "amount_wan": 0.0,
+      "vol_ratio": 0.0,
+      "turnover_pct": 0.0,
       "support_zone": "-",
       "resist_zone": "-",
       "dev_support_pct": null,
@@ -612,7 +637,7 @@
   },
   "strategy": {
     "date": "2026-12-14",
-    "global_tone": "neutral",
+    "global_tone": "positive",
     "tdx_assessments": {
       "603456": {
         "code": "603456",
@@ -892,6 +917,62 @@
           "cushion_tone": "danger",
           "cost_veto": true,
           "score": -25
+        }
+      },
+      "600821": {
+        "code": "600821",
+        "source": "manual",
+        "updated_at": "2026-12-14",
+        "light": "red",
+        "light_badge": "🔴 红灯 · 纪律禁买区",
+        "light_action": "管住手，严禁追高",
+        "light_tone": "danger",
+        "resonance_score": 25,
+        "red_triggers": [
+          "主力撤手/派发风险（控盘程度跌破30(0.0)、盘中分时控盘归零），禁止抄底接飞刀",
+          "09:25 现价 5.40 高于禁追上限 5.33（偏离买点）"
+        ],
+        "feilong": {
+          "bo": 27.88,
+          "duan": 24.73,
+          "s_signal": false,
+          "is_bullish": true,
+          "direction": "多头金叉/上行",
+          "zone": "黄金进攻区",
+          "veto_new_buy": false,
+          "score": 35,
+          "tone": "positive",
+          "advice": "安全且有向上空间，金叉状态下给予高优先级进攻分"
+        },
+        "kongpan": {
+          "degree": 100.0,
+          "level": 0.0,
+          "trend": "flat",
+          "trend_label": "走平",
+          "decline_days": 0,
+          "intraday_zero": true,
+          "status": "控盘松动预警",
+          "label": "主力撤手/派发风险（控盘程度跌破30(0.0)、盘中分时控盘归零），禁止抄底接飞刀",
+          "is_deep_lock": false,
+          "is_steady": false,
+          "is_loose": true,
+          "score": -35,
+          "tone": "danger"
+        },
+        "zhuoyao": {
+          "hot": 24.6,
+          "retail": -24.6,
+          "main_cost": 4.99,
+          "cap_status": "主力净控筹（健康）",
+          "capital_healthy": true,
+          "capital_reversal": false,
+          "cap_tone": "positive",
+          "cost_bias_pct": 8.22,
+          "cushion_label": "轻度偏离成本",
+          "cushion_detail": "有一定浮盈抛压，等待回踩均线再评估",
+          "cushion_tone": "warning",
+          "cost_veto": false,
+          "score": 25
         }
       }
     },
@@ -1243,6 +1324,73 @@
               "score": -25
             }
           }
+        },
+        {
+          "code": "600821",
+          "name": "金开新能",
+          "priority_tag": "第3候补",
+          "price": 5.4,
+          "chg_pct": 9.98,
+          "decision": "严禁追高，继续空仓熬买点",
+          "tone": "danger",
+          "rec_shares": 0,
+          "detail": "首板光脚一阳穿四线，明日面临一进二溢价分歧严禁追高；仅盯未来 2-4 日缩量回踩 5.10-5.33 元（60日线至阶段成本带）企稳后的涨停回马枪低吸机会。",
+          "tdx_assessment": {
+            "code": "600821",
+            "source": "manual",
+            "updated_at": "2026-12-14",
+            "light": "red",
+            "light_badge": "🔴 红灯 · 纪律禁买区",
+            "light_action": "管住手，严禁追高",
+            "light_tone": "danger",
+            "resonance_score": 25,
+            "red_triggers": [
+              "主力撤手/派发风险（控盘程度跌破30(0.0)、盘中分时控盘归零），禁止抄底接飞刀",
+              "09:25 现价 5.40 高于禁追上限 5.33（偏离买点）"
+            ],
+            "feilong": {
+              "bo": 27.88,
+              "duan": 24.73,
+              "s_signal": false,
+              "is_bullish": true,
+              "direction": "多头金叉/上行",
+              "zone": "黄金进攻区",
+              "veto_new_buy": false,
+              "score": 35,
+              "tone": "positive",
+              "advice": "安全且有向上空间，金叉状态下给予高优先级进攻分"
+            },
+            "kongpan": {
+              "degree": 100.0,
+              "level": 0.0,
+              "trend": "flat",
+              "trend_label": "走平",
+              "decline_days": 0,
+              "intraday_zero": true,
+              "status": "控盘松动预警",
+              "label": "主力撤手/派发风险（控盘程度跌破30(0.0)、盘中分时控盘归零），禁止抄底接飞刀",
+              "is_deep_lock": false,
+              "is_steady": false,
+              "is_loose": true,
+              "score": -35,
+              "tone": "danger"
+            },
+            "zhuoyao": {
+              "hot": 24.6,
+              "retail": -24.6,
+              "main_cost": 4.99,
+              "cap_status": "主力净控筹（健康）",
+              "capital_healthy": true,
+              "capital_reversal": false,
+              "cap_tone": "positive",
+              "cost_bias_pct": 8.22,
+              "cushion_label": "轻度偏离成本",
+              "cushion_detail": "有一定浮盈抛压，等待回踩均线再评估",
+              "cushion_tone": "warning",
+              "cost_veto": false,
+              "score": 25
+            }
+          }
         }
       ]
     },
@@ -1410,6 +1558,15 @@
       "buy_high": 13.85,
       "plan_shares": 200,
       "strategy_note": "飞龙92.62极度超买禁追，仅10:00后缩量深踩13.60-13.85才考虑"
+    },
+    {
+      "code": "600821",
+      "name": "金开新能",
+      "role_tag": "算力电力 · 第三候补（回马枪备选）",
+      "buy_low": 5.1,
+      "buy_high": 5.33,
+      "plan_shares": 400,
+      "strategy_note": "昨收5.40(+9.98%，10:00光脚首板，飞龙亮“主升启动”，乖离+8.22%)；明日(12-15)严禁追高开溢价，等待后续2-4个交易日分歧缩量回踩进入5.10-5.33区间（60日线5.33至阶段成本4.99上方）且10:00后或14:30尾盘企稳不破位时，若千禾未给坑位再考虑替代切入（另注：12月28日召开临时股东会）"
     }
   ],
   "tdx_indicators": {
@@ -1493,6 +1650,23 @@
       "zhuoyao_hot": 75.0,
       "zhuoyao_retail": -75.0,
       "main_cost": 13.5
+    },
+    "600821": {
+      "updated_at": "2026-12-14",
+      "feilong_bo": 27.88,
+      "feilong_duan": 24.73,
+      "feilong_s_signal": false,
+      "feilong_note": "多头金叉·亮主升启动",
+      "kongpan_level": 0.0,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": true,
+      "kongpan_note": "控盘程度 0.00/100（首板待筹码沉淀）",
+      "zhuoyao_hot": 24.6,
+      "zhuoyao_retail": -24.6,
+      "main_cost": 4.99,
+      "ma_snapshot": "MA5 4.96 / MA10 4.94 / MA20 4.92 / MA60 5.33"
     }
   },
   "errors": [],
