@@ -122,7 +122,7 @@
         </button>
         <button data-main-tab="tab-b" class="main-tab-btn">
           <span class="tab-code">模块 B</span>
-          <span class="tab-title">账户与挂单</span>
+          <span class="tab-title">账户持仓</span>
         </button>
         <button data-main-tab="tab-c" class="main-tab-btn">
           <span class="tab-code">模块 C</span>
@@ -208,7 +208,7 @@
     </section>
 
     <!-- =========================================================
-         模块 B：账户资产、持仓明细、交易/挂单截图上传与实时挂单建议
+         模块 B：账户持仓（实时资产、50%红线、当前持仓与重点观察）
          ========================================================= -->
     <section id="panel-tab-b" class="tab-panel hidden space-y-4">
       <!-- 账户实时资产 + 50% 仓位红线 + 当前持仓（内置次日/当日策略） -->
@@ -251,6 +251,7 @@
             <div class="absolute top-0 bottom-0 w-0.5 bg-[#D9383A]" style="left: 50%;"></div>
             <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 48%;"></div>
           </div>
+          <div id="b-dumbbell-summary" class="mt-2 text-[11px] text-[#86909C] tabular-nums">--</div>
         </div>
 
         <div>
@@ -272,102 +273,6 @@
           <span id="b-watchlist-budget-hint" class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-semibold">--</span>
         </div>
         <div id="b-watchlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      </div>
-
-      <!-- 哑铃仓位结构雷达 -->
-      <div class="terminal-card p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#4E5969]">哑铃仓位结构雷达</span>
-          <span class="text-[11px] text-[#86909C]">医药 / 红利 / 消费 / 现金</span>
-        </div>
-        <div id="dumbbell-chart" class="w-full h-56"></div>
-      </div>
-
-      <!-- 交易/挂单截图上传区 + 挂单诊断与操作记录录入 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 terminal-card p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#1F2329]">交易 / 挂单截图上传区</h3>
-            <span class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-semibold">手机相册 / Ctrl+V</span>
-          </div>
-          <p class="text-[11px] text-[#86909C] leading-relaxed">
-            上传券商「当日委托/成交」截图，保存在本设备随时对照；如需 AI 识图永久同步到云端账本，直接把截图发到对话窗口即可。
-          </p>
-
-          <label id="trade-dropzone" class="upload-dropzone">
-            <input id="trade-file-input" type="file" accept="image/*" multiple class="hidden" />
-            <div class="text-[#E8641B] font-semibold text-xs">点击选择截图 / 拖拽至此 / Ctrl+V 粘贴</div>
-            <div class="text-[11px] text-[#86909C] mt-1">本地压缩存储，不上传第三方</div>
-          </label>
-
-          <div id="trade-gallery" class="grid grid-cols-2 gap-2.5"></div>
-        </div>
-
-        <div class="lg:col-span-7 terminal-card p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#1F2329]">挂单实时诊断 &amp; 操作记录更新</h3>
-            <div class="flex gap-1.5 text-xs">
-              <button data-bmode="order" class="bmode-tab active-tab">挂单策略建议</button>
-              <button data-bmode="trade" class="bmode-tab">录入成交记录</button>
-            </div>
-          </div>
-
-          <!-- 模式 1：挂单录入与实时建议 -->
-          <div id="bmode-order" class="space-y-3">
-            <form id="pending-order-form" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-              <select id="po-code" class="input-dark sm:col-span-2"></select>
-              <select id="po-side" class="input-dark">
-                <option value="buy">买入委托</option>
-                <option value="sell">卖出委托</option>
-              </select>
-              <input id="po-price" type="number" step="0.01" min="0.01" placeholder="委托价" required class="input-dark" />
-              <input id="po-shares" type="number" step="100" min="100" placeholder="股数(100倍数)" required class="input-dark" />
-              <button type="submit" class="col-span-2 sm:col-span-5 py-2 rounded-full bg-[#E8641B] hover:bg-[#D45512] text-white font-semibold transition shadow-sm">
-                添加挂单并生成实时策略建议
-              </button>
-            </form>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs text-[#86909C]">
-                <span>当前活跃挂单 &amp; 诊断建议</span>
-                <button id="clear-orders-btn" class="text-[11px] text-[#86909C] hover:text-[#D9383A]">清空挂单</button>
-              </div>
-              <div id="pending-orders-list" class="space-y-2 text-xs"></div>
-            </div>
-          </div>
-
-          <!-- 模式 2：已成交操作记录更新 -->
-          <div id="bmode-trade" class="hidden space-y-3">
-            <form id="quick-trade-form" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <select id="qt-type" class="input-dark">
-                <option value="buy">买入</option>
-                <option value="sell">卖出</option>
-                <option value="intraday_t">日内正T</option>
-              </select>
-              <select id="qt-code" class="input-dark"></select>
-              <input id="qt-price" type="number" step="0.01" min="0.01" placeholder="买入/成交价" required class="input-dark" />
-              <input id="qt-shares" type="number" step="100" min="100" placeholder="股数" required class="input-dark" />
-              <input id="qt-sell-price" type="number" step="0.01" min="0.01" placeholder="正T卖出价(仅正T填)" class="input-dark hidden sm:col-span-2" />
-              <label class="col-span-2 flex items-center gap-2 text-[#4E5969] px-1">
-                <input id="qt-strict" type="checkbox" checked class="orange-switch" />
-                <span>严格遵守交易纪律</span>
-              </label>
-              <button type="submit" class="col-span-2 sm:col-span-4 py-2 rounded-full bg-[#E8641B] hover:bg-[#D45512] text-white font-semibold transition">
-                实时试算更新本地账户并生成同步指令
-              </button>
-            </form>
-            <div id="qt-cli-box" class="hidden rounded-xl bg-[#FAF8F3] border border-[#E8641B]/40 p-3 text-xs space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[#C76222] font-semibold">已在网页试算更新；发给我或终端运行即可同步云端：</span>
-                <button id="copy-qt-cli" class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] hover:bg-[#FDE2C7] font-semibold">复制</button>
-              </div>
-              <code id="qt-cli-text" class="block text-[#1F2329] break-all"></code>
-            </div>
-            <div class="flex justify-end">
-              <button id="reset-local-sim-btn" class="text-[11px] text-[#86909C] hover:text-[#E8641B]">恢复云端原始账本状态</button>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 

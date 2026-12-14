@@ -11,7 +11,6 @@
   const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v1";
 
   let navChart = null;
-  let dumbbellChart = null;
   let cachedState = null;
   let currentTab = "tab-a";
   let liveQuotes = {};
@@ -828,7 +827,6 @@
       history.replaceState(null, "", `#${tabId}`);
     }
     setTimeout(() => {
-      if (tabId === "tab-b" && dumbbellChart) dumbbellChart.resize();
       if (tabId === "tab-d" && navChart) navChart.resize();
     }, 30);
   }
@@ -855,23 +853,10 @@
 
     const sent = daily?.global?.sentiment || { label: "待抓取", tone: "neutral", reason: "请运行 run_morning.py 获取今日数据" };
 
-    populateStockSelects(config);
     renderTabA(daily, ledger, config, sent);
     renderTabB(snap, ledger, navHistory, daily, config);
     renderTabC(snap, ledger, daily, config);
     renderTabD(navHistory, ledger);
-  }
-
-  function populateStockSelects(config) {
-    const stocks = Object.values(config.stocks || {});
-    const optionsHtml = stocks.map((s) => `<option value="${escapeHtml(s.code)}">${escapeHtml(s.name)} (${escapeHtml(s.code)})</option>`).join("");
-    ["po-code", "qt-code"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el && !el.dataset.populated) {
-        el.innerHTML = optionsHtml;
-        el.dataset.populated = "1";
-      }
-    });
   }
 
   function compactCoreStatusBadge(code, r, a, dir, isHeld, meta) {
@@ -1229,109 +1214,7 @@
       .join("");
   }
 
-  // ==================== 模块 B：账户资产、截图上传与挂单建议 ====================
-  function evaluatePendingOrder(order, snap, ledger, daily, config) {
-    const code = order.code;
-    const side = order.side;
-    const price = Number(order.price);
-    const shares = Number(order.shares);
-    const meta = (config.stocks || {})[code] || {};
-    const holdings = ledger.holdings || {};
-    const h = holdings[code];
-    const tdxEval = daily?.strategy?.tdx_assessments?.[code];
-    const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
-
-    const reasons = [];
-    let verdict = "允许观察";
-    let tone = "neutral";
-
-    if (side === "sell") {
-      if (!h || h.total_shares <= 0) {
-        verdict = "无效卖单 · 未持仓";
-        tone = "danger";
-        reasons.push(`当前未持有 ${meta.name || code}。`);
-      } else if (shares > h.sellable_shares) {
-        verdict = "违反 T+1 · 建议撤单";
-        tone = "danger";
-        reasons.push(`当前可卖老仓仅 ${h.sellable_shares} 股，委托卖出 ${shares} 股超过可卖余额。`);
-      } else {
-        const resLow = Number(meta.resist_low || 0);
-        if (code === "603456" && resLow > 0 && price >= resLow) {
-          verdict = "建议保留占坑 · 时间优先";
-          tone = "positive";
-          reasons.push(`挂卖价 ${fmtNum(price)} 元已落在核心阻力带 (${resLow.toFixed(2)}+) 附近，提前挂单抢占撮合队列前排！`);
-        } else if (price <= h.avg_cost) {
-          verdict = "低于成本价 · 谨慎核对";
-          tone = "warning";
-          reasons.push(`挂卖价 ${fmtNum(price)} 元低于持仓成本 ${fmtNum(h.avg_cost, 3)} 元，请确认是否为反T止损或误操作。`);
-        } else {
-          verdict = "合规卖单 · 可保留";
-          tone = "positive";
-          reasons.push(`老仓 ${h.sellable_shares} 股可用，符合 T+1 铁律。`);
-        }
-      }
-      return { verdict, tone, reasons };
-    }
-
-    // Buy order evaluation
-    const orderAmt = price * shares;
-    if (orderAmt > snap.safe_buy_budget + 1) {
-      verdict = "突破 50% 红线/现金不足 · 建议撤单";
-      tone = "danger";
-      reasons.push(`委托金额 ${fmtNum(orderAmt)} 元超过当前安全可用预算 ${fmtNum(snap.safe_buy_budget)} 元（50% 仓位硬上限）。`);
-    }
-
-    if (meta.pair_group === "dividend") {
-      const sibling = code === "601939" ? "600901" : "601939";
-      if (holdings[sibling]?.total_shares > 0) {
-        verdict = "违反红利二选一 · 必须撤单";
-        tone = "danger";
-        reasons.push(`已持有 ${config.stocks[sibling].name}，严禁同时持有两只红利标的！`);
-      }
-    }
-    if (meta.pair_group === "consumer") {
-      const heldSibling = Object.keys(config.stocks || {}).find(
-        (c) => c !== code && config.stocks[c]?.pair_group === "consumer" && holdings[c]?.total_shares > 0
-      );
-      if (heldSibling) {
-        verdict = "违反候补多选一 · 必须撤单";
-        tone = "danger";
-        reasons.push(`已持有 ${config.stocks[heldSibling].name}，避免进攻候补仓位分散。`);
-      }
-    }
-
-    if (meta.ex_dividend_date && todayDate < meta.ex_dividend_date) {
-      verdict = "红利税陷阱 · 必须撤单";
-      tone = "danger";
-      reasons.push(`${meta.ex_dividend_date} 才除权，除权前抢权买入将额外承担红利税。`);
-    }
-
-    if (tdxEval?.light === "red" && (!meta.support_high || price > meta.support_high)) {
-      verdict = "红灯禁追 · 建议撤单";
-      tone = "danger";
-      reasons.push(`触发红灯：${(tdxEval.red_triggers || []).join("；")}`);
-    }
-
-    const supLow = Number(meta.support_low || 0);
-    const supHigh = Number(meta.support_high || 0);
-    if (tone !== "danger") {
-      if (supHigh > 0 && price > supHigh) {
-        verdict = "高于狙击区间 · 建议下调或撤单";
-        tone = "warning";
-        reasons.push(`委托价 ${fmtNum(price)} 高于目标低吸带 (${supLow.toFixed(2)}-${supHigh.toFixed(2)})，严守「不到位不买」，建议改挂到 ${supLow.toFixed(2)}-${supHigh.toFixed(2)} 或等 10:00 后确认。`);
-      } else if (supLow > 0 && price >= supLow && price <= supHigh) {
-        verdict = "点位合规 · 10:00 后确认执行";
-        tone = "positive";
-        reasons.push(`委托价 ${fmtNum(price)} 精准落在狙击支撑带 (${supLow.toFixed(2)}-${supHigh.toFixed(2)})。注意 09:30–10:00 管住手防假反抽，10:00 后缩量止跌再触发。`);
-      } else {
-        verdict = "深蹲低吸单 · 防破位风险";
-        tone = "warning";
-        reasons.push(`委托价低于支撑下沿 ${supLow.toFixed(2)}，谨防放量杀跌，待企稳后再接。`);
-      }
-    }
-    return { verdict, tone, reasons };
-  }
-
+  // ==================== 模块 B：账户持仓（实时资产、当前持仓与重点观察） ====================
   function renderTabB(snap, ledger, navHistory, daily, config) {
     document.getElementById("b-total-assets").textContent = `${fmtNum(snap.total_assets)} 元`;
 
@@ -1457,40 +1340,16 @@
 
     renderWatchlist(snap, ledger, daily, config);
 
-    if (window.echarts) {
-      const dom = document.getElementById("dumbbell-chart");
-      if (!dumbbellChart) dumbbellChart = echarts.init(dom);
-      const b = snap.buckets;
-      dumbbellChart.setOption({
-        tooltip: {
-          trigger: "item",
-          backgroundColor: "#FFFFFF",
-          borderColor: "#E5DFD5",
-          textStyle: { color: "#1F2329", fontSize: 12 },
-          formatter: "{b}: {c} 元 ({d}%)",
-        },
-        legend: { bottom: 0, textStyle: { color: "#4E5969", fontSize: 11 } },
-        series: [
-          {
-            name: "哑铃结构",
-            type: "pie",
-            radius: ["45%", "72%"],
-            center: ["50%", "44%"],
-            itemStyle: { borderRadius: 6, borderColor: "#FFFFFF", borderWidth: 2 },
-            label: { show: true, formatter: "{b}\n{d}%", color: "#1F2329", fontSize: 11 },
-            data: [
-              { value: Number(b.pharma_mv || 0).toFixed(2), name: "医药底仓", itemStyle: { color: "#E8641B" } },
-              { value: Number(b.dividend_mv || 0).toFixed(2), name: "红利防守", itemStyle: { color: "#2A72D6" } },
-              { value: Number(b.consumer_mv || 0).toFixed(2), name: "消费进攻", itemStyle: { color: "#F59E0B" } },
-              { value: Number(b.cash || 0).toFixed(2), name: "现金池", itemStyle: { color: "#E5DFD5" } },
-            ],
-          },
-        ],
-      });
+    const dumbEl = document.getElementById("b-dumbbell-summary");
+    if (dumbEl) {
+      const b = snap.buckets || {};
+      const ta = Number(snap.total_assets || 0);
+      const pctStr = (val) => {
+        if (!ta || !val || Number(val) <= 0) return "0%";
+        return `${((Number(val) / ta) * 100).toFixed(2)}%`;
+      };
+      dumbEl.textContent = `医药 ${pctStr(b.pharma_mv)} · 红利 ${pctStr(b.dividend_mv)} · 消费 ${pctStr(b.consumer_mv)} · 现金 ${pctStr(b.cash)}`;
     }
-
-    renderPendingOrders(snap, ledger, daily, config);
-    renderGallery("trade-gallery", LS_TRADE_SHOTS_KEY);
   }
 
   function renderWatchlist(snap, ledger, daily, config) {
@@ -1591,48 +1450,6 @@
           </div>`;
       })
       .join("");
-  }
-
-  function renderPendingOrders(snap, ledger, daily, config) {
-    const orders = lsGet(LS_ORDERS_KEY, []);
-    const box = document.getElementById("pending-orders-list");
-    if (!orders.length) {
-      box.innerHTML = '<div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3 text-[#86909C]">当前无待成交挂单。填入上方委托信息，系统将结合 50% 红线、T+1、三色灯与狙击带实时给出撤单/留单建议。</div>';
-      return;
-    }
-    box.innerHTML = orders
-      .map((o, idx) => {
-        const meta = (config.stocks || {})[o.code] || {};
-        const adv = evaluatePendingOrder(o, snap, ledger, daily, config);
-        return `
-          <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${o.side === "buy" ? "bg-[#FDECEC] text-[#D9383A]" : "bg-[#E8F3FF] text-[#2A72D6]"}">${o.side === "buy" ? "买单" : "卖单"}</span>
-                <strong class="text-[#1F2329] ml-1">${escapeHtml(meta.name || o.code)}</strong>
-                <span class="text-[#4E5969] ml-1 tabular-nums">${fmtNum(o.price)} 元 × ${o.shares} 股 (${fmtNum(o.price * o.shares)}元)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="badge-pill ${toneBadgeClass(adv.tone)}">${escapeHtml(adv.verdict)}</span>
-                <button data-del-order="${idx}" class="text-[#86909C] hover:text-[#D9383A] text-xs">✕</button>
-              </div>
-            </div>
-            <div class="text-[11px] text-[#4E5969] space-y-0.5">
-              ${adv.reasons.map((r) => `<div>• ${escapeHtml(r)}</div>`).join("")}
-            </div>
-          </div>`;
-      })
-      .join("");
-
-    box.querySelectorAll("[data-del-order]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const i = Number(btn.getAttribute("data-del-order"));
-        const list = lsGet(LS_ORDERS_KEY, []);
-        list.splice(i, 1);
-        lsSet(LS_ORDERS_KEY, list);
-        if (cachedState) renderAll(cachedState);
-      });
-    });
   }
 
   // ==================== 模块 C：每日策略（一页全览 · 盘中作战清屏版） ====================
@@ -2065,7 +1882,7 @@
               </tr>`;
           })
           .join("")
-      : '<tr><td colspan="8" class="py-4 text-center text-[#86909C]">自 2026-12-14 起尚未录入新交易（可在「模块 B」试算或用 log_trade.py 记账）</td></tr>';
+      : '<tr><td colspan="8" class="py-4 text-center text-[#86909C]">自 2026-12-14 起尚未录入新交易（可通过文本包或 log_trade.py 记账）</td></tr>';
 
     const ref = ledger.reference_sample || {};
     document.getElementById("sample-title").textContent = ref.title || "12-11 实战样本复盘";
@@ -2315,126 +2132,6 @@
       document.getElementById("news-collapse").classList.toggle("hidden");
     });
 
-    // Tab B submode tabs (order vs quick trade)
-    document.querySelectorAll(".bmode-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".bmode-tab").forEach((b) => b.classList.remove("active-tab"));
-        btn.classList.add("active-tab");
-        const mode = btn.getAttribute("data-bmode");
-        document.getElementById("bmode-order").classList.toggle("hidden", mode !== "order");
-        document.getElementById("bmode-trade").classList.toggle("hidden", mode !== "trade");
-      });
-    });
-
-    // Pending Order form
-    document.getElementById("pending-order-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const orders = lsGet(LS_ORDERS_KEY, []);
-      orders.unshift({
-        code: document.getElementById("po-code").value,
-        side: document.getElementById("po-side").value,
-        price: Number(document.getElementById("po-price").value),
-        shares: Number(document.getElementById("po-shares").value),
-        created_at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
-      });
-      lsSet(LS_ORDERS_KEY, orders.slice(0, 20));
-      document.getElementById("po-price").value = "";
-      document.getElementById("po-shares").value = "";
-      if (cachedState) renderAll(cachedState);
-    });
-
-    document.getElementById("clear-orders-btn").addEventListener("click", () => {
-      lsSet(LS_ORDERS_KEY, []);
-      if (cachedState) renderAll(cachedState);
-    });
-
-    // Quick trade form (local live preview + CLI sync string)
-    document.getElementById("qt-type").addEventListener("change", (e) => {
-      document.getElementById("qt-sell-price").classList.toggle("hidden", e.target.value !== "intraday_t");
-    });
-
-    document.getElementById("quick-trade-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!cachedState) return;
-      const tType = document.getElementById("qt-type").value;
-      const code = document.getElementById("qt-code").value;
-      const price = Number(document.getElementById("qt-price").value);
-      const shares = Number(document.getElementById("qt-shares").value);
-      const sellPrice = Number(document.getElementById("qt-sell-price").value || 0);
-      const strict = document.getElementById("qt-strict").checked;
-      const meta = cachedState.config.stocks[code];
-      const ledger = JSON.parse(JSON.stringify(getEffectiveLedger(cachedState.ledger)));
-      const hMap = ledger.holdings || {};
-
-      try {
-        if (tType === "buy") {
-          const amt = price * shares;
-          const fee = Math.max(5, amt * 0.00025) + (code.startsWith("6") ? amt * 0.00001 : 0);
-          if (amt + fee > ledger.cash) throw new Error("可用现金不足");
-          ledger.cash = Math.round((ledger.cash - amt - fee) * 100) / 100;
-          if (!hMap[code]) {
-            hMap[code] = { code, name: meta.name, role: meta.role, total_shares: 0, sellable_shares: 0, bought_today_shares: 0, avg_cost: 0, last_price: price };
-          }
-          const h = hMap[code];
-          const oldCost = h.avg_cost * h.total_shares;
-          h.total_shares += shares;
-          h.bought_today_shares = (h.bought_today_shares || 0) + shares;
-          h.avg_cost = (oldCost + amt + fee) / h.total_shares;
-          h.last_price = price;
-        } else if (tType === "sell") {
-          const h = hMap[code];
-          if (!h || shares > h.sellable_shares) throw new Error(`T+1限制：可用老仓仅 ${h?.sellable_shares || 0} 股`);
-          const amt = price * shares;
-          const fee = Math.max(5, amt * 0.00025) + amt * 0.0005 + (code.startsWith("6") ? amt * 0.00001 : 0);
-          ledger.cash = Math.round((ledger.cash + amt - fee) * 100) / 100;
-          h.total_shares -= shares;
-          h.sellable_shares -= shares;
-          if (h.total_shares === 0) delete hMap[code];
-        } else if (tType === "intraday_t") {
-          const h = hMap[code];
-          if (!h || shares > h.sellable_shares || sellPrice <= 0) throw new Error("请检查可用老仓与正T卖出价");
-          const buyAmt = price * shares, sellAmt = sellPrice * shares;
-          const fee = Math.max(5, buyAmt * 0.00025) + Math.max(5, sellAmt * 0.00025) + sellAmt * 0.0005;
-          const net = sellAmt - buyAmt - fee;
-          ledger.cash = Math.round((ledger.cash + net) * 100) / 100;
-          h.sellable_shares -= shares;
-          h.bought_today_shares = (h.bought_today_shares || 0) + shares;
-          h.avg_cost = Math.max(0.001, (h.avg_cost * h.total_shares - net) / h.total_shares);
-        }
-        lsSet(LS_LOCAL_SIM_KEY, { base_trades_len: (cachedState.ledger.trades || []).length, ledger });
-        const cliParts = [`python3 scripts/log_trade.py --type ${tType} --code ${code} --price ${price} --shares ${shares}`];
-        if (tType === "intraday_t") cliParts.push(`--sell-price ${sellPrice}`);
-        if (!strict) cliParts.push("--non-strict");
-        cliParts.push("--push");
-        document.getElementById("qt-cli-text").textContent = cliParts.join(" ");
-        document.getElementById("qt-cli-box").classList.remove("hidden");
-        renderAll(cachedState);
-      } catch (err) {
-        alert("操作拦截：" + err.message);
-      }
-    });
-
-    document.getElementById("copy-qt-cli").addEventListener("click", () => {
-      const txt = document.getElementById("qt-cli-text").textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(txt);
-      document.getElementById("copy-qt-cli").textContent = "已复制";
-    });
-
-    document.getElementById("reset-local-sim-btn").addEventListener("click", () => {
-      localStorage.removeItem(LS_LOCAL_SIM_KEY);
-      document.getElementById("qt-cli-box").classList.add("hidden");
-      if (cachedState) renderAll(cachedState);
-    });
-
-    // Screenshot uploaders + paste support (Module B)
-    wireUploadZone("trade-dropzone", "trade-file-input", LS_TRADE_SHOTS_KEY, "trade-gallery", () => "券商委托/成交");
-
-    window.addEventListener("paste", (e) => {
-      const files = e.clipboardData?.files;
-      if (!files || !files.length) return;
-      if (currentTab === "tab-b") handleImageFiles(files, LS_TRADE_SHOTS_KEY, () => "剪贴板委托截图", "trade-gallery");
-    });
-
     // Module C: collapsible TDX details & packet import modal
     document.getElementById("toggle-tdx-collapse-btn")?.addEventListener("click", () => {
       const body = document.getElementById("tdx-collapse-body");
@@ -2504,7 +2201,6 @@
 
     window.addEventListener("resize", () => {
       if (navChart) navChart.resize();
-      if (dumbbellChart) dumbbellChart.resize();
     });
   }
 
