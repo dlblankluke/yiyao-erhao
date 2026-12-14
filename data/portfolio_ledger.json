@@ -7,7 +7,7 @@
   "net_contributed_capital": 30252.48,
   "fund_total_shares": 30252.48,
   "last_nav": 1.0,
-  "cash": 17785.43,
+  "cash": 17789.28,
   "holdings": {
     "603456": {
       "code": "603456",
@@ -28,7 +28,7 @@
       "total_shares": 400,
       "sellable_shares": 0,
       "bought_today_shares": 400,
-      "avg_cost": 11.6426,
+      "avg_cost": 11.633,
       "last_price": 11.63,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
@@ -128,8 +128,8 @@
       "name": "建设银行",
       "price": 11.63,
       "shares": 400,
-      "fee": 5.05,
-      "net_cash_flow": -4657.05,
+      "fee": 1.2,
+      "net_cash_flow": -4653.2,
       "realized_pnl": 0.0,
       "strict_discipline": true,
       "note": ""
