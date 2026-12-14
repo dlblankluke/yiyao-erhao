@@ -8,6 +8,7 @@
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
   const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v1";
   const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v1";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v1";
 
   let navChart = null;
   let dumbbellChart = null;
@@ -430,12 +431,232 @@
 
   function getEffectiveLedger(baseLedger) {
     const sim = lsGet(LS_LOCAL_SIM_KEY, null);
-    if (!sim) return baseLedger;
-    // Only use local simulation if its base date/trade count is still ahead or matching
-    if ((sim.base_trades_len ?? 0) === (baseLedger.trades || []).length) {
-      return sim.ledger;
+    let ledger =
+      sim && (sim.base_trades_len ?? 0) === (baseLedger.trades || []).length
+        ? JSON.parse(JSON.stringify(sim.ledger))
+        : JSON.parse(JSON.stringify(baseLedger));
+
+    const ov = lsGet(LS_PACKET_OVERRIDE_KEY, null);
+    if (ov && (ov.base_trades_len ?? 0) === (baseLedger.trades || []).length) {
+      if (ov.strategy_date) ledger._packet_date = ov.strategy_date;
+      if (ov.packet_type) ledger._packet_type = ov.packet_type;
+      if (ov.last_trading_date && (!ledger.last_trading_date || ov.last_trading_date > String(ledger.last_trading_date))) {
+        Object.values(ledger.holdings || {}).forEach((h) => {
+          h.sellable_shares = Number(h.total_shares || 0);
+          h.bought_today_shares = 0;
+        });
+        ledger.last_trading_date = ov.last_trading_date;
+      }
+      if (ov.cash !== null && ov.cash !== undefined) {
+        ledger.cash = Number(ov.cash);
+      }
+      if (ov.sellable_overrides) {
+        Object.keys(ov.sellable_overrides).forEach((c) => {
+          if (ledger.holdings?.[c]) {
+            ledger.holdings[c].sellable_shares = Number(ov.sellable_overrides[c]);
+          }
+        });
+      }
+      if (ov.holding_strategies && Object.keys(ov.holding_strategies).length) {
+        ledger.holding_strategies = { ...(ledger.holding_strategies || {}), ...ov.holding_strategies };
+      }
+      if (ov.watchlist && ov.watchlist.length) {
+        ledger.watchlist = ov.watchlist;
+      }
+      if (ov.tdx_indicators && Object.keys(ov.tdx_indicators).length) {
+        ledger.tdx_indicators = { ...(ledger.tdx_indicators || {}), ...ov.tdx_indicators };
+      }
     }
-    return baseLedger;
+    return ledger;
+  }
+
+  function getEffectiveConfig(baseConfig, baseLedger) {
+    const ov = lsGet(LS_PACKET_OVERRIDE_KEY, null);
+    if (ov && ov.events?.length && (ov.base_trades_len ?? 0) === (baseLedger?.trades || []).length) {
+      return { ...baseConfig, events: ov.events };
+    }
+    return baseConfig;
+  }
+
+  function parseRangeAndCondClient(segment) {
+    const seg = String(segment || "").trim();
+    const m = seg.match(/(\d+(?:\.\d+)?)\s*[-–~]\s*(\d+(?:\.\d+)?)(.*)/);
+    if (!m) return { low: 0, high: 0, cond: seg };
+    const a = Number(m[1]), b = Number(m[2]);
+    return {
+      low: Math.min(a, b),
+      high: Math.max(a, b),
+      cond: (m[3] || "").replace(/^[\s：:|]+|[\s：:|]+$/g, "") || "按区间执行",
+    };
+  }
+
+  function parseAndSavePacketClient(text, baseLedger) {
+    const lines = String(text || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    if (!lines.length) throw new Error("请先粘贴策略文本包内容");
+
+    const packetType = text.includes("09:25") ? "morning_0925" : text.includes("15:00") ? "close_1500" : "custom";
+    let packetDate = getChinaDateStr();
+    for (const ln of lines.slice(0, 5)) {
+      const md = ln.match(/(\d{4}-\d{2}-\d{2})/);
+      if (md) {
+        packetDate = md[1];
+        break;
+      }
+    }
+
+    const existing = lsGet(LS_PACKET_OVERRIDE_KEY, null);
+    const sameBase = existing && (existing.base_trades_len ?? 0) === (baseLedger.trades || []).length;
+    const ov = sameBase
+      ? JSON.parse(JSON.stringify(existing))
+      : {
+          base_trades_len: (baseLedger.trades || []).length,
+          holding_strategies: {},
+          tdx_indicators: {},
+          sellable_overrides: {},
+        };
+
+    ov.strategy_date = packetDate;
+    ov.packet_type = packetType;
+    ov.last_trading_date = packetDate;
+
+    let section = "";
+    const parsedWatchlist = [];
+    const parsedEvents = [];
+    let cntStrategies = 0, cntTdx = 0;
+
+    for (const ln of lines) {
+      if (ln.startsWith("【") || /^日期[:：]/.test(ln)) continue;
+      if (ln.startsWith("[") && ln.endsWith("]")) {
+        section = ln.slice(1, -1).trim();
+        continue;
+      }
+
+      if (section === "账户校准") {
+        const mc = ln.match(/可用现金[:：]\s*([0-9]+(?:\.[0-9]+)?)/);
+        if (mc) ov.cash = Math.round(Number(mc[1]) * 100) / 100;
+        const ms = ln.match(/可卖老仓\s*(\d{6})[:：]\s*(\d+)/);
+        if (ms) ov.sellable_overrides[ms[1]] = Number(ms[2]);
+        continue;
+      }
+
+      if (["事件提醒", "重要事件", "事件胶囊"].includes(section)) {
+        if (ln.includes("|")) {
+          const p = ln.split("|").map((s) => s.trim());
+          if (p.length >= 2) {
+            let evDate = packetDate;
+            if (!p[0].includes("今日") && !p[0].includes("今天")) {
+              const mf = p[0].match(/(\d{4}-\d{2}-\d{2})/);
+              const ms = p[0].match(/(\d{1,2})-(\d{1,2})/);
+              if (mf) evDate = mf[1];
+              else if (ms) evDate = `${packetDate.slice(0, 4)}-${ms[1].padStart(2, "0")}-${ms[2].padStart(2, "0")}`;
+            }
+            const cm = ((p[3] || "") + p[1] + (p[2] || "")).match(/(\d{6})/);
+            parsedEvents.push({ date: evDate, title: p[1], detail: p[2] || "", code: cm ? cm[1] : "" });
+          }
+        } else {
+          let evDate = packetDate;
+          let rest = ln;
+          const mf = rest.match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);
+          if (mf) {
+            evDate = mf[1];
+            rest = mf[2].trim();
+          } else if (rest.startsWith("今日") || rest.startsWith("今天")) {
+            rest = rest.replace(/^(?:今日|今天)\s*[:：]?\s*/, "").trim();
+          }
+          if (rest) {
+            const cm = rest.match(/(\d{6})/);
+            parsedEvents.push({ date: evDate, title: rest, detail: "", code: cm ? cm[1] : "" });
+          }
+        }
+        continue;
+      }
+
+      if (section === "持仓策略") {
+        const p = ln.split("|").map((s) => s.trim());
+        const mc = (p[0] || "").match(/(\d{6})/);
+        if (p.length < 6 || !mc) continue;
+        const code = mc[1];
+        const stance = p[1];
+        const b = parseRangeAndCondClient(p[2]);
+        const s = parseRangeAndCondClient(p[3]);
+        const tone = /禁|撤|风险/.test(stance)
+          ? "danger"
+          : /守|观望|谨慎|等/.test(stance)
+          ? "warning"
+          : /锁仓|正T|低吸|进攻/.test(stance)
+          ? "positive"
+          : "neutral";
+        ov.holding_strategies[code] = {
+          strategy_date: packetDate,
+          stance,
+          stance_tone: tone,
+          buy_t_low: b.low,
+          buy_t_high: b.high,
+          buy_t_cond: b.cond,
+          sell_t_low: s.low,
+          sell_t_high: s.high,
+          sell_t_cond: s.cond,
+          t_opportunity: p[4],
+          key_levels: p[5],
+        };
+        cntStrategies += 1;
+        continue;
+      }
+
+      if (section === "观察个股") {
+        const p = ln.split("|").map((s) => s.trim());
+        const mc = (p[0] || "").match(/(\d{6})/);
+        if (p.length < 6 || !mc) continue;
+        const b = parseRangeAndCondClient(p[3]);
+        const msh = (p[4] || "").match(/(\d+)/);
+        parsedWatchlist.push({
+          code: mc[1],
+          name: p[1],
+          role_tag: p[2],
+          buy_low: b.low,
+          buy_high: b.high,
+          plan_shares: msh ? Number(msh[1]) : 100,
+          strategy_note: p[5],
+        });
+        continue;
+      }
+
+      if (section === "通达信指标") {
+        const mh = ln.match(/(\d{6})/);
+        if (!mh) continue;
+        const code = mh[1];
+        const cur = { ...(baseLedger.tdx_indicators?.[code] || {}), ...(ov.tdx_indicators?.[code] || {}), updated_at: packetDate };
+        const mfl = ln.match(/波\s*(-?\d+(?:\.\d+)?)\s*\/\s*段\s*(-?\d+(?:\.\d+)?)/);
+        if (mfl) {
+          cur.feilong_bo = Number(mfl[1]);
+          cur.feilong_duan = Number(mfl[2]);
+        }
+        cur.feilong_s_signal = /(?:红色\s*S|S信号|\bS\b)/.test(ln);
+        const mkp = ln.match(/控盘\s*(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)/);
+        if (mkp) {
+          cur.kongpan_level = Number(mkp[1]);
+          cur.kongpan_degree = Number(mkp[2]);
+          cur.kongpan_intraday_zero = cur.kongpan_level <= 0 || ln.includes("归零");
+        }
+        const mhot = ln.match(/游资\s*([+-]?\d+(?:\.\d+)?)/);
+        const mret = ln.match(/散户\s*([+-]?\d+(?:\.\d+)?)/);
+        const mcost = ln.match(/成本\s*(\d+(?:\.\d+)?)/);
+        if (mhot) cur.zhuoyao_hot = Number(mhot[1]);
+        if (mret) cur.zhuoyao_retail = Number(mret[1]);
+        if (mcost) cur.main_cost = Number(mcost[1]);
+        ov.tdx_indicators[code] = cur;
+        cntTdx += 1;
+      }
+    }
+
+    if (parsedWatchlist.length) ov.watchlist = parsedWatchlist;
+    if (parsedEvents.length) ov.events = parsedEvents;
+
+    if (!cntStrategies && !parsedWatchlist.length && !cntTdx && !parsedEvents.length && ov.cash === undefined) {
+      throw new Error("未识别到有效策略区块，请确认包含 [持仓策略] / [观察个股] / [通达信指标] / [事件提醒]");
+    }
+    lsSet(LS_PACKET_OVERRIDE_KEY, ov);
+    return { packetDate, cntStrategies, cntWatch: parsedWatchlist.length, cntTdx, cntEvents: parsedEvents.length };
   }
 
   function getChinaDateStr() {
@@ -614,12 +835,13 @@
 
   function renderAll(state) {
     cachedState = state;
-    const { config, ledger: baseLedger, navHistory, daily } = state;
+    const { config: baseConfig, ledger: baseLedger, navHistory, daily } = state;
     const ledger = getEffectiveLedger(baseLedger);
+    const config = getEffectiveConfig(baseConfig, baseLedger);
     const snap = computeSnapshotClient(ledger, daily, config);
 
     // Header status bar
-    document.getElementById("trading-date").textContent = daily?.trading_date || ledger.last_trading_date || "--";
+    document.getElementById("trading-date").textContent = ledger._packet_date || daily?.trading_date || ledger.last_trading_date || "--";
     const updEl = document.getElementById("updated-at");
     const liveDot = document.getElementById("live-dot");
     if (liveUpdatedAt) {
@@ -636,14 +858,14 @@
     populateStockSelects(config);
     renderTabA(daily, ledger, config, sent);
     renderTabB(snap, ledger, navHistory, daily, config);
-    renderTabC(ledger, daily, config);
+    renderTabC(snap, ledger, daily, config);
     renderTabD(navHistory, ledger);
   }
 
   function populateStockSelects(config) {
     const stocks = Object.values(config.stocks || {});
     const optionsHtml = stocks.map((s) => `<option value="${escapeHtml(s.code)}">${escapeHtml(s.name)} (${escapeHtml(s.code)})</option>`).join("");
-    ["po-code", "qt-code", "tdx-upload-stock"].forEach((id) => {
+    ["po-code", "qt-code"].forEach((id) => {
       const el = document.getElementById(id);
       if (el && !el.dataset.populated) {
         el.innerHTML = optionsHtml;
@@ -844,7 +1066,18 @@
         .join("");
     }
 
-    const events = daily?.strategy?.events || config.events || [];
+    const baseDateStr = ledger._packet_date || daily?.trading_date || getChinaDateStr();
+    const ovEvents = lsGet(LS_PACKET_OVERRIDE_KEY, null)?.events;
+    const events =
+      ovEvents && ovEvents.length
+        ? ovEvents.map((ev) => {
+            const diffDays = Math.round((Date.parse(`${ev.date}T00:00:00+08:00`) - Date.parse(`${baseDateStr}T00:00:00+08:00`)) / 86400000);
+            return {
+              ...ev,
+              status: diffDays === 0 ? "今日" : diffDays > 0 ? `还有 ${diffDays} 天` : `已过去 ${Math.abs(diffDays)} 天`,
+            };
+          })
+        : daily?.strategy?.events || config.events || [];
     document.getElementById("events-strip").innerHTML = events
       .map(
         (ev) => `
@@ -1402,13 +1635,226 @@
     });
   }
 
-  // ==================== 模块 C：通达信指标维护 + 截图上传 ====================
-  function renderTabC(ledger, daily, config) {
-    renderGallery("tdx-gallery", LS_TDX_SHOTS_KEY);
+  // ==================== 模块 C：每日策略（一页全览 · 盘中作战清屏版） ====================
+  function compactCondText(raw, fallback) {
+    const s = String(raw || "").replace(/[，。；;].*$/, "").trim();
+    if (!s) return fallback;
+    return s.length > 7 ? s.slice(0, 7) : s;
+  }
 
+  function compactDefBreak(st) {
+    if (st.key_short) return st.key_short;
+    const raw = String(st.key_levels || "");
+    const parts = raw.split(/[·|/]+/).map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) return "--";
+    if (parts.length === 1) return parts[0].slice(0, 14);
+    const shortPart = (txt) => txt.replace(/持仓成本\s*/g, "本").replace(/主力成本\s*/g, "主").replace(/日线\s*/g, "日").replace(/中线控盘\s*/g, "控").replace(/\s+/g, "");
+    return `${shortPart(parts[0])}/${shortPart(parts[1])}`.slice(0, 16);
+  }
+
+  function compactStanceChip(st, sellable) {
+    const opp = String(st.t_opportunity || "");
+    const stance = String(st.stance || "");
+    if (opp.includes("正T") && sellable > 0) return { label: "🟢可正T", cls: "bg-[#E6F7ED] text-[#137A42] border-[#BCE8CE]" };
+    if (opp.includes("反T") && sellable > 0) return { label: "🟡可反T", cls: "bg-[#FEF4E4] text-[#B85D14] border-[#F8D8A8]" };
+    if (stance.includes("禁追")) return { label: "🔴禁追高", cls: "bg-[#FDECEC] text-[#C92A2A] border-[#F5BDBD]" };
+    if (stance.includes("锁仓")) return { label: "🟢锁仓", cls: "bg-[#E6F7ED] text-[#137A42] border-[#BCE8CE]" };
+    if (stance.includes("只守")) return { label: "🟡只守不补", cls: "bg-[#FEF4E4] text-[#B85D14] border-[#F8D8A8]" };
+    const firstWord = stance.split(/[\/\s]+/)[0] || "观察";
+    return { label: firstWord.slice(0, 5), cls: toneBadgeClass(st.stance_tone || "neutral") };
+  }
+
+  function compactWatchShortTag(w, meta) {
+    if (w.short_tag) return w.short_tag;
+    const rt = String(w.role_tag || "");
+    if (rt.includes("第一顺位")) return "消费首选";
+    if (rt.includes("回马枪")) return "回马枪";
+    if (rt.includes("备选")) return "消费备选";
+    return meta?.short_role || rt.slice(0, 4) || "观察";
+  }
+
+  function renderTabC(snap, ledger, daily, config) {
     const stocks = config.stocks || {};
+    const holdingStrategies = ledger.holding_strategies || daily?.holding_strategies || {};
+    const firstStrategy = Object.values(holdingStrategies)[0];
+    const stratDate = ledger._packet_date || firstStrategy?.strategy_date || daily?.trading_date || getChinaDateStr();
+
+    // 1. 顶部极简策略总纲条
+    const dateEl = document.getElementById("c-strategy-date");
+    const summaryEl = document.getElementById("c-discipline-summary");
+    if (dateEl) dateEl.textContent = `${stratDate.slice(5)} 策略`;
+    if (summaryEl) {
+      summaryEl.textContent = `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 余${fmtNum(snap.safe_buy_budget, 0)}元 · 严守50%红线`;
+      summaryEl.className = `text-[11px] truncate text-center flex-1 ${
+        snap.is_over_limit
+          ? "text-[#D9383A] font-bold"
+          : snap.is_over_warn
+          ? "text-[#C76222] font-semibold"
+          : "text-[#4E5969] font-medium"
+      }`;
+    }
+
+    // 2. 上半区：持仓 · 买卖与做T点（每只 2 行 ~72px）
+    const holdingsBox = document.getElementById("c-holdings-list");
+    if (holdingsBox) {
+      holdingsBox.innerHTML = snap.holdings.length
+        ? snap.holdings
+            .map((h) => {
+              const meta = stocks[h.code] || {};
+              const st = holdingStrategies[h.code] || {
+                stance: "持股观察",
+                stance_tone: "neutral",
+                buy_t_low: meta.support_low || 0,
+                buy_t_high: meta.support_high || 0,
+                buy_t_cond: "缩量企稳",
+                sell_t_low: meta.resist_low || 0,
+                sell_t_high: meta.resist_high || 0,
+                sell_t_cond: "遇阻高抛",
+                t_opportunity: "无做T机会",
+                key_levels: "--",
+              };
+              const bLow = Number(st.buy_t_low || 0);
+              const bHigh = Number(st.buy_t_high || 0);
+              const sLow = Number(st.sell_t_low || 0);
+              const sHigh = Number(st.sell_t_high || 0);
+              const buyHit = bLow > 0 && bHigh > 0 && h.price >= bLow && h.price <= bHigh;
+              const sellLocked = h.sellable_shares <= 0;
+              const sellHit = !sellLocked && sLow > 0 && sHigh > 0 && h.price >= sLow && h.price <= sHigh;
+              const chgCls = aShareColor(h.chg_pct);
+              const chip = compactStanceChip(st, h.sellable_shares);
+
+              const buyRange = bLow > 0 && bHigh > 0 ? `${bLow.toFixed(2)}-${bHigh.toFixed(2)}` : "--";
+              const sellRange = sLow > 0 && sHigh > 0 ? `${sLow.toFixed(2)}-${sHigh.toFixed(2)}` : "--";
+              const buyShort = st.buy_short || compactCondText(st.buy_t_cond, "缩量低吸");
+              const sellShort = st.sell_short || compactCondText(st.sell_t_cond, "逢高挂卖");
+              const keyShort = compactDefBreak(st);
+
+              return `
+                <div class="terminal-card px-2.5 py-2 space-y-1.5">
+                  <div class="flex items-center justify-between gap-1.5 leading-tight">
+                    <div class="flex items-baseline gap-1.5 min-w-0">
+                      <strong class="text-[13px] sm:text-sm text-[#1F2329] whitespace-nowrap">${escapeHtml(h.name)}</strong>
+                      <span class="text-[11px] text-[#86909C] tabular-nums whitespace-nowrap">${h.total_shares}/${h.sellable_shares}股</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
+                      <span class="text-[13px] font-bold ${chgCls}">${fmtNum(h.price, 2)}</span>
+                      <span class="text-[11px] font-semibold ${chgCls}">${fmtSignedPct(h.chg_pct)}</span>
+                      <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold leading-none ${chip.cls}">${escapeHtml(chip.label)}</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
+                    <div class="rounded-lg px-2 py-1 border min-w-0 ${buyHit ? "bg-[#E6F7ED] border-[#168A4C] ring-1 ring-[#168A4C]/30" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
+                      <div class="text-[10px] ${buyHit ? "text-[#137A42] font-bold" : "text-[#86909C]"} whitespace-nowrap">${buyHit ? "⚡买 / 正T" : "买 / 正T"}</div>
+                      <div class="font-semibold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${buyRange} <span class="font-normal text-[#4E5969]">${escapeHtml(buyShort)}</span></div>
+                    </div>
+                    <div class="rounded-lg px-2 py-1 border min-w-0 ${sellLocked ? "bg-[#F3F4F6] border-[#E5E7EB]" : sellHit ? "bg-[#FDECEC] border-[#D9383A] ring-1 ring-[#D9383A]/30" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
+                      <div class="text-[10px] ${sellLocked ? "text-[#9CA3AF]" : sellHit ? "text-[#C92A2A] font-bold" : "text-[#86909C]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
+                      ${
+                        sellLocked
+                          ? '<div class="font-semibold text-[#9CA3AF] truncate whitespace-nowrap">T+1锁仓</div>'
+                          : `<div class="font-semibold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${sellRange} <span class="font-normal text-[#4E5969]">${escapeHtml(sellShort)}</span></div>`
+                      }
+                    </div>
+                    <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
+                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">防守 / 突破</div>
+                      <div class="font-semibold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${escapeHtml(keyShort)}</div>
+                    </div>
+                  </div>
+                </div>`;
+            })
+            .join("")
+        : '<div class="terminal-card p-3 text-xs text-[#86909C]">当前空仓，等待伏击买点信号。</div>';
+    }
+
+    // 3. 下半区：重点观察 · 伏击买点（每只 2 行 ~62px）
+    const budgetHint = document.getElementById("c-watch-budget-hint");
+    if (budgetHint) budgetHint.textContent = `三选一 · 剩余可用 ${fmtNum(snap.safe_buy_budget)} 元`;
+
+    const watchBox = document.getElementById("c-watchlist-list");
+    if (watchBox) {
+      const rawWatch = ledger.watchlist || daily?.watchlist || [];
+      const heldCodes = new Set(
+        Object.values(ledger.holdings || {})
+          .filter((h) => Number(h.total_shares || 0) > 0)
+          .map((h) => h.code)
+      );
+      const watchItems = rawWatch.filter((w) => !heldCodes.has(w.code));
+      const matrixMap = {};
+      (daily?.monitoring_matrix || []).forEach((r) => {
+        matrixMap[r.code] = r;
+      });
+
+      watchBox.innerHTML = watchItems.length
+        ? watchItems
+            .map((w) => {
+              const meta = stocks[w.code] || {};
+              const lq = liveQuotes[w.code];
+              const mr = matrixMap[w.code] || {};
+              const price = Number(lq?.price || mr.price || 0);
+              const chgPct = Number(lq?.chg_pct ?? mr.chg_pct ?? 0);
+              const chgCls = aShareColor(chgPct);
+              const buyLow = Number(w.buy_low || 0);
+              const buyHigh = Number(w.buy_high || 0);
+              const devPct = buyHigh > 0 && price > 0 ? Math.round(((price - buyHigh) / buyHigh) * 10000) / 100 : null;
+              const inZone = devPct !== null && devPct <= 0;
+              const planShares = Number(w.plan_shares || 0);
+              const estPx = price > 0 && price <= buyHigh ? price : buyHigh;
+              const estAmt = Math.round(planShares * estPx);
+              const withinRedline = estAmt <= snap.safe_buy_budget + 0.01;
+              const shortTag = compactWatchShortTag(w, meta);
+              const triggerShort = w.trigger_short || compactCondText(w.strategy_note, "缩量企稳低吸");
+
+              const devPill =
+                devPct === null
+                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#86909C] text-[10px]">--</span>'
+                  : inZone
+                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE] text-[10px] font-bold">⚡进伏击区</span>'
+                  : `<span class="px-1.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
+
+              return `
+                <div class="terminal-card px-2.5 py-1.5 space-y-1 ${inZone ? "border-[#168A4C] bg-[#F3FBF6]" : ""}">
+                  <div class="flex items-center justify-between gap-1.5 leading-tight">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <strong class="text-[13px] text-[#1F2329] whitespace-nowrap">${escapeHtml(w.name)}</strong>
+                      <span class="px-1.5 py-0.2 rounded-full bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold whitespace-nowrap">${escapeHtml(shortTag)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
+                      <span class="text-[12px] font-bold ${chgCls}">${price > 0 ? fmtNum(price, 2) : "--"}</span>
+                      <span class="text-[11px] font-semibold ${chgCls}">${price > 0 ? fmtSignedPct(chgPct) : "--"}</span>
+                      ${devPill}
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
+                    <div class="rounded-lg px-2 py-1 border ${inZone ? "bg-white border-[#BCE8CE]" : "bg-[#FAF8F3] border-[#ECE7DF]"} min-w-0">
+                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">伏击买点</div>
+                      <div class="font-bold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${buyLow.toFixed(2)}-${buyHigh.toFixed(2)}</div>
+                    </div>
+                    <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
+                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">建议仓位</div>
+                      <div class="font-bold truncate tabular-nums whitespace-nowrap ${withinRedline ? "text-[#168A4C]" : "text-[#D9383A]"}">${planShares}股/约${estAmt}元</div>
+                    </div>
+                    <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
+                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">触发信号</div>
+                      <div class="font-medium text-[#4E5969] truncate whitespace-nowrap">${escapeHtml(triggerShort)}</div>
+                    </div>
+                  </div>
+                </div>`;
+            })
+            .join("")
+        : '<div class="terminal-card p-3 text-xs text-[#86909C]">当前观察名单均已建仓或暂空</div>';
+    }
+
+    // 4. 底部折叠区：通达信三指标明细（默认收起）
+    const stockKeys = Object.keys(stocks);
+    const collapseTitle = document.getElementById("tdx-collapse-title");
+    const collapseBody = document.getElementById("tdx-collapse-body");
+    if (collapseTitle) {
+      const isOpen = collapseBody && !collapseBody.classList.contains("hidden");
+      collapseTitle.textContent = `${isOpen ? "收起" : "展开"}通达信三指标明细 (${stockKeys.length}只)`;
+    }
+
     const tdxOverrides = lsGet(LS_TDX_OVERRIDES_KEY, {});
-    const baseTdx = daily?.tdx_indicators || ledger.tdx_indicators || {};
+    const baseTdx = ledger.tdx_indicators || daily?.tdx_indicators || {};
     const baseAssess = daily?.strategy?.tdx_assessments || {};
     const priceMap = {};
     (daily?.monitoring_matrix || []).forEach((r) => {
@@ -1417,9 +1863,9 @@
     Object.keys(liveQuotes).forEach((code) => {
       if (liveQuotes[code]?.price > 0) priceMap[code] = liveQuotes[code].price;
     });
-    const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
+    const todayDate = ledger._packet_date || daily?.trading_date || getChinaDateStr();
 
-    document.getElementById("tdx-cards").innerHTML = Object.keys(stocks)
+    document.getElementById("tdx-cards").innerHTML = stockKeys
       .map((code) => {
         const meta = stocks[code];
         const t = { ...(baseTdx[code] || {}), ...(tdxOverrides[code] || {}) };
@@ -1980,31 +2426,63 @@
       if (cachedState) renderAll(cachedState);
     });
 
-    // Screenshot uploaders + paste support
+    // Screenshot uploaders + paste support (Module B)
     wireUploadZone("trade-dropzone", "trade-file-input", LS_TRADE_SHOTS_KEY, "trade-gallery", () => "券商委托/成交");
-    wireUploadZone("tdx-dropzone", "tdx-file-input", LS_TDX_SHOTS_KEY, "tdx-gallery", () => {
-      const sel = document.getElementById("tdx-upload-stock");
-      return sel?.options[sel.selectedIndex]?.text || "通达信截图";
-    });
 
     window.addEventListener("paste", (e) => {
       const files = e.clipboardData?.files;
       if (!files || !files.length) return;
       if (currentTab === "tab-b") handleImageFiles(files, LS_TRADE_SHOTS_KEY, () => "剪贴板委托截图", "trade-gallery");
-      if (currentTab === "tab-c") {
-        const sel = document.getElementById("tdx-upload-stock");
-        handleImageFiles(files, LS_TDX_SHOTS_KEY, () => sel?.options[sel.selectedIndex]?.text || "通达信截图", "tdx-gallery");
+    });
+
+    // Module C: collapsible TDX details & packet import modal
+    document.getElementById("toggle-tdx-collapse-btn")?.addEventListener("click", () => {
+      const body = document.getElementById("tdx-collapse-body");
+      const chev = document.getElementById("tdx-collapse-chevron");
+      const title = document.getElementById("tdx-collapse-title");
+      const isHidden = body.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "▾" : "▴";
+      if (title && cachedState) {
+        const cnt = Object.keys(cachedState.config?.stocks || {}).length;
+        title.textContent = `${isHidden ? "展开" : "收起"}通达信三指标明细 (${cnt}只)`;
       }
     });
 
-    document.getElementById("tdx-help-btn").addEventListener("click", () => {
-      document.getElementById("tdx-cmd-box").classList.toggle("hidden");
+    const packetModal = document.getElementById("packet-import-modal");
+    const packetMsg = document.getElementById("packet-import-msg");
+    document.getElementById("open-packet-modal-btn")?.addEventListener("click", () => {
+      packetMsg?.classList.add("hidden");
+      packetModal?.classList.remove("hidden");
     });
-
-    document.getElementById("copy-tdx-btn").addEventListener("click", () => {
-      const cmd = "cd /Users/admin/.gemini/antigravity/scratch/yiyao-erhao && python3 scripts/log_trade.py --tdx";
-      if (navigator.clipboard) navigator.clipboard.writeText(cmd);
-      document.getElementById("copy-tdx-btn").textContent = "已复制";
+    document.getElementById("packet-import-close")?.addEventListener("click", () => {
+      packetModal?.classList.add("hidden");
+    });
+    document.getElementById("packet-import-reset")?.addEventListener("click", () => {
+      localStorage.removeItem(LS_PACKET_OVERRIDE_KEY);
+      if (packetMsg) {
+        packetMsg.textContent = "已清除本地导入，恢复云端基线数据";
+        packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#FAF8F3] text-[#4E5969] border border-[#ECE7DF]";
+      }
+      if (cachedState) renderAll(cachedState);
+    });
+    document.getElementById("packet-import-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!cachedState) return;
+      const txt = document.getElementById("packet-import-textarea")?.value || "";
+      try {
+        const res = parseAndSavePacketClient(txt, cachedState.ledger);
+        if (packetMsg) {
+          packetMsg.textContent = `已生效 (${res.packetDate})：持仓策略 ${res.cntStrategies} 条 · 观察股 ${res.cntWatch} 只 · 指标 ${res.cntTdx} 条 · 事件 ${res.cntEvents} 条`;
+          packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
+        }
+        renderAll(cachedState);
+        setTimeout(() => packetModal?.classList.add("hidden"), 650);
+      } catch (err) {
+        if (packetMsg) {
+          packetMsg.textContent = err.message;
+          packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
+        }
+      }
     });
 
     ["toggle-sh-index", "toggle-med-index"].forEach((id) => {

@@ -63,6 +63,28 @@
     </div>
   </div>
 
+  <!-- 每日策略文本包导入弹窗（模块 A / B / C 同源生效） -->
+  <div id="packet-import-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg rounded-2xl border border-[#ECE7DF] bg-white p-4 shadow-xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-[#1F2329]">导入 09:25 / 15:00 策略文本包</h3>
+          <p class="text-[11px] text-[#86909C]">粘贴后同时刷新模块 A 状态、模块 B 持仓策略与模块 C 作战表</p>
+        </div>
+        <button id="packet-import-close" type="button" class="px-2.5 py-1 rounded-full bg-[#FAF8F3] hover:bg-[#F1EDE6] text-xs text-[#4E5969]">关闭</button>
+      </div>
+      <form id="packet-import-form" class="space-y-2.5">
+        <textarea id="packet-import-textarea" rows="8" placeholder="粘贴【09:25 反重力竞价更新包】或【15:00 反重力盘后全量策略包】..."
+                  class="w-full rounded-xl bg-[#FAF8F3] border border-[#E2DDD4] p-2.5 text-xs text-[#1F2329] focus:border-[#E8641B] focus:outline-none leading-relaxed"></textarea>
+        <div id="packet-import-msg" class="hidden text-[11px] rounded-lg px-2.5 py-1.5"></div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="packet-import-reset" type="button" class="text-[11px] text-[#86909C] hover:text-[#D9383A]">恢复云端基线数据</button>
+          <button type="submit" class="px-4 py-1.5 rounded-full bg-[#E8641B] hover:bg-[#D45512] text-xs font-semibold text-white">解析并立即生效</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 主界面 -->
   <div id="app-shell" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pb-8">
 
@@ -104,7 +126,7 @@
         </button>
         <button data-main-tab="tab-c" class="main-tab-btn">
           <span class="tab-code">模块 C</span>
-          <span class="tab-title">通达信指标</span>
+          <span class="tab-title">每日策略</span>
         </button>
         <button data-main-tab="tab-d" class="main-tab-btn">
           <span class="tab-code">模块 D</span>
@@ -350,37 +372,44 @@
     </section>
 
     <!-- =========================================================
-         模块 C：通达信专属指标维护卡片 + 截图上传与本地快调
+         模块 C：每日策略（一页全览 · 盘中作战清屏版）
          ========================================================= -->
-    <section id="panel-tab-c" class="tab-panel hidden space-y-4">
-      <div class="terminal-card p-4 sm:p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-[#1F2329]">通达信指标截图上传 &amp; 量化维护</h2>
-            <p class="text-xs text-[#86909C]">上传《飞龙在天S》《主力控盘监控》《主力捉妖》截图对照录入，或直接把截图发到对话窗口自动识图同步。</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs">
-            <select id="tdx-upload-stock" class="input-dark"></select>
-            <button id="tdx-help-btn" class="px-3 py-1.5 rounded-full bg-white hover:border-[#E8641B] border border-[#E5DFD5] text-[#E8641B] font-semibold shrink-0">命令行录入</button>
-          </div>
-        </div>
-
-        <div id="tdx-cmd-box" class="hidden rounded-xl bg-[#FAF8F3] border border-[#E8641B]/35 p-3 text-xs text-[#4E5969] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <code class="text-[#1F2329]">cd /Users/admin/.gemini/antigravity/scratch/yiyao-erhao &amp;&amp; python3 scripts/log_trade.py --tdx</code>
-          <button id="copy-tdx-btn" class="px-3 py-1 rounded-full bg-[#FEF1E4] text-[#C76222] font-semibold text-xs shrink-0">复制命令</button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <label id="tdx-dropzone" class="lg:col-span-4 upload-dropzone">
-            <input id="tdx-file-input" type="file" accept="image/*" multiple class="hidden" />
-            <div class="text-[#E8641B] font-semibold text-xs">点击上传通达信截图 / 拖拽至此</div>
-            <div class="text-[11px] text-[#86909C] mt-1">按标的归档保存在本机浏览器</div>
-          </label>
-          <div id="tdx-gallery" class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-        </div>
+    <section id="panel-tab-c" class="tab-panel hidden space-y-2.5">
+      <!-- 顶部极简策略总纲条（~36px） -->
+      <div class="terminal-card px-2.5 py-1.5 min-h-[36px] flex items-center justify-between gap-2">
+        <span id="c-strategy-date" class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
+        <span id="c-discipline-summary" class="text-[11px] text-[#4E5969] font-medium truncate text-center flex-1">--</span>
+        <button id="open-packet-modal-btn" type="button" class="px-2.5 py-0.5 rounded-full bg-[#FAF8F3] hover:border-[#E8641B] text-[#E8641B] border border-[#E5DFD5] text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
       </div>
 
-      <div id="tdx-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <!-- 上半区：持仓 · 买卖与做T点 -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-xs sm:text-sm font-bold text-[#1F2329]">持仓 · 买卖与做T点</h2>
+          <span class="text-[11px] text-[#86909C]">实时价入区间自动⚡高亮</span>
+        </div>
+        <div id="c-holdings-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 下半区：重点观察 · 伏击买点 -->
+      <div class="space-y-1.5 pt-0.5">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] shrink-0">重点观察 · 伏击买点</h2>
+          <span id="c-watch-budget-hint" class="text-[11px] font-semibold text-[#C76222] tabular-nums truncate">三选一 · --</span>
+        </div>
+        <div id="c-watchlist-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 底部默认收起：通达信三指标核验明细 -->
+      <div class="terminal-card overflow-hidden">
+        <button id="toggle-tdx-collapse-btn" type="button" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-[#FAF8F3] transition">
+          <span id="tdx-collapse-title" class="text-xs font-bold text-[#4E5969]">展开通达信三指标明细 (6只)</span>
+          <span id="tdx-collapse-chevron" class="text-xs font-semibold text-[#E8641B]">▾</span>
+        </button>
+        <div id="tdx-collapse-body" class="hidden border-t border-[#ECE7DF] p-3">
+          <div id="tdx-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
     </section>
 
     <!-- =========================================================
