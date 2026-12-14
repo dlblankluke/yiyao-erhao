@@ -6,7 +6,7 @@
   "initial_total_assets": 30252.48,
   "net_contributed_capital": 30252.48,
   "fund_total_shares": 30252.48,
-  "last_nav": 1.0,
+  "last_nav": 1.001117,
   "cash": 17789.28,
   "holdings": {
     "603456": {
@@ -17,7 +17,7 @@
       "sellable_shares": 500,
       "bought_today_shares": 0,
       "avg_cost": 15.565,
-      "last_price": 15.62,
+      "last_price": 15.73,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     },
@@ -29,7 +29,7 @@
       "sellable_shares": 0,
       "bought_today_shares": 400,
       "avg_cost": 11.633,
-      "last_price": 11.63,
+      "last_price": 11.58,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     }
