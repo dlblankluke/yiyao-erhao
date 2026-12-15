@@ -67,7 +67,7 @@ def compute_portfolio_snapshot(
 
     cash = round(float(ledger.get("cash", 0.0)), 2)
     holdings_view: List[Dict[str, Any]] = []
-    buckets = {"pharma_core": 0.0, "dividend_defense": 0.0, "consumer_offense": 0.0}
+    buckets = {"pharma_core": 0.0, "dividend_defense": 0.0, "consumer_offense": 0.0, "tactical_short": 0.0}
     total_mv = 0.0
 
     for code, h in ledger.get("holdings", {}).items():
@@ -111,6 +111,7 @@ def compute_portfolio_snapshot(
     pos_ratio_pct = round(pos_ratio * 100.0, 2)
     max_mv_allowed = round(total_assets * max_pos_ratio, 2)
     remaining_budget_50pct = round(max(0.0, max_mv_allowed - total_mv), 2)
+    over_limit_rmb = round(max(0.0, total_mv - max_mv_allowed), 2)
     safe_buy_budget = round(min(remaining_budget_50pct, max(0.0, cash)), 2)
 
     return {
@@ -125,13 +126,16 @@ def compute_portfolio_snapshot(
         "is_over_limit": pos_ratio > max_pos_ratio + 1e-6,
         "max_mv_allowed": max_mv_allowed,
         "remaining_budget_50pct": remaining_budget_50pct,
+        "over_limit_rmb": over_limit_rmb,
         "safe_buy_budget": safe_buy_budget,
         "buckets": {
             "pharma_mv": round(buckets["pharma_core"], 2),
+            "short_mv": round(buckets["tactical_short"], 2),
             "dividend_mv": round(buckets["dividend_defense"], 2),
             "consumer_mv": round(buckets["consumer_offense"], 2),
             "cash": cash,
             "pharma_pct": round(buckets["pharma_core"] / total_assets * 100.0, 2) if total_assets else 0.0,
+            "short_pct": round(buckets["tactical_short"] / total_assets * 100.0, 2) if total_assets else 0.0,
             "dividend_pct": round(buckets["dividend_defense"] / total_assets * 100.0, 2) if total_assets else 0.0,
             "consumer_pct": round(buckets["consumer_offense"] / total_assets * 100.0, 2) if total_assets else 0.0,
             "cash_pct": round(cash / total_assets * 100.0, 2) if total_assets else 100.0,

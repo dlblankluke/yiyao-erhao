@@ -28,16 +28,37 @@
       "tx_code": "sh603456",
       "support_low": 15.45,
       "support_high": 15.55,
-      "resist_low": 15.75,
-      "resist_high": 15.85,
+      "resist_low": 16.15,
+      "resist_high": 16.35,
       "t_shares": 300,
       "breakout_turnover_min": 1.5,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "core_badge_date": "2026-12-15",
-      "core_badge": "🟢 盯正T坑",
+      "core_badge_date": "2026-12-16",
+      "core_badge": "🟢 逼近60日线",
       "core_badge_light": "green",
-      "note": "中长期医药底仓：15.45-15.55(10点后缩量不破15.40买200-300股正T)，15.75-15.85卖老仓还原；放量破15.90锁仓"
+      "note": "中长期医药底仓：守15.50(20日线)/放量站稳15.90(60日线)锁死；急拉16.15-16.35缩量背离高抛100-200股反T"
+    },
+    "002931": {
+      "code": "002931",
+      "name": "锋龙股份",
+      "role": "tactical_short",
+      "role_label": "锋龙短攻",
+      "short_role": "锋龙短攻",
+      "pair_group": null,
+      "priority": 1,
+      "secid": "0.002931",
+      "tx_code": "sz002931",
+      "support_low": 47.5,
+      "support_high": 47.9,
+      "resist_low": 51.8,
+      "resist_high": 53.5,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "core_badge_date": "2026-12-16",
+      "core_badge": "🟡 明解锁止盈",
+      "core_badge_light": "yellow",
+      "note": "单手短打100股(成本49.430)：12-16今日解锁，51.80-53.50冲高滞涨或破均价线整手止盈，降仓回41.18%；止损47.50"
     },
     "601939": {
       "code": "601939",
@@ -57,33 +78,33 @@
       "support_low": 11.60,
       "support_high": 11.84,
       "no_chase_above": 11.88,
-      "core_badge_date": "2026-12-15",
-      "core_badge": "🟡 收复60线",
-      "core_badge_light": "yellow",
-      "note": "红利防守满编不加仓，早盘已翻红收复60日线(11.54)，锁仓持有"
+      "core_badge_date": "2026-12-16",
+      "core_badge": "🔴 破60线第1日",
+      "core_badge_light": "red",
+      "note": "收盘破60日线(11.55)第1日，已挂11.70隔夜卖单，拟退出换防江苏金租"
     },
     "600901": {
       "code": "600901",
       "name": "江苏金租",
       "role": "dividend_defense",
       "role_label": "红利防守端",
-      "short_role": "红利备选",
+      "short_role": "下任防守首选",
       "pair_group": "dividend",
       "priority": 2,
       "secid": "1.600901",
       "tx_code": "sh600901",
       "budget_min": 3600,
-      "budget_max": 4000,
+      "budget_max": 4100,
       "plan_shares": 500,
       "ex_dividend_date": "2026-12-11",
       "dividend_per_share": 0.14,
-      "support_low": 7.75,
-      "support_high": 7.85,
-      "no_chase_above": 7.88,
-      "core_badge_date": "2026-12-15",
-      "core_badge": "🔴 锁仓观望",
-      "core_badge_light": "red",
-      "note": "红利二选一已持有建设银行，江苏金租锁定观望"
+      "support_low": 7.90,
+      "support_high": 8.02,
+      "no_chase_above": 8.02,
+      "core_badge_date": "2026-12-16",
+      "core_badge": "🟡 下任防守首选",
+      "core_badge_light": "yellow",
+      "note": "高股息弹性红利：等建行清仓退出后缩量回踩7.90-8.02（5/10日线）切入，计划500股(约3980元)"
     },
     "603027": {
       "code": "603027",
@@ -101,12 +122,12 @@
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
       "support_low": 7.15,
-      "support_high": 7.30,
-      "no_chase_above": 7.30,
-      "core_badge_date": "2026-12-15",
-      "core_badge": "🔴 股东会观望",
+      "support_high": 7.35,
+      "no_chase_above": 7.35,
+      "core_badge_date": "2026-12-16",
+      "core_badge": "🔴 股东会后缩量",
       "core_badge_light": "red",
-      "note": "内需第一顺位：今日第一次临时股东会，严守7.15-7.30缩量企稳低吸，计划300股(约2175元)"
+      "note": "股东会后缩量回踩 · 控盘升至17.94 · 等7.15-7.35三线共振区，先降仓位再开300股(约2175元)"
     },
     "600258": {
       "code": "600258",
@@ -126,10 +147,10 @@
       "support_low": 13.65,
       "support_high": 14.00,
       "no_chase_above": 14.00,
-      "core_badge_date": "2026-12-15",
-      "core_badge": "🔴 严禁追高",
+      "core_badge_date": "2026-12-16",
+      "core_badge": "🔴 超买禁追高",
       "core_badge_light": "red",
-      "note": "消费备选：飞龙超买未解，仅深踩10/20日线(13.65-14.00)再看，计划100股(约1380元)"
+      "note": "消费备选：飞龙超买未解，深踩10/20日线(13.65-14.00)再看，计划100股(约1380元)"
     },
     "600821": {
       "code": "600821",
@@ -141,20 +162,20 @@
       "priority": 3,
       "secid": "1.600821",
       "tx_code": "sh600821",
-      "budget_min": 2000,
-      "budget_max": 2650,
+      "budget_min": 1950,
+      "budget_max": 2300,
       "plan_shares": 400,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "support_low": 5.1,
-      "support_high": 5.33,
-      "no_chase_above": 5.33,
-      "core_badge_date": "2026-12-15",
+      "support_low": 5.05,
+      "support_high": 5.20,
+      "no_chase_above": 5.20,
+      "core_badge_date": "2026-12-16",
       "core_badge": "🔴 等缩量回踩",
       "core_badge_light": "red",
       "custom_status_badge": "🔴 等缩量回踩",
-      "custom_playbook": "首板次日禁接飞刀，等2-4日缩量回踩5.10-5.33元（60日线至阶段成本带）企稳后的涨停回马枪低吸机会（计划400股约2080元）。",
-      "note": "首板次日禁接飞刀，等2-4日缩量回踩5.10-5.33元（60日线至阶段成本带）企稳后的涨停回马枪低吸机会。"
+      "custom_playbook": "首板次日放量踩5.14成本，等1-2日缩量至换手5%内进入5.05-5.20低吸区间（先降总仓位至50%内再开400股约2050元）。",
+      "note": "首板次日放量踩5.14成本 · 等1-2日缩量至换手5%内，伏击5.05-5.20区间，计划400股(约2050元)"
     }
   },
   "thermometers": [
@@ -237,20 +258,20 @@
   ],
   "events": [
     {
-      "date": "2026-12-15",
-      "title": "千禾味业第一次临时股东会",
-      "detail": "关注股东会分歧缩量与10点后/尾盘企稳机会",
-      "code": "603027"
-    },
-    {
       "date": "2026-12-21",
-      "title": "九洲药业第四次临时股东大会",
+      "title": "九洲药业第四次临时股东大会（12-21）",
       "detail": "关注公司治理、业务订单预期及量能异动",
       "code": "603456"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "金开新能第四次临时股东大会（12-28）",
+      "detail": "关注算力电力催化及回马枪缩量企稳节奏",
+      "code": "600821"
     }
   ],
   "news_keywords": [
-    "九洲药业", "建设银行", "江苏金租", "千禾味业", "首旅酒店", "金开新能",
+    "九洲药业", "锋龙股份", "建设银行", "江苏金租", "千禾味业", "首旅酒店", "金开新能",
     "医药", "医疗", "创新药", "CXO", "消费", "内需", "调味品", "酒店",
     "红利", "高股息", "分红", "除权", "降准", "降息", "央行", "经济工作会议",
     "半导体", "汇率", "人民币", "美联储"
