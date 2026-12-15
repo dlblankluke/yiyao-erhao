@@ -74,8 +74,26 @@
       "reason": "外围承压偏弱（6指均值 -1.14%），严守10:00前不买铁律"
     }
   },
-  "market_flow": null,
-  "social_security_quote": null,
+  "market_flow": {
+    "date": "2026-12-15",
+    "updated_at": "15:00",
+    "is_intraday": false,
+    "super_large_yi": -19.69,
+    "main_yi": -183.09,
+    "large_yi": -163.4,
+    "retail_yi": 183.09,
+    "source": "eastmoney_daykline"
+  },
+  "social_security_quote": {
+    "code": "BK0520",
+    "name": "社保重仓",
+    "price": 12180.06,
+    "chg_pct": 0.72,
+    "main_yi": 0.09,
+    "date": "2026-12-15",
+    "updated_at": "15:00",
+    "source": "eastmoney_his_kline"
+  },
   "sector_bk0727": {
     "code": "399989",
     "name": "中证医疗(备)",

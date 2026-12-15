@@ -256,7 +256,7 @@
   async function fetchLiveFundFlow() {
     if (window.location.protocol !== "file:") {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
       try {
         const res = await fetch(`/api/fundflow?_t=${Date.now()}`, {
           cache: "no-store",
@@ -325,7 +325,7 @@
   async function fetchLiveMacroAndFlow() {
     if (window.location.protocol !== "file:") {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
       try {
         const res = await fetch(`/api/live-macro?_t=${Date.now()}`, {
           cache: "no-store",

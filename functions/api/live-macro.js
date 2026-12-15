@@ -113,7 +113,7 @@ function classifyGlobalSentiment(items) {
   };
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 5500) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -314,26 +314,73 @@ async function fetchMarketFlowFromKline(baseUrl, klt, isIntraday, sourceTag) {
   return buildFlowPayload(dateStr, timePart, isIntraday, superLarge, mainFlow, largeFlow, retailFlow, sourceTag);
 }
 
-async function fetchMarketFlow() {
+function isBjtTradingNow() {
   try {
-    return await fetchMarketFlowFromUlist();
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Shanghai",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    const isWeekday = map.weekday !== "Sat" && map.weekday !== "Sun";
+    const h = Number(map.hour === "24" ? 0 : map.hour);
+    const m = Number(map.minute);
+    const mins = h * 60 + m;
+    return isWeekday && ((mins >= 570 && mins <= 690) || (mins >= 780 && mins <= 900));
   } catch (_) {
+    return false;
+  }
+}
+
+async function fetchMarketFlow() {
+  const trading = isBjtTradingNow();
+  const attempts = trading
+    ? [
+        () => fetchMarketFlowFromUlist(),
+        () =>
+          fetchMarketFlowFromKline(
+            "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
+            1,
+            true,
+            "eastmoney_fflow"
+          ),
+        () =>
+          fetchMarketFlowFromKline(
+            "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
+            101,
+            false,
+            "eastmoney_daykline"
+          ),
+      ]
+    : [
+        () =>
+          fetchMarketFlowFromKline(
+            "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
+            101,
+            false,
+            "eastmoney_daykline"
+          ),
+        () => fetchMarketFlowFromUlist(),
+        () =>
+          fetchMarketFlowFromKline(
+            "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
+            1,
+            false,
+            "eastmoney_fflow"
+          ),
+      ];
+  let lastErr = null;
+  for (const fn of attempts) {
     try {
-      return await fetchMarketFlowFromKline(
-        "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
-        101,
-        false,
-        "eastmoney_daykline"
-      );
-    } catch (__) {
-      return await fetchMarketFlowFromKline(
-        "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
-        1,
-        true,
-        "eastmoney_fflow"
-      );
+      return await fn();
+    } catch (e) {
+      lastErr = e;
     }
   }
+  throw lastErr || new Error("market flow unavailable");
 }
 
 async function fetchSocialSecurityBK0520() {
