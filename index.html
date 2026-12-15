@@ -28,32 +28,6 @@
 </head>
 <body class="bg-[#FBF9F4] text-[#1F2329] antialiased min-h-screen selection:bg-[#E8641B]/20">
 
-  <!-- PIN 访问口令锁（当 pin_enabled=false 时自动跳过） -->
-  <div id="pin-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#FBF9F4]/95 backdrop-blur-md p-4">
-    <div class="w-full max-w-sm rounded-2xl border border-[#ECE7DF] bg-white p-6 shadow-xl">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="h-10 w-10 rounded-xl bg-[#FEF1E4] border border-[#F5D3B3] flex items-center justify-center text-[#E8641B] font-bold text-lg">医2</div>
-        <div>
-          <h2 class="text-lg font-bold tracking-wide text-[#1F2329]">「医药二号」私有看板</h2>
-          <p class="text-xs text-[#86909C]">请输入访问口令解锁持仓与资产详情</p>
-        </div>
-      </div>
-      <form id="pin-form" class="space-y-4">
-        <div>
-          <input id="pin-input" type="password" inputmode="numeric" autocomplete="off"
-                 placeholder="输入访问口令"
-                 class="w-full rounded-xl bg-[#FAF8F3] border border-[#E2DDD4] px-4 py-3 text-center text-lg tracking-[0.35em] text-[#1F2329] focus:border-[#E8641B] focus:outline-none" />
-        </div>
-        <p id="pin-error" class="text-xs text-[#D9383A] hidden text-center">口令错误，请重试</p>
-        <p id="pin-hint" class="text-[11px] text-[#86909C] text-center"></p>
-        <button type="submit"
-                class="w-full rounded-full bg-[#E8641B] hover:bg-[#D45512] active:scale-[0.99] transition py-2.5 text-sm font-semibold text-white">
-          解锁进入看板
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- 截图全屏灯箱 -->
   <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative max-w-4xl w-full flex flex-col items-center gap-3">
@@ -86,7 +60,7 @@
   </div>
 
   <!-- 主界面 -->
-  <div id="app-shell" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pb-8">
+  <div id="app-shell" class="max-w-7xl mx-auto px-3 sm:px-6 pb-24">
 
     <!-- 吸顶精简状态栏 + 顶部单排胶囊 Tab 导航 -->
     <header class="sticky top-0 z-30 pt-2 pb-2 bg-[#FBF9F4]/95 backdrop-blur-md border-b border-[#EAE4D9] mb-3">
@@ -110,7 +84,6 @@
             <span>实时10s</span>
           </label>
           <button id="refresh-btn" class="px-3 py-1 rounded-full bg-white hover:border-[#E8641B] hover:text-[#E8641B] text-[#4E5969] border border-[#E5DFD5] transition font-medium">刷新</button>
-          <button id="lock-btn" class="px-3 py-1 rounded-full bg-white hover:border-[#E8641B] text-[#C76222] border border-[#E5DFD5] transition font-medium">锁屏</button>
         </div>
       </div>
 

@@ -110,14 +110,22 @@ def main() -> int:
     sector_vanes_quotes = {
         c: quotes[c] for c in vane_codes if c in quotes
     }
+    prev_daily = {}
+    daily_path = DATA_DIR / "daily_data.json"
+    if daily_path.exists():
+        try:
+            prev_daily = _load_json(daily_path)
+        except Exception:
+            prev_daily = {}
+
     daily_data = {
         "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "trading_date": today_str,
         "session_phase": "收盘已结算",
         "is_trading_day": is_trading_day(today, config.get("holidays", [])),
         "global": bundle["global"],
-        "market_flow": bundle.get("market_flow"),
-        "social_security_quote": bundle.get("social_security_quote"),
+        "market_flow": bundle.get("market_flow") or prev_daily.get("market_flow"),
+        "social_security_quote": bundle.get("social_security_quote") or prev_daily.get("social_security_quote"),
         "sector_bk0727": sector_bk0727,
         "portfolio": snapshot,
         "monitoring_matrix": matrix,

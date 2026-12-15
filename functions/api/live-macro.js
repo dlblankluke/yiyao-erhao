@@ -113,7 +113,7 @@ function classifyGlobalSentiment(items) {
   };
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -282,6 +282,9 @@ async function fetchMarketFlowFromUlist() {
     largeFlow += toNum(r.f72, 0);
     retailFlow += toNum(r.f78, 0) + toNum(r.f84, 0);
   }
+  if (superLarge === 0 && mainFlow === 0 && largeFlow === 0 && retailFlow === 0) {
+    throw new Error("EM flow ulist all zero");
+  }
   const nowStr = nowBJTString();
   return buildFlowPayload(nowStr.slice(0, 10), nowStr.slice(11, 16), true, superLarge, mainFlow, largeFlow, retailFlow, "eastmoney_ulist");
 }
@@ -317,17 +320,17 @@ async function fetchMarketFlow() {
   } catch (_) {
     try {
       return await fetchMarketFlowFromKline(
-        "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
-        1,
-        true,
-        "eastmoney_fflow"
-      );
-    } catch (__) {
-      return await fetchMarketFlowFromKline(
         "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
         101,
         false,
         "eastmoney_daykline"
+      );
+    } catch (__) {
+      return await fetchMarketFlowFromKline(
+        "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
+        1,
+        true,
+        "eastmoney_fflow"
       );
     }
   }

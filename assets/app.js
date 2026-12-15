@@ -1,14 +1,14 @@
-/* 「医药二号」4-Tab 策略终端逻辑：PIN 锁 + 顶部四模块切换 + 截图上传 + 挂单实时建议 + 实盘 vs 严纪对比 */
+/* 「医药二号」4-Tab 策略终端逻辑：免密直入 + 顶部四模块切换 + 独立资金流代理 + 实盘 vs 严纪对比 */
 (function () {
   "use strict";
 
-  const SESSION_KEY = "yiyao2_unlocked_hash";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v3";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v3";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v3";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v4";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v4";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v4";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v4";
 
   let navChart = null;
   let cachedState = null;
@@ -19,83 +19,6 @@
   let liveSocialSecurity = null;
   let liveUpdatedAt = "";
   let liveTimer = null;
-
-  // Pure JS SHA-256 fallback so PIN lock works over HTTP LAN IP
-  function sha256Fallback(ascii) {
-    function rightRotate(value, amount) {
-      return (value >>> amount) | (value << (32 - amount));
-    }
-    const maxWord = Math.pow(2, 32);
-    const words = [];
-    const asciiBitLength = ascii.length * 8;
-    let hash = (sha256Fallback.h = sha256Fallback.h || []);
-    let k = (sha256Fallback.k = sha256Fallback.k || []);
-    let primeCounter = k.length;
-    const isComposite = {};
-    for (let candidate = 2; primeCounter < 64; candidate++) {
-      if (!isComposite[candidate]) {
-        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
-        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
-      }
-    }
-    const h = hash.slice(0, 8);
-    ascii += "\x80";
-    while ((ascii.length % 64) - 56) ascii += "\x00";
-    for (let i = 0; i < ascii.length; i++) {
-      const j = ascii.charCodeAt(i);
-      words[i >> 2] |= j << (((3 - i) % 4) * 8);
-    }
-    words[words.length] = (asciiBitLength / maxWord) | 0;
-    words[words.length] = asciiBitLength;
-    for (let j = 0; j < words.length; ) {
-      const w = words.slice(j, (j += 16));
-      const oldHash = h.slice(0);
-      for (let i = 0; i < 64; i++) {
-        const w15 = w[i - 15], w2 = w[i - 2];
-        const a = h[0], e = h[4];
-        const temp1 =
-          h[7] +
-          (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-          ((e & h[5]) ^ (~e & h[6])) +
-          k[i] +
-          (w[i] =
-            i < 16
-              ? w[i]
-              : (w[i - 16] +
-                  (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-                  w[i - 7] +
-                  (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
-                0);
-        const temp2 =
-          (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-          ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
-        h.unshift((temp1 + temp2) | 0);
-        h[4] = (h[4] + temp1) | 0;
-        h.pop();
-      }
-      for (let i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
-    }
-    let result = "";
-    for (let i = 0; i < 8; i++) {
-      for (let j = 3; j >= 0; j--) {
-        const b = (h[i] >> (j * 8)) & 255;
-        result += (b < 16 ? "0" : "") + b.toString(16);
-      }
-    }
-    return result;
-  }
-
-  async function sha256Hex(text) {
-    if (window.crypto && window.crypto.subtle) {
-      const data = new TextEncoder().encode(text);
-      const buf = await window.crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(buf))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-    return sha256Fallback(unescape(encodeURIComponent(text)));
-  }
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -310,18 +233,116 @@
     return { label: "中性", tone: "neutral", avg_pct: avgPct, reason: `外围分化温和（6指均值 ${signedAvg}），聚焦核心标的均线支撑与量价节奏` };
   }
 
+  function isValidFundFlow(f) {
+    if (!f || typeof f !== "object") return false;
+    const keys = ["super_large_yi", "main_yi", "large_yi", "retail_yi"];
+    return keys.every((k) => f[k] !== null && f[k] !== undefined && f[k] !== "" && Number.isFinite(Number(f[k])));
+  }
+
+  function loadFundFlowCache() {
+    const cached = lsGet(LS_FUNDFLOW_CACHE_KEY, null);
+    return isValidFundFlow(cached) ? cached : null;
+  }
+
+  function saveFundFlowCache(flow) {
+    if (!isValidFundFlow(flow)) return;
+    try {
+      const sess = getChinaMarketSession(cachedState?.config?.holidays || []);
+      const payload = { ...flow, cached_at: sess.hhmmss };
+      localStorage.setItem(LS_FUNDFLOW_CACHE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  async function fetchLiveFundFlow() {
+    if (window.location.protocol !== "file:") {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      try {
+        const res = await fetch(`/api/fundflow?_t=${Date.now()}`, {
+          cache: "no-store",
+          signal: ctrl ? ctrl.signal : undefined,
+        });
+        const ct = res.headers.get("content-type") || "";
+        if (res.ok && ct.includes("application/json")) {
+          const data = await res.json();
+          if (data?.ok && isValidFundFlow(data)) {
+            liveMarketFlow = {
+              date: data.date,
+              updated_at: data.updated_at || "15:00",
+              is_intraday: Boolean(data.is_intraday),
+              super_large_yi: Number(data.super_large_yi),
+              main_yi: Number(data.main_yi),
+              large_yi: Number(data.large_yi),
+              retail_yi: Number(data.retail_yi),
+              source: data.source || "api_fundflow",
+              cached_at: getChinaMarketSession(cachedState?.config?.holidays || []).hhmmss,
+            };
+            saveFundFlowCache(liveMarketFlow);
+            liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+            return true;
+          }
+        }
+      } catch (_) {
+        // Fall through to direct daykline fallback below without clearing cached flow
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    try {
+      const makeUrl = (secid) =>
+        `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=${secid}&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56&_t=${Date.now()}`;
+      const [shRes, szRes] = await Promise.all([fetch(makeUrl("1.000001")), fetch(makeUrl("0.399001"))]);
+      if (!shRes.ok || !szRes.ok) return false;
+      const [shJson, szJson] = await Promise.all([shRes.json(), szRes.json()]);
+      const shRows = shJson?.data?.klines || [];
+      const szRows = szJson?.data?.klines || [];
+      if (!shRows.length || !szRows.length) return false;
+      const sh = String(shRows[shRows.length - 1]).split(",");
+      const sz = String(szRows[szRows.length - 1]).split(",");
+      const toYi = (v) => Math.round((v / 1e8) * 100) / 100;
+      const candidate = {
+        date: sh[0].slice(0, 10),
+        updated_at: "15:00",
+        is_intraday: false,
+        super_large_yi: toYi(Number(sh[5] || 0) + Number(sz[5] || 0)),
+        main_yi: toYi(Number(sh[1] || 0) + Number(sz[1] || 0)),
+        large_yi: toYi(Number(sh[4] || 0) + Number(sz[4] || 0)),
+        retail_yi: toYi(Number(sh[2] || 0) + Number(sh[3] || 0) + Number(sz[2] || 0) + Number(sz[3] || 0)),
+        source: "eastmoney_daykline_direct",
+        cached_at: getChinaMarketSession(cachedState?.config?.holidays || []).hhmmss,
+      };
+      if (isValidFundFlow(candidate)) {
+        liveMarketFlow = candidate;
+        saveFundFlowCache(liveMarketFlow);
+        liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   async function fetchLiveMacroAndFlow() {
     if (window.location.protocol !== "file:") {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
       try {
-        const res = await fetch(`/api/live-macro?_t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`/api/live-macro?_t=${Date.now()}`, {
+          cache: "no-store",
+          signal: ctrl ? ctrl.signal : undefined,
+        });
         const ct = res.headers.get("content-type") || "";
         if (res.ok && ct.includes("application/json")) {
           const data = await res.json();
           if (data?.global?.items && Object.keys(data.global.items).length) {
             liveGlobal = data.global;
           }
-          if (data?.market_flow) {
-            liveMarketFlow = data.market_flow;
+          if (isValidFundFlow(data?.market_flow)) {
+            liveMarketFlow = {
+              ...data.market_flow,
+              cached_at: getChinaMarketSession(cachedState?.config?.holidays || []).hhmmss,
+            };
+            saveFundFlowCache(liveMarketFlow);
           }
           if (data?.social_security) {
             liveSocialSecurity = data.social_security;
@@ -333,6 +354,8 @@
         }
       } catch (_) {
         // Fallback to direct CORS endpoints below
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     }
 
@@ -349,17 +372,22 @@
       const sh = String(shRows[shRows.length - 1]).split(",");
       const sz = String(szRows[szRows.length - 1]).split(",");
       const toYi = (v) => Math.round((v / 1e8) * 100) / 100;
-      liveMarketFlow = {
+      const candidate = {
         date: sh[0].slice(0, 10),
-        updated_at: "收盘",
+        updated_at: "15:00",
         is_intraday: false,
         super_large_yi: toYi(Number(sh[5] || 0) + Number(sz[5] || 0)),
         main_yi: toYi(Number(sh[1] || 0) + Number(sz[1] || 0)),
         large_yi: toYi(Number(sh[4] || 0) + Number(sz[4] || 0)),
         retail_yi: toYi(Number(sh[2] || 0) + Number(sh[3] || 0) + Number(sz[2] || 0) + Number(sz[3] || 0)),
         source: "eastmoney_daykline_direct",
+        cached_at: getChinaMarketSession(cachedState?.config?.holidays || []).hhmmss,
       };
-      updated = true;
+      if (isValidFundFlow(candidate)) {
+        liveMarketFlow = candidate;
+        saveFundFlowCache(liveMarketFlow);
+        updated = true;
+      }
     })();
 
     const usTask = (async () => {
@@ -447,6 +475,7 @@
     try {
       await Promise.allSettled([
         fetchLiveTencentQuotes(cachedState.config),
+        fetchLiveFundFlow(),
         fetchLiveMacroAndFlow(),
       ]);
       renderAll(cachedState);
@@ -731,12 +760,56 @@
     return { packetDate, cntStrategies, cntWatch: parsedWatchlist.length, cntTdx, cntEvents: parsedEvents.length };
   }
 
-  function getChinaDateStr() {
+  function getChinaMarketSession(holidays = []) {
+    let dateStr = "";
+    let weekday = "";
+    let hour = 0;
+    let minute = 0;
+    let second = 0;
     try {
-      return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Shanghai",
+        weekday: "short",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).formatToParts(new Date());
+      const map = {};
+      for (const p of parts) map[p.type] = p.value;
+      dateStr = `${map.year}-${map.month}-${map.day}`;
+      weekday = map.weekday || "";
+      hour = Number(map.hour === "24" ? 0 : map.hour);
+      minute = Number(map.minute);
+      second = Number(map.second);
     } catch (_) {
-      return new Date().toISOString().slice(0, 10);
+      const d = new Date(Date.now() + 8 * 3600 * 1000);
+      dateStr = d.toISOString().slice(0, 10);
+      const day = d.getUTCDay();
+      weekday = day === 0 ? "Sun" : day === 6 ? "Sat" : "Mon";
+      hour = d.getUTCHours();
+      minute = d.getUTCMinutes();
+      second = d.getUTCSeconds();
     }
+    const hhmmss = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:${String(second).padStart(2, "0")}`;
+    const isHoliday = Array.isArray(holidays) && holidays.includes(dateStr);
+    const isTradingDay = weekday !== "Sat" && weekday !== "Sun" && !isHoliday;
+    const mins = hour * 60 + minute;
+
+    if (isTradingDay && mins >= 555 && mins <= 565) {
+      return { phase: "集合竞价", isTrading: false, isAuction: true, dateStr, hhmmss };
+    }
+    if (isTradingDay && ((mins >= 570 && mins <= 690) || (mins >= 780 && mins <= 900))) {
+      return { phase: "盘中实时行情", isTrading: true, isAuction: false, dateStr, hhmmss };
+    }
+    return { phase: "已收盘", isTrading: false, isAuction: false, dateStr, hhmmss };
+  }
+
+  function getChinaDateStr() {
+    return getChinaMarketSession().dateStr;
   }
 
   function computeSnapshotClient(ledger, daily, config) {
@@ -915,18 +988,20 @@
     const config = getEffectiveConfig(baseConfig, baseLedger);
     const snap = computeSnapshotClient(ledger, daily, config);
 
-    // Header status bar
+    // Header status bar (strictly use UTC+8 market session)
+    const session = getChinaMarketSession(config.holidays || []);
     document.getElementById("trading-date").textContent = ledger._packet_date || daily?.trading_date || ledger.last_trading_date || "--";
     const updEl = document.getElementById("updated-at");
     const liveDot = document.getElementById("live-dot");
     if (liveUpdatedAt) {
-      updEl.textContent = `实时 ${liveUpdatedAt}`;
-      liveDot?.classList.remove("hidden");
+      updEl.textContent = session.isTrading ? `实时 ${liveUpdatedAt}` : liveUpdatedAt;
+      if (session.isTrading || session.isAuction) liveDot?.classList.remove("hidden");
+      else liveDot?.classList.add("hidden");
     } else {
       updEl.textContent = daily?.updated_at || "待运行早盘/收盘脚本";
       liveDot?.classList.add("hidden");
     }
-    document.getElementById("session-badge").textContent = liveUpdatedAt ? "盘中实时行情" : daily?.session_phase || "基准就绪";
+    document.getElementById("session-badge").textContent = session.phase;
 
     const sent = daily?.global?.sentiment || { label: "待抓取", tone: "neutral", reason: "请运行 run_morning.py 获取今日数据" };
 
@@ -1147,14 +1222,22 @@
         </div>`;
     }).join("");
 
-    // Market capital flow (2x2 compact card)
-    const flow = liveMarketFlow || daily?.market_flow || null;
+    // Market capital flow (2x2 compact card) - never reset to "--" after hours
+    const sessionNow = getChinaMarketSession(config.holidays || []);
+    const cachedFlow = loadFundFlowCache();
+    const flow = [liveMarketFlow, cachedFlow, daily?.market_flow].find(isValidFundFlow) || null;
+    if (isValidFundFlow(flow) && !cachedFlow) {
+      saveFundFlowCache(flow);
+    }
     const flowMetaEl = document.getElementById("market-flow-meta");
     const flowGridEl = document.getElementById("market-flow-grid");
     if (flowMetaEl && flowGridEl) {
-      flowMetaEl.textContent = flow
-        ? `${flow.date || ""} ${flow.is_intraday ? `实时 ${flow.updated_at || ""}` : "收盘"}`.trim()
-        : "休市/待更新";
+      if (sessionNow.isTrading) {
+        const tsText = flow?.cached_at || (flow?.updated_at && flow.updated_at !== "15:00" ? flow.updated_at : sessionNow.hhmmss);
+        flowMetaEl.textContent = `盘中实时 · ${tsText}`;
+      } else {
+        flowMetaEl.textContent = "已收盘 · 15:00定格";
+      }
       const flowRows = [
         { color: "#F04864", label: "机构(超大单)：", val: flow?.super_large_yi },
         { color: "#F59E0B", label: "主力(合计)：", val: flow?.main_yi },
@@ -1163,10 +1246,10 @@
       ];
       flowGridEl.innerHTML = flowRows
         .map((r) => {
-          const hasVal = r.val !== null && r.val !== undefined && !Number.isNaN(Number(r.val));
+          const hasVal = r.val !== null && r.val !== undefined && r.val !== "" && Number.isFinite(Number(r.val));
           const num = Number(r.val || 0);
           const valCls = !hasVal ? "text-[#86909C]" : aShareColor(num);
-          const valText = hasVal ? `${fmtNum(num, 2)}亿` : "--";
+          const valText = hasVal ? `${fmtNum(num, 2)}亿` : "同步中";
           return `
             <div class="flex items-center gap-1.5 text-[11px] sm:text-xs leading-tight whitespace-nowrap min-w-0">
               <span class="w-2.5 h-2.5 rounded-[3px] shrink-0" style="background-color:${r.color};"></span>
@@ -1707,15 +1790,17 @@
 
               return `
                 <div class="terminal-card px-2.5 py-2 space-y-1.5">
-                  <div class="flex items-center justify-between gap-1.5 leading-tight">
-                    <div class="flex items-baseline gap-1.5 min-w-0">
-                      <strong class="text-[13px] sm:text-sm text-[#1F2329] whitespace-nowrap">${escapeHtml(h.name)}</strong>
-                      <span class="text-[11px] text-[#86909C] tabular-nums whitespace-nowrap">${h.total_shares}/${h.sellable_shares}股${h.sellable_note ? `(${escapeHtml(h.sellable_note)})` : ""} · 本${fmtNum(h.avg_cost, 3)}</span>
+                  <div class="space-y-0.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <strong class="text-[14px] font-bold text-[#1F2329] whitespace-nowrap">${escapeHtml(h.name)}</strong>
+                      <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
+                        <span class="text-[13px] font-bold ${chgCls}">${fmtNum(h.price, 2)}</span>
+                        <span class="text-[11px] font-semibold ${chgCls}">${fmtSignedPct(h.chg_pct)}</span>
+                        <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold leading-none ${chip.cls}">${escapeHtml(chip.label)}</span>
+                      </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
-                      <span class="text-[13px] font-bold ${chgCls}">${fmtNum(h.price, 2)}</span>
-                      <span class="text-[11px] font-semibold ${chgCls}">${fmtSignedPct(h.chg_pct)}</span>
-                      <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold leading-none ${chip.cls}">${escapeHtml(chip.label)}</span>
+                    <div class="text-xs text-[#86909C] leading-[1.4] tabular-nums">
+                      ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)}${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
                     </div>
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
@@ -2272,6 +2357,7 @@
         cachedState = state;
         await Promise.allSettled([
           fetchLiveTencentQuotes(state.config),
+          fetchLiveFundFlow(),
           fetchLiveMacroAndFlow(),
         ]);
         renderAll(state);
@@ -2282,13 +2368,6 @@
 
     document.getElementById("live-auto-toggle").addEventListener("change", (e) => {
       if (e.target.checked) refreshLiveOnly();
-    });
-
-    document.getElementById("lock-btn").addEventListener("click", () => {
-      sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById("app-shell").classList.add("hidden");
-      document.getElementById("pin-overlay").classList.remove("hidden");
-      document.getElementById("pin-input").value = "";
     });
 
     document.getElementById("lightbox-close").addEventListener("click", () => {
@@ -2372,7 +2451,7 @@
   }
 
   async function init() {
-    // Clear legacy v1 & v2 cached overrides so cloud baseline refreshes cleanly on reload
+    // Clear legacy v1/v2/v3 cached overrides so cloud baseline refreshes cleanly on reload
     [
       "yiyao2_packet_override_v1",
       "yiyao2_tdx_overrides_v1",
@@ -2381,48 +2460,20 @@
       "yiyao2_packet_override_v2",
       "yiyao2_tdx_overrides_v2",
       "yiyao2_local_sim_ledger_v2",
+      "yiyao2_packet_override_v3",
+      "yiyao2_tdx_overrides_v3",
+      "yiyao2_local_sim_ledger_v3",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
     bindUIEvents();
     const state = await loadAllData();
-    const sec = state.config.security || {};
-    const expectedHash = sec.pin_sha256;
-    document.getElementById("pin-hint").textContent = sec.pin_hint || "";
-
-    const unlock = () => {
-      document.getElementById("pin-overlay").classList.add("hidden");
-      document.getElementById("app-shell").classList.remove("hidden");
-      renderAll(state);
-      const hashTab = (window.location.hash || "").replace("#", "");
-      switchMainTab(["tab-a", "tab-b", "tab-c", "tab-d"].includes(hashTab) ? hashTab : "tab-a", false);
-      refreshLiveOnly();
-      startLivePolling();
-    };
-
-    if (!sec.pin_enabled) {
-      document.getElementById("lock-btn")?.classList.add("hidden");
-      unlock();
-      return;
-    }
-
-    if (sessionStorage.getItem(SESSION_KEY) === expectedHash) {
-      unlock();
-      return;
-    }
-
-    document.getElementById("pin-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const val = document.getElementById("pin-input").value.trim();
-      const h = await sha256Hex(val);
-      if (h === expectedHash) {
-        sessionStorage.setItem(SESSION_KEY, h);
-        document.getElementById("pin-error").classList.add("hidden");
-        unlock();
-      } else {
-        document.getElementById("pin-error").classList.remove("hidden");
-      }
-    });
+    document.getElementById("app-shell")?.classList.remove("hidden");
+    renderAll(state);
+    const hashTab = (window.location.hash || "").replace("#", "");
+    switchMainTab(["tab-a", "tab-b", "tab-c", "tab-d"].includes(hashTab) ? hashTab : "tab-a", false);
+    refreshLiveOnly();
+    startLivePolling();
   }
 
   init().catch((err) => {
