@@ -305,11 +305,16 @@
          模块 C：每日策略（一页全览 · 盘中作战清屏版）
          ========================================================= -->
     <section id="panel-tab-c" class="tab-panel hidden space-y-2.5">
-      <!-- 顶部极简策略总纲条（~36px） -->
-      <div class="terminal-card px-2.5 py-1.5 min-h-[36px] flex items-center justify-between gap-2">
-        <span id="c-strategy-date" class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
-        <span id="c-discipline-summary" class="text-[11px] text-[#4E5969] font-medium truncate text-center flex-1">--</span>
-        <button id="open-packet-modal-btn" type="button" class="px-2.5 py-0.5 rounded-full bg-[#FAF8F3] hover:border-[#E8641B] text-[#E8641B] border border-[#E5DFD5] text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
+      <!-- 顶部极简策略总纲条 -->
+      <div class="terminal-card px-2.5 py-2 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="c-strategy-date" class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
+            <span id="c-position-meta" class="text-[11px] text-[#4E5969] font-medium tabular-nums truncate">--</span>
+          </div>
+          <button id="open-packet-modal-btn" type="button" class="px-2.5 py-0.5 rounded-full bg-[#FAF8F3] hover:border-[#E8641B] text-[#E8641B] border border-[#E5DFD5] text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
+        </div>
+        <div id="c-discipline-summary" class="text-[11px] text-[#C76222] font-semibold leading-snug">--</div>
       </div>
 
       <!-- 上半区：持仓 · 买卖与做T点 -->

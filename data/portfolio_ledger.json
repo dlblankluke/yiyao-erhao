@@ -35,38 +35,44 @@
     }
   },
   "pending_orders": [],
+  "daily_strategy_date": "2026-12-15",
+  "daily_discipline_summary": "红利护盘建行锁仓 · 九洲等10点正T确认 · 观察股全部禁追高 · 严守50%红线",
   "holding_strategies": {
     "603456": {
       "strategy_date": "2026-12-15",
-      "stance": "底仓锁仓 / 仅做正T",
+      "stance": "🟢 可正T",
       "stance_tone": "positive",
-      "buy_t_low": 15.35,
-      "buy_t_high": 15.52,
-      "buy_t_cond": "10:00后缩量回踩止跌不破15.33，动用300股正T",
-      "buy_short": "缩量300股",
-      "sell_t_low": 15.85,
-      "sell_t_high": 15.95,
-      "sell_t_cond": "缩量滞涨提前挂卖300股老仓占坑；换手≥1.5%放量站稳则锁仓",
-      "sell_short": "挂卖300股",
+      "buy_t_low": 15.45,
+      "buy_t_high": 15.55,
+      "buy_t_cond": "10点后缩量不破15.40买200-300股",
+      "buy_short": "10点后缩量不破15.40买200-300股",
+      "sell_t_low": 15.75,
+      "sell_t_high": 15.85,
+      "sell_t_cond": "正T卖老仓还原；急拉16.15+高抛200",
+      "sell_short": "正T卖老仓还原；急拉16.15+高抛200",
       "t_opportunity": "可正T",
-      "key_levels": "20日线 15.52 · 主力成本 15.85 · 60日线 15.87",
-      "key_short": "守15.52/破15.87"
+      "key_levels": "守15.50(20日线) / 放量破15.90锁仓",
+      "key_primary": "守15.50(20日线)",
+      "key_secondary": "放量破15.90锁仓"
     },
     "601939": {
       "strategy_date": "2026-12-15",
-      "stance": "只守不补 / 压舱石",
+      "stance": "🟡 只守不补",
       "stance_tone": "warning",
-      "buy_t_low": 11.4,
-      "buy_t_high": 11.5,
-      "buy_t_cond": "除权后短线游资转负，暂不主动加仓，仅深踩支撑再评估",
-      "buy_short": "深踩再看",
-      "sell_t_low": 11.85,
-      "sell_t_high": 12.0,
-      "sell_t_cond": "反抽填权遇阻再评估差价，常规防守持有",
-      "sell_short": "填权遇阻",
+      "buy_t_low": 0,
+      "buy_t_high": 0,
+      "buy_label": "禁补",
+      "buy_t_cond": "红利防守满编，不加仓",
+      "buy_short": "红利防守满编，不加仓",
+      "sell_t_low": 0,
+      "sell_t_high": 0,
+      "sell_label": "锁仓持有",
+      "sell_t_cond": "早盘已翻红收复60日线，警报解除",
+      "sell_short": "早盘已翻红收复60日线，警报解除",
       "t_opportunity": "无做T机会",
-      "key_levels": "持仓成本 11.633 · 主力成本 12.20 · 中线控盘 267.67",
-      "key_short": "本11.63/控268"
+      "key_levels": "守11.54(60日线) / 阶段成本12.20",
+      "key_primary": "守11.54(60日线)",
+      "key_secondary": "阶段成本12.20"
     }
   },
   "watchlist": [
@@ -75,22 +81,24 @@
       "name": "千禾味业",
       "role_tag": "消费进攻·第一顺位",
       "short_tag": "消费首选",
-      "buy_low": 7.1,
-      "buy_high": 7.25,
-      "plan_shares": 400,
-      "trigger_short": "缩量回踩·控盘企稳",
-      "strategy_note": "10:00后或14:30尾盘，缩量回踩7.10-7.25且控盘脱离0.00企稳再低吸"
+      "buy_low": 7.15,
+      "buy_high": 7.3,
+      "plan_shares": 300,
+      "est_amt": 2175,
+      "trigger_short": "股东会分歧缩量 · 10点后/尾盘企稳",
+      "strategy_note": "股东会分歧缩量 · 10点后/尾盘企稳（约2175元，符合50%红线）"
     },
     {
       "code": "600258",
       "name": "首旅酒店",
       "role_tag": "消费进攻·备选",
       "short_tag": "消费备选",
-      "buy_low": 13.6,
-      "buy_high": 13.85,
-      "plan_shares": 200,
-      "trigger_short": "超买禁追·深踩再看",
-      "strategy_note": "飞龙92.62极度超买禁追，仅10:00后缩量深踩13.60-13.85才考虑"
+      "buy_low": 13.65,
+      "buy_high": 14.0,
+      "plan_shares": 100,
+      "est_amt": 1380,
+      "trigger_short": "飞龙超买未解 · 深踩10/20日线再看",
+      "strategy_note": "飞龙超买未解 · 深踩10/20日线再看（约1380元，符合50%红线）"
     },
     {
       "code": "600821",
@@ -100,8 +108,9 @@
       "buy_low": 5.1,
       "buy_high": 5.33,
       "plan_shares": 400,
-      "trigger_short": "首板分歧·2-4日回踩",
-      "strategy_note": "昨收5.40(+9.98%，10:00光脚首板，飞龙亮“主升启动”，乖离+8.22%)；明日(12-15)严禁追高开溢价，等待后续2-4个交易日分歧缩量回踩进入5.10-5.33区间（60日线5.33至阶段成本4.99上方）且10:00后或14:30尾盘企稳不破位时，若千禾未给坑位再考虑替代切入（另注：12月28日召开临时股东会）"
+      "est_amt": 2080,
+      "trigger_short": "首板次日禁接飞刀 · 等2-4日缩量企稳",
+      "strategy_note": "首板次日禁接飞刀 · 等2-4日缩量企稳（约2080元，符合50%红线；另注12月28日临时股东会）"
     }
   ],
   "tdx_indicators": {

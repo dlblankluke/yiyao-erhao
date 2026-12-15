@@ -6,9 +6,9 @@
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v1";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v1";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v1";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v2";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v2";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v2";
 
   let navChart = null;
   let cachedState = null;
@@ -932,7 +932,10 @@
     renderTabD(navHistory, ledger);
   }
 
-  function compactCoreStatusBadge(code, r, a, dir, isHeld, meta) {
+  function compactCoreStatusBadge(code, r, a, dir, isHeld, meta, todayDate) {
+    if (meta?.core_badge && (!meta.core_badge_date || meta.core_badge_date === todayDate)) {
+      return { label: meta.core_badge, light: meta.core_badge_light || "red" };
+    }
     const headline = String(dir?.headline || "");
     if (headline.includes("锁定观望")) return { label: "🔴 锁仓观望", light: "red" };
     if (headline.includes("除权前")) return { label: "🔴 避税禁买", light: "red" };
@@ -1249,7 +1252,7 @@
           ? recalcTdxClient(code, r.price, meta, tdxMap[code] || {}, todayDate, isHeld)
           : assessments[code];
         const dir = dirMap[code];
-        const badgeInfo = compactCoreStatusBadge(code, r, a, dir, isHeld, meta);
+        const badgeInfo = compactCoreStatusBadge(code, r, a, dir, isHeld, meta, todayDate);
         const shortRole = meta.short_role || meta.role_label || "";
         const liveBias = a?.zhuoyao?.cost_bias_pct ?? r.cost_bias_pct;
         const maText = r.ma5 ? `MA5 ${fmtNum(r.ma5)} / MA10 ${fmtNum(r.ma10)} / MA20 ${fmtNum(r.ma20)} / MA60 ${fmtNum(r.ma60)}` : "";
@@ -1433,7 +1436,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                 <div class="rounded-lg p-2 border ${buyTouched ? "bg-[#E6F7ED] border-[#168A4C]" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
                   <div class="flex items-center justify-between gap-1 font-semibold">
-                    <span class="text-[#137A42]">② 买入/正T：${st.buy_t_low > 0 ? `${fmtNum(st.buy_t_low)}–${fmtNum(st.buy_t_high)}` : "暂不开仓"}</span>
+                    <span class="text-[#137A42]">② 买入/正T：${st.buy_t_low > 0 ? `${fmtNum(st.buy_t_low)}–${fmtNum(st.buy_t_high)}` : escapeHtml(st.buy_label || "暂不开仓")}</span>
                     ${buyTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#168A4C] text-white text-[10px]">⚡已触达</span>' : ""}
                   </div>
                   <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(st.buy_t_cond)}</div>
@@ -1441,7 +1444,7 @@
 
                 <div class="rounded-lg p-2 border ${sellLocked ? "bg-[#F5F5F4] border-[#E5E7EB] opacity-60" : sellTouched ? "bg-[#FDECEC] border-[#D9383A]" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
                   <div class="flex items-center justify-between gap-1 font-semibold">
-                    <span class="${sellLocked ? "text-[#6B7280]" : "text-[#D9383A]"}">③ 卖出/反T：${st.sell_t_low > 0 ? `${fmtNum(st.sell_t_low)}–${fmtNum(st.sell_t_high)}` : "--"}</span>
+                    <span class="${sellLocked ? "text-[#6B7280]" : "text-[#D9383A]"}">③ 卖出/反T：${st.sell_t_low > 0 ? `${fmtNum(st.sell_t_low)}–${fmtNum(st.sell_t_high)}` : escapeHtml(st.sell_label || "锁仓持有")}</span>
                     ${sellLocked ? '<span class="px-1.5 py-0.2 rounded bg-[#E5E7EB] text-[#6B7280] text-[10px]">T+1锁仓</span>' : sellTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#D9383A] text-white text-[10px]">⚡已触达</span>' : ""}
                   </div>
                   <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(sellLocked ? "今日新买入筹码 T+1 锁定，严禁当日卖出/反T" : st.sell_t_cond)}</div>
@@ -1510,7 +1513,7 @@
 
         const planShares = Number(w.plan_shares || 0);
         const estUnitPx = price > 0 && price <= buyHigh ? price : buyHigh;
-        const estAmt = Math.round(planShares * estUnitPx);
+        const estAmt = w.est_amt ? Number(w.est_amt) : Math.round(planShares * estUnitPx);
         const withinRedline = estAmt <= snap.safe_buy_budget + 0.01;
         const maxLots = estUnitPx > 0 ? Math.floor(snap.safe_buy_budget / (estUnitPx * 100)) * 100 : 0;
 
@@ -1613,15 +1616,16 @@
     const stocks = config.stocks || {};
     const holdingStrategies = ledger.holding_strategies || daily?.holding_strategies || {};
     const firstStrategy = Object.values(holdingStrategies)[0];
-    const stratDate = ledger._packet_date || firstStrategy?.strategy_date || daily?.trading_date || getChinaDateStr();
+    const stratDate = ledger._packet_date || ledger.daily_strategy_date || daily?.daily_strategy_date || firstStrategy?.strategy_date || daily?.trading_date || getChinaDateStr();
 
     // 1. 顶部极简策略总纲条
     const dateEl = document.getElementById("c-strategy-date");
+    const posMetaEl = document.getElementById("c-position-meta");
     const summaryEl = document.getElementById("c-discipline-summary");
     if (dateEl) dateEl.textContent = `${stratDate.slice(5)} 策略`;
-    if (summaryEl) {
-      summaryEl.textContent = `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 余${fmtNum(snap.safe_buy_budget, 0)}元 · 严守50%红线`;
-      summaryEl.className = `text-[11px] truncate text-center flex-1 ${
+    if (posMetaEl) {
+      posMetaEl.textContent = `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 余${fmtNum(snap.safe_buy_budget, 0)}元`;
+      posMetaEl.className = `text-[11px] tabular-nums truncate ${
         snap.is_over_limit
           ? "text-[#D9383A] font-bold"
           : snap.is_over_warn
@@ -1629,8 +1633,14 @@
           : "text-[#4E5969] font-medium"
       }`;
     }
+    if (summaryEl) {
+      summaryEl.textContent =
+        ledger.daily_discipline_summary ||
+        daily?.daily_discipline_summary ||
+        "红利护盘建行锁仓 · 九洲等10点正T确认 · 观察股全部禁追高 · 严守50%红线";
+    }
 
-    // 2. 上半区：持仓 · 买卖与做T点（每只 2 行 ~72px）
+    // 2. 上半区：持仓 · 买卖与做T点（两行紧凑展示，短句完整不截断）
     const holdingsBox = document.getElementById("c-holdings-list");
     if (holdingsBox) {
       holdingsBox.innerHTML = snap.holdings.length
@@ -1659,18 +1669,19 @@
               const chgCls = aShareColor(h.chg_pct);
               const chip = compactStanceChip(st, h.sellable_shares);
 
-              const buyRange = bLow > 0 && bHigh > 0 ? `${bLow.toFixed(2)}-${bHigh.toFixed(2)}` : "--";
-              const sellRange = sLow > 0 && sHigh > 0 ? `${sLow.toFixed(2)}-${sHigh.toFixed(2)}` : "--";
-              const buyShort = st.buy_short || compactCondText(st.buy_t_cond, "缩量低吸");
-              const sellShort = st.sell_short || compactCondText(st.sell_t_cond, "逢高挂卖");
-              const keyShort = compactDefBreak(st);
+              const buyMain = bLow > 0 && bHigh > 0 ? `${bLow.toFixed(2)}-${bHigh.toFixed(2)}` : (st.buy_label || "禁补");
+              const buySub = st.buy_short || st.buy_t_cond || "";
+              const sellMain = sLow > 0 && sHigh > 0 ? `${sLow.toFixed(2)}-${sHigh.toFixed(2)}` : (st.sell_label || "锁仓持有");
+              const sellSub = st.sell_short || st.sell_t_cond || "";
+              const keyMain = st.key_primary || compactDefBreak(st);
+              const keySub = st.key_secondary || "";
 
               return `
                 <div class="terminal-card px-2.5 py-2 space-y-1.5">
                   <div class="flex items-center justify-between gap-1.5 leading-tight">
                     <div class="flex items-baseline gap-1.5 min-w-0">
                       <strong class="text-[13px] sm:text-sm text-[#1F2329] whitespace-nowrap">${escapeHtml(h.name)}</strong>
-                      <span class="text-[11px] text-[#86909C] tabular-nums whitespace-nowrap">${h.total_shares}/${h.sellable_shares}股</span>
+                      <span class="text-[11px] text-[#86909C] tabular-nums whitespace-nowrap">${h.total_shares}/${h.sellable_shares}股 · 本${fmtNum(h.avg_cost, 3)}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
                       <span class="text-[13px] font-bold ${chgCls}">${fmtNum(h.price, 2)}</span>
@@ -1681,19 +1692,21 @@
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
                     <div class="rounded-lg px-2 py-1 border min-w-0 ${buyHit ? "bg-[#E6F7ED] border-[#168A4C] ring-1 ring-[#168A4C]/30" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
                       <div class="text-[10px] ${buyHit ? "text-[#137A42] font-bold" : "text-[#86909C]"} whitespace-nowrap">${buyHit ? "⚡买 / 正T" : "买 / 正T"}</div>
-                      <div class="font-semibold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${buyRange} <span class="font-normal text-[#4E5969]">${escapeHtml(buyShort)}</span></div>
+                      <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(buyMain)}</div>
+                      ${buySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(buySub)}</div>` : ""}
                     </div>
                     <div class="rounded-lg px-2 py-1 border min-w-0 ${sellLocked ? "bg-[#F3F4F6] border-[#E5E7EB]" : sellHit ? "bg-[#FDECEC] border-[#D9383A] ring-1 ring-[#D9383A]/30" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
                       <div class="text-[10px] ${sellLocked ? "text-[#9CA3AF]" : sellHit ? "text-[#C92A2A] font-bold" : "text-[#86909C]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
                       ${
                         sellLocked
-                          ? '<div class="font-semibold text-[#9CA3AF] truncate whitespace-nowrap">T+1锁仓</div>'
-                          : `<div class="font-semibold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${sellRange} <span class="font-normal text-[#4E5969]">${escapeHtml(sellShort)}</span></div>`
+                          ? '<div class="font-bold text-[#9CA3AF] mt-0.5">T+1锁仓</div><div class="text-[10px] text-[#9CA3AF] leading-snug mt-0.5">当日新买不可卖</div>'
+                          : `<div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
                       }
                     </div>
                     <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">防守 / 突破</div>
-                      <div class="font-semibold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${escapeHtml(keyShort)}</div>
+                      <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
+                      ${keySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(keySub)}</div>` : ""}
                     </div>
                   </div>
                 </div>`;
@@ -1735,10 +1748,10 @@
               const inZone = devPct !== null && devPct <= 0;
               const planShares = Number(w.plan_shares || 0);
               const estPx = price > 0 && price <= buyHigh ? price : buyHigh;
-              const estAmt = Math.round(planShares * estPx);
+              const estAmt = w.est_amt ? Number(w.est_amt) : Math.round(planShares * estPx);
               const withinRedline = estAmt <= snap.safe_buy_budget + 0.01;
               const shortTag = compactWatchShortTag(w, meta);
-              const triggerShort = w.trigger_short || compactCondText(w.strategy_note, "缩量企稳低吸");
+              const triggerShort = w.trigger_short || w.strategy_note || "缩量企稳低吸";
 
               const devPill =
                 devPct === null
@@ -1763,15 +1776,15 @@
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
                     <div class="rounded-lg px-2 py-1 border ${inZone ? "bg-white border-[#BCE8CE]" : "bg-[#FAF8F3] border-[#ECE7DF]"} min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">伏击买点</div>
-                      <div class="font-bold text-[#1F2329] truncate tabular-nums whitespace-nowrap">${buyLow.toFixed(2)}-${buyHigh.toFixed(2)}</div>
+                      <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${buyLow.toFixed(2)}-${buyHigh.toFixed(2)}</div>
                     </div>
                     <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">建议仓位</div>
-                      <div class="font-bold truncate tabular-nums whitespace-nowrap ${withinRedline ? "text-[#168A4C]" : "text-[#D9383A]"}">${planShares}股/约${estAmt}元</div>
+                      <div class="font-bold tabular-nums mt-0.5 ${withinRedline ? "text-[#168A4C]" : "text-[#D9383A]"}">${planShares}股 / 约${estAmt}元</div>
                     </div>
                     <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">触发信号</div>
-                      <div class="font-medium text-[#4E5969] truncate whitespace-nowrap">${escapeHtml(triggerShort)}</div>
+                      <div class="text-[10px] font-medium text-[#4E5969] leading-snug mt-0.5">${escapeHtml(triggerShort)}</div>
                     </div>
                   </div>
                 </div>`;
@@ -2324,6 +2337,10 @@
   }
 
   async function init() {
+    // Clear legacy v1 cached overrides so cloud baseline refreshes cleanly on reload
+    ["yiyao2_packet_override_v1", "yiyao2_tdx_overrides_v1", "yiyao2_local_sim_ledger_v1", "yiyao2_pending_orders_v1"].forEach((k) => {
+      try { localStorage.removeItem(k); } catch (_) {}
+    });
     bindUIEvents();
     const state = await loadAllData();
     const sec = state.config.security || {};

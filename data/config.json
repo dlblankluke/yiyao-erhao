@@ -26,15 +26,18 @@
       "priority": 1,
       "secid": "1.603456",
       "tx_code": "sh603456",
-      "support_low": 15.35,
-      "support_high": 15.52,
-      "resist_low": 15.85,
-      "resist_high": 15.87,
+      "support_low": 15.45,
+      "support_high": 15.55,
+      "resist_low": 15.75,
+      "resist_high": 15.85,
       "t_shares": 300,
       "breakout_turnover_min": 1.5,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "note": "中长期医药底仓：15.85-15.87 阻力看换手(>=1.5%锁仓)，15.35-15.52 缩量急杀做300股正T并提前挂单占坑"
+      "core_badge_date": "2026-12-15",
+      "core_badge": "🟢 盯正T坑",
+      "core_badge_light": "green",
+      "note": "中长期医药底仓：15.45-15.55(10点后缩量不破15.40买200-300股正T)，15.75-15.85卖老仓还原；放量破15.90锁仓"
     },
     "601939": {
       "code": "601939",
@@ -54,7 +57,10 @@
       "support_low": 11.60,
       "support_high": 11.84,
       "no_chase_above": 11.88,
-      "note": "12-14 正式除权(每股派0.201元)，除权卸下红利税后观察贴权回踩，计划300股(约3600元)"
+      "core_badge_date": "2026-12-15",
+      "core_badge": "🟡 收复60线",
+      "core_badge_light": "yellow",
+      "note": "红利防守满编不加仓，早盘已翻红收复60日线(11.54)，锁仓持有"
     },
     "600901": {
       "code": "600901",
@@ -74,7 +80,10 @@
       "support_low": 7.75,
       "support_high": 7.85,
       "no_chase_above": 7.88,
-      "note": "12-11 已完成除权，短线超买偏离阶段成本>15%严禁追高，死守 7.75-7.85 (10/20日线共振)，计划500股"
+      "core_badge_date": "2026-12-15",
+      "core_badge": "🔴 锁仓观望",
+      "core_badge_light": "red",
+      "note": "红利二选一已持有建设银行，江苏金租锁定观望"
     },
     "603027": {
       "code": "603027",
@@ -86,15 +95,18 @@
       "priority": 1,
       "secid": "1.603027",
       "tx_code": "sh603027",
-      "budget_min": 3000,
-      "budget_max": 3300,
-      "plan_shares": 400,
+      "budget_min": 2000,
+      "budget_max": 2500,
+      "plan_shares": 300,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "support_low": 7.10,
-      "support_high": 7.25,
-      "no_chase_above": 7.25,
-      "note": "内需第一顺位：周线主升启动，主力成本 7.03-7.18，死守缩量回踩 7.10-7.25，计划400股"
+      "support_low": 7.15,
+      "support_high": 7.30,
+      "no_chase_above": 7.30,
+      "core_badge_date": "2026-12-15",
+      "core_badge": "🔴 股东会观望",
+      "core_badge_light": "red",
+      "note": "内需第一顺位：今日第一次临时股东会，严守7.15-7.30缩量企稳低吸，计划300股(约2175元)"
     },
     "600258": {
       "code": "600258",
@@ -106,15 +118,18 @@
       "priority": 2,
       "secid": "1.600258",
       "tx_code": "sh600258",
-      "budget_min": 3000,
-      "budget_max": 3300,
-      "plan_shares": 200,
+      "budget_min": 1300,
+      "budget_max": 1600,
+      "plan_shares": 100,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "support_low": 13.60,
-      "support_high": 13.85,
-      "no_chase_above": 13.85,
-      "note": "消费备选：日线90+超买区禁追，仅回踩 13.60-13.85 才考虑(计划200股)"
+      "support_low": 13.65,
+      "support_high": 14.00,
+      "no_chase_above": 14.00,
+      "core_badge_date": "2026-12-15",
+      "core_badge": "🔴 严禁追高",
+      "core_badge_light": "red",
+      "note": "消费备选：飞龙超买未解，仅深踩10/20日线(13.65-14.00)再看，计划100股(约1380元)"
     },
     "600821": {
       "code": "600821",
@@ -134,9 +149,12 @@
       "support_low": 5.1,
       "support_high": 5.33,
       "no_chase_above": 5.33,
-      "custom_status_badge": "🔴 禁追高开",
-      "custom_playbook": "首板光脚一阳穿四线，明日面临一进二溢价分歧严禁追高；仅盯未来 2-4 日缩量回踩 5.10-5.33 元（60日线至阶段成本带）企稳后的涨停回马枪低吸机会。",
-      "note": "首板光脚一阳穿四线，明日面临一进二溢价分歧严禁追高；仅盯未来 2-4 日缩量回踩 5.10-5.33 元（60日线至阶段成本带）企稳后的涨停回马枪低吸机会。"
+      "core_badge_date": "2026-12-15",
+      "core_badge": "🔴 等缩量回踩",
+      "core_badge_light": "red",
+      "custom_status_badge": "🔴 等缩量回踩",
+      "custom_playbook": "首板次日禁接飞刀，等2-4日缩量回踩5.10-5.33元（60日线至阶段成本带）企稳后的涨停回马枪低吸机会（计划400股约2080元）。",
+      "note": "首板次日禁接飞刀，等2-4日缩量回踩5.10-5.33元（60日线至阶段成本带）企稳后的涨停回马枪低吸机会。"
     }
   },
   "thermometers": [
@@ -219,10 +237,10 @@
   ],
   "events": [
     {
-      "date": "2026-12-14",
-      "title": "建设银行正式除权日",
-      "detail": "每股派 0.201 元，卸下红利税后观察贴权回踩机会",
-      "code": "601939"
+      "date": "2026-12-15",
+      "title": "千禾味业第一次临时股东会",
+      "detail": "关注股东会分歧缩量与10点后/尾盘企稳机会",
+      "code": "603027"
     },
     {
       "date": "2026-12-21",
