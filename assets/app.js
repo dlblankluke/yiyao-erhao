@@ -5,10 +5,10 @@
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v5";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v5";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v5";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v5";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v6";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v6";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v6";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v6";
 
   let navChart = null;
   let cachedState = null;
@@ -1298,7 +1298,7 @@
       matrixMap[r.code] = r;
     });
     const listBox = document.getElementById("core-pool-list");
-    const baseOrder = ["603456", "601939", "603027", "600901", "600821", "600258", "002931"];
+    const baseOrder = ["603456", "002119", "600901", "603027", "600821", "600258", "002931", "601939"];
     const extraCodes = Object.keys(config.stocks || {}).filter((c) => !baseOrder.includes(c));
     const coreOrder = [...baseOrder, ...extraCodes];
 
@@ -1458,10 +1458,13 @@
     if (cashSubEl) {
       const avail = Number(ledger.available_cash);
       const frozen = Number(ledger.frozen_cash);
-      cashSubEl.textContent =
-        Number.isFinite(avail) && Number.isFinite(frozen) && frozen > 0
-          ? `可用 ${fmtNum(avail)} · 冻结 ${fmtNum(frozen)}`
-          : "";
+      if (Number.isFinite(avail) && Number.isFinite(frozen) && frozen > 0) {
+        cashSubEl.textContent = `可用 ${fmtNum(avail)} · 冻结 ${fmtNum(frozen)}`;
+      } else if (Number.isFinite(avail) && Math.abs(avail - snap.cash) >= 0.01) {
+        cashSubEl.textContent = `可用 ${fmtNum(avail)} 元`;
+      } else {
+        cashSubEl.textContent = "";
+      }
     }
     document.getElementById("b-mv").textContent = `${fmtNum(snap.market_value)} 元`;
     const safeWrap = document.getElementById("b-safe-budget-wrap");
@@ -1588,9 +1591,17 @@
         if (!ta || !val || Number(val) <= 0) return "0%";
         return `${((Number(val) / ta) * 100).toFixed(2)}%`;
       };
-      const parts = [`医药 ${pctStr(b.pharma_mv)}`];
-      if (Number(b.short_mv || 0) > 0) parts.push(`锋龙短攻 ${pctStr(b.short_mv)}`);
-      parts.push(`红利 ${pctStr(b.dividend_mv)}`);
+      const shortHeld = (snap.holdings || []).find((h) => h.role === "tactical_short");
+      const shortRoleName = shortHeld ? (config.stocks?.[shortHeld.code]?.role_label || "短攻") : "短攻";
+      const shortStockShort = shortHeld ? shortHeld.name.slice(0, 2) : "";
+      const pharmaHeld = (snap.holdings || []).find((h) => h.role === "pharma_core");
+      const pharmaShort = pharmaHeld ? pharmaHeld.name.slice(0, 2) : "";
+      const parts = [];
+      if (Number(b.short_mv || 0) > 0) {
+        parts.push(`${shortRoleName}${shortStockShort ? `(${shortStockShort})` : ""} ${pctStr(b.short_mv)}`);
+      }
+      parts.push(`医药${pharmaShort ? `(${pharmaShort})` : ""} ${pctStr(b.pharma_mv)}`);
+      parts.push(`红利防守 ${pctStr(b.dividend_mv)}`);
       if (Number(b.consumer_mv || 0) > 0) parts.push(`消费 ${pctStr(b.consumer_mv)}`);
       parts.push(`现金 ${pctStr(b.cash)}`);
       dumbEl.textContent = parts.join(" · ");
@@ -1819,7 +1830,7 @@
                       </div>
                     </div>
                     <div class="text-xs text-[#86909C] leading-[1.4] tabular-nums">
-                      ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)} · 现价${fmtNum(h.price, 2)}(${fmtSignedPct(h.chg_pct)})${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
+                      ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)}${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
                     </div>
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
@@ -2482,7 +2493,7 @@
   }
 
   async function init() {
-    // Clear legacy v1/v2/v3/v4 cached overrides so cloud baseline refreshes cleanly on reload
+    // Clear legacy v1/v2/v3/v4/v5 cached overrides so cloud baseline refreshes cleanly on reload
     [
       "yiyao2_packet_override_v1",
       "yiyao2_tdx_overrides_v1",
@@ -2498,6 +2509,10 @@
       "yiyao2_tdx_overrides_v4",
       "yiyao2_local_sim_ledger_v4",
       "yiyao2_fundflow_cache_v4",
+      "yiyao2_packet_override_v5",
+      "yiyao2_tdx_overrides_v5",
+      "yiyao2_local_sim_ledger_v5",
+      "yiyao2_fundflow_cache_v5",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
