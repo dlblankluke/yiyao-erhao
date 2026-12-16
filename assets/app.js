@@ -2,15 +2,16 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-17-v9";
+  const APP_CACHE_VERSION = "2026-12-17-v10";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
+  const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v9";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v9";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v9";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v9";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v10";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v10";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v10";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v10";
 
   let navChart = null;
   let cachedState = null;
@@ -20,6 +21,8 @@
   let liveMarketFlow = null;
   let liveSocialSecurity = null;
   let liveUpdatedAt = "";
+  let lastLiveSuccessMs = 0;
+  let lastRefreshTriggerMs = 0;
   let liveTimer = null;
 
   function escapeHtml(str) {
@@ -109,8 +112,67 @@
     }
   }
 
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 4000) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      return await fetch(url, { ...options, signal: ctrl ? ctrl.signal : options.signal });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function formatLocalTimeHHMMSS(d = new Date()) {
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    const ss = String(d.getSeconds()).padStart(2, "0");
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function persistLiveQuoteCache() {
+    try {
+      localStorage.setItem(
+        LS_LIVE_QUOTE_CACHE_KEY,
+        JSON.stringify({
+          quotes: liveQuotes,
+          global: liveGlobal,
+          market_flow: liveMarketFlow,
+          social_security: liveSocialSecurity,
+          updated_at: liveUpdatedAt,
+          updated_ts: lastLiveSuccessMs,
+        })
+      );
+    } catch (_) {}
+  }
+
+  function restoreLiveQuoteCache() {
+    try {
+      const raw = localStorage.getItem(LS_LIVE_QUOTE_CACHE_KEY);
+      if (!raw) return false;
+      const c = JSON.parse(raw);
+      if (!c || typeof c !== "object") return false;
+      if (c.quotes && typeof c.quotes === "object" && Object.keys(c.quotes).length) {
+        liveQuotes = c.quotes;
+      }
+      if (c.global && typeof c.global === "object") liveGlobal = c.global;
+      if (isValidFundFlow(c.market_flow)) liveMarketFlow = c.market_flow;
+      if (c.social_security && typeof c.social_security === "object") liveSocialSecurity = c.social_security;
+      if (c.updated_at) liveUpdatedAt = String(c.updated_at);
+      if (Number.isFinite(Number(c.updated_ts))) lastLiveSuccessMs = Number(c.updated_ts);
+      return Boolean(liveUpdatedAt);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markLiveUpdated() {
+    lastLiveSuccessMs = Date.now();
+    liveUpdatedAt = formatLocalTimeHHMMSS(new Date(lastLiveSuccessMs));
+    persistLiveQuoteCache();
+  }
+
   async function fetchJson(path) {
-    const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetchWithTimeout(`${path}?t=${Date.now()}`, { cache: "no-store" }, 4000);
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${path}`);
     return res.json();
   }
@@ -157,7 +219,7 @@
     if (!uniqueCodes.length) return {};
 
     const url = `https://qt.gtimg.cn/q=${uniqueCodes.join(",")}&_t=${Date.now()}`;
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetchWithTimeout(url, { cache: "no-store" }, 4000);
     if (!res.ok) throw new Error(`行情接口 HTTP ${res.status}`);
     const buf = await res.arrayBuffer();
     let text = "";
@@ -200,7 +262,7 @@
     }
     if (Object.keys(parsed).length) {
       liveQuotes = parsed;
-      liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+      markLiveUpdated();
     }
     return parsed;
   }
@@ -258,13 +320,8 @@
 
   async function fetchLiveFundFlow() {
     if (window.location.protocol !== "file:") {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
       try {
-        const res = await fetch(`/api/fundflow?_t=${Date.now()}`, {
-          cache: "no-store",
-          signal: ctrl ? ctrl.signal : undefined,
-        });
+        const res = await fetchWithTimeout(`/api/fundflow?_t=${Date.now()}`, { cache: "no-store" }, 4000);
         const ct = res.headers.get("content-type") || "";
         if (res.ok && ct.includes("application/json")) {
           const data = await res.json();
@@ -281,21 +338,23 @@
               cached_at: getChinaMarketSession(cachedState?.config?.holidays || []).hhmmss,
             };
             saveFundFlowCache(liveMarketFlow);
-            liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+            markLiveUpdated();
             return true;
           }
         }
       } catch (_) {
-        // Fall through to direct daykline fallback below without clearing cached flow
-      } finally {
-        if (timer) clearTimeout(timer);
+        // Fall through to daykline fallback only on local file preview
       }
+      return false;
     }
 
     try {
       const makeUrl = (secid) =>
         `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=${secid}&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56&_t=${Date.now()}`;
-      const [shRes, szRes] = await Promise.all([fetch(makeUrl("1.000001")), fetch(makeUrl("0.399001"))]);
+      const [shRes, szRes] = await Promise.all([
+        fetchWithTimeout(makeUrl("1.000001"), {}, 4000),
+        fetchWithTimeout(makeUrl("0.399001"), {}, 4000),
+      ]);
       if (!shRes.ok || !szRes.ok) return false;
       const [shJson, szJson] = await Promise.all([shRes.json(), szRes.json()]);
       const shRows = shJson?.data?.klines || [];
@@ -318,7 +377,7 @@
       if (isValidFundFlow(candidate)) {
         liveMarketFlow = candidate;
         saveFundFlowCache(liveMarketFlow);
-        liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+        markLiveUpdated();
         return true;
       }
     } catch (_) {}
@@ -327,13 +386,8 @@
 
   async function fetchLiveMacroAndFlow() {
     if (window.location.protocol !== "file:") {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
       try {
-        const res = await fetch(`/api/live-macro?_t=${Date.now()}`, {
-          cache: "no-store",
-          signal: ctrl ? ctrl.signal : undefined,
-        });
+        const res = await fetchWithTimeout(`/api/live-macro?_t=${Date.now()}`, { cache: "no-store" }, 4000);
         const ct = res.headers.get("content-type") || "";
         if (res.ok && ct.includes("application/json")) {
           const data = await res.json();
@@ -351,50 +405,54 @@
             liveSocialSecurity = data.social_security;
           }
           if (data?.ok) {
-            liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+            markLiveUpdated();
             return true;
           }
         }
       } catch (_) {
-        // Fallback to direct CORS endpoints below
-      } finally {
-        if (timer) clearTimeout(timer);
+        // Fall through to fast US Tencent fallback without blocking on slow Eastmoney direct endpoints
       }
     }
 
     let updated = false;
-    const flowTask = (async () => {
-      const makeUrl = (secid) =>
-        `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=${secid}&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56&_t=${Date.now()}`;
-      const [shRes, szRes] = await Promise.all([fetch(makeUrl("1.000001")), fetch(makeUrl("0.399001"))]);
-      if (!shRes.ok || !szRes.ok) return;
-      const [shJson, szJson] = await Promise.all([shRes.json(), szRes.json()]);
-      const shRows = shJson?.data?.klines || [];
-      const szRows = szJson?.data?.klines || [];
-      if (!shRows.length || !szRows.length) return;
-      const sh = String(shRows[shRows.length - 1]).split(",");
-      const sz = String(szRows[szRows.length - 1]).split(",");
-      const toYi = (v) => Math.round((v / 1e8) * 100) / 100;
-      const candidate = {
-        date: sh[0].slice(0, 10),
-        updated_at: "15:00",
-        is_intraday: false,
-        super_large_yi: toYi(Number(sh[5] || 0) + Number(sz[5] || 0)),
-        main_yi: toYi(Number(sh[1] || 0) + Number(sz[1] || 0)),
-        large_yi: toYi(Number(sh[4] || 0) + Number(sz[4] || 0)),
-        retail_yi: toYi(Number(sh[2] || 0) + Number(sh[3] || 0) + Number(sz[2] || 0) + Number(sz[3] || 0)),
-        source: "eastmoney_daykline_direct",
-        cached_at: getChinaMarketSession(cachedState?.config?.holidays || []).hhmmss,
-      };
-      if (isValidFundFlow(candidate)) {
-        liveMarketFlow = candidate;
-        saveFundFlowCache(liveMarketFlow);
-        updated = true;
-      }
-    })();
+    const isFilePreview = window.location.protocol === "file:";
+    const flowTask = isFilePreview
+      ? (async () => {
+          const makeUrl = (secid) =>
+            `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=${secid}&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56&_t=${Date.now()}`;
+          const [shRes, szRes] = await Promise.all([
+            fetchWithTimeout(makeUrl("1.000001"), {}, 4000),
+            fetchWithTimeout(makeUrl("0.399001"), {}, 4000),
+          ]);
+          if (!shRes.ok || !szRes.ok) return;
+          const [shJson, szJson] = await Promise.all([shRes.json(), szRes.json()]);
+          const shRows = shJson?.data?.klines || [];
+          const szRows = szJson?.data?.klines || [];
+          if (!shRows.length || !szRows.length) return;
+          const sh = String(shRows[shRows.length - 1]).split(",");
+          const sz = String(szRows[szRows.length - 1]).split(",");
+          const toYi = (v) => Math.round((v / 1e8) * 100) / 100;
+          const candidate = {
+            date: sh[0].slice(0, 10),
+            updated_at: "15:00",
+            is_intraday: false,
+            super_large_yi: toYi(Number(sh[5] || 0) + Number(sz[5] || 0)),
+            main_yi: toYi(Number(sh[1] || 0) + Number(sz[1] || 0)),
+            large_yi: toYi(Number(sh[4] || 0) + Number(sz[4] || 0)),
+            retail_yi: toYi(Number(sh[2] || 0) + Number(sh[3] || 0) + Number(sz[2] || 0) + Number(sz[3] || 0)),
+            source: "eastmoney_daykline_direct",
+            cached_at: getChinaMarketSession(cachedState?.config?.holidays || []).hhmmss,
+          };
+          if (isValidFundFlow(candidate)) {
+            liveMarketFlow = candidate;
+            saveFundFlowCache(liveMarketFlow);
+            updated = true;
+          }
+        })()
+      : Promise.resolve();
 
     const usTask = (async () => {
-      const res = await fetch(`https://qt.gtimg.cn/q=usIXIC,usINX,usDJI&_t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetchWithTimeout(`https://qt.gtimg.cn/q=usIXIC,usINX,usDJI&_t=${Date.now()}`, { cache: "no-store" }, 4000);
       if (!res.ok) return;
       const buf = await res.arrayBuffer();
       let txt = "";
@@ -433,55 +491,79 @@
       }
     })();
 
-    const ssTask = (async () => {
-      const kUrl = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=90.BK0520&klt=101&fqt=1&lmt=1&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f59&_t=${Date.now()}`;
-      const fUrl = `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52&_t=${Date.now()}`;
-      const [kRes, fRes] = await Promise.allSettled([fetch(kUrl), fetch(fUrl)]);
-      const ss = { code: "BK0520", name: "社保重仓", price: null, chg_pct: null, main_yi: null, source: "eastmoney_his" };
-      let got = false;
-      if (kRes.status === "fulfilled" && kRes.value.ok) {
-        const kj = await kRes.value.json();
-        const kl = kj?.data?.klines || [];
-        if (kl.length) {
-          const p = String(kl[kl.length - 1]).split(",");
-          ss.date = p[0];
-          ss.price = Math.round(Number(p[2] || 0) * 100) / 100;
-          ss.chg_pct = Math.round(Number(p[6] || 0) * 100) / 100;
-          got = true;
-        }
-      }
-      if (fRes.status === "fulfilled" && fRes.value.ok) {
-        const fj = await fRes.value.json();
-        const kl = fj?.data?.klines || [];
-        if (kl.length) {
-          const p = String(kl[kl.length - 1]).split(",");
-          ss.date = ss.date || String(p[0] || "").slice(0, 10);
-          ss.main_yi = Math.round((Number(p[1] || 0) / 1e8) * 100) / 100;
-          got = true;
-        }
-      }
-      if (got) {
-        liveSocialSecurity = ss;
-        updated = true;
-      }
-    })();
+    const ssTask = isFilePreview
+      ? (async () => {
+          const kUrl = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=90.BK0520&klt=101&fqt=1&lmt=1&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f59&_t=${Date.now()}`;
+          const fUrl = `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52&_t=${Date.now()}`;
+          const [kRes, fRes] = await Promise.allSettled([
+            fetchWithTimeout(kUrl, {}, 4000),
+            fetchWithTimeout(fUrl, {}, 4000),
+          ]);
+          const ss = { code: "BK0520", name: "社保重仓", price: null, chg_pct: null, main_yi: null, source: "eastmoney_his" };
+          let got = false;
+          if (kRes.status === "fulfilled" && kRes.value.ok) {
+            const kj = await kRes.value.json();
+            const kl = kj?.data?.klines || [];
+            if (kl.length) {
+              const p = String(kl[kl.length - 1]).split(",");
+              ss.date = p[0];
+              ss.price = Math.round(Number(p[2] || 0) * 100) / 100;
+              ss.chg_pct = Math.round(Number(p[6] || 0) * 100) / 100;
+              got = true;
+            }
+          }
+          if (fRes.status === "fulfilled" && fRes.value.ok) {
+            const fj = await fRes.value.json();
+            const kl = fj?.data?.klines || [];
+            if (kl.length) {
+              const p = String(kl[kl.length - 1]).split(",");
+              ss.date = ss.date || String(p[0] || "").slice(0, 10);
+              ss.main_yi = Math.round((Number(p[1] || 0) / 1e8) * 100) / 100;
+              got = true;
+            }
+          }
+          if (got) {
+            liveSocialSecurity = ss;
+            updated = true;
+          }
+        })()
+      : Promise.resolve();
 
     await Promise.allSettled([flowTask, usTask, ssTask]);
     if (updated) {
-      liveUpdatedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+      markLiveUpdated();
     }
     return updated;
   }
 
-  async function refreshLiveOnly() {
+  async function refreshLiveOnly(force = false) {
     if (!cachedState?.config) return;
+    const nowMs = Date.now();
+    if (!force && nowMs - lastRefreshTriggerMs < 1500) return;
+    lastRefreshTriggerMs = nowMs;
+
+    const renderNow = () => {
+      if (cachedState) renderAll(cachedState);
+    };
+
     try {
-      await Promise.allSettled([
-        fetchLiveTencentQuotes(cachedState.config),
-        fetchLiveFundFlow(),
-        fetchLiveMacroAndFlow(),
-      ]);
-      renderAll(cachedState);
+      const t1 = fetchLiveTencentQuotes(cachedState.config)
+        .then((q) => {
+          if (q && Object.keys(q).length) renderNow();
+        })
+        .catch(() => {});
+      const t2 = fetchLiveFundFlow()
+        .then((ok) => {
+          if (ok) renderNow();
+        })
+        .catch(() => {});
+      const t3 = fetchLiveMacroAndFlow()
+        .then((ok) => {
+          if (ok) renderNow();
+        })
+        .catch(() => {});
+
+      await Promise.allSettled([t1, t2, t3]);
     } catch (err) {
       console.warn("Live quote refresh skipped:", err);
     }
@@ -1013,7 +1095,7 @@
       if (session.isTrading || session.isAuction) liveDot?.classList.remove("hidden");
       else liveDot?.classList.add("hidden");
     } else {
-      updEl.textContent = daily?.updated_at || "待运行早盘/收盘脚本";
+      updEl.textContent = "同步最新行情...";
       liveDot?.classList.add("hidden");
     }
     document.getElementById("session-badge").textContent = session.phase;
@@ -2432,23 +2514,39 @@
 
     document.getElementById("refresh-btn").addEventListener("click", async () => {
       const btn = document.getElementById("refresh-btn");
+      btn.disabled = true;
       btn.textContent = "刷新中...";
       try {
-        const state = await loadAllData();
-        cachedState = state;
-        await Promise.allSettled([
-          fetchLiveTencentQuotes(state.config),
-          fetchLiveFundFlow(),
-          fetchLiveMacroAndFlow(),
-        ]);
-        renderAll(state);
+        try {
+          const state = await loadAllData();
+          cachedState = state;
+          renderAll(state);
+        } catch (err) {
+          console.warn("Static data reload skipped:", err);
+        }
+        await refreshLiveOnly(true);
       } finally {
         btn.textContent = "刷新";
+        btn.disabled = false;
       }
     });
 
+    const wakeAndRefreshIfStale = () => {
+      if (document.visibilityState === "hidden") return;
+      if (!cachedState?.config) return;
+      const toggle = document.getElementById("live-auto-toggle");
+      if (toggle && !toggle.checked) return;
+      if (Date.now() - lastLiveSuccessMs > 10000) {
+        refreshLiveOnly();
+      }
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") wakeAndRefreshIfStale();
+    });
+    window.addEventListener("focus", wakeAndRefreshIfStale);
+
     document.getElementById("live-auto-toggle").addEventListener("change", (e) => {
-      if (e.target.checked) refreshLiveOnly();
+      if (e.target.checked) refreshLiveOnly(true);
     });
 
     document.getElementById("lightbox-close").addEventListener("click", () => {
@@ -2579,6 +2677,10 @@
       "yiyao2_tdx_overrides_v8",
       "yiyao2_local_sim_ledger_v8",
       "yiyao2_fundflow_cache_v8",
+      "yiyao2_packet_override_v9",
+      "yiyao2_tdx_overrides_v9",
+      "yiyao2_local_sim_ledger_v9",
+      "yiyao2_fundflow_cache_v9",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
@@ -2586,6 +2688,7 @@
 
   async function init() {
     enforceCacheVersion();
+    restoreLiveQuoteCache();
     bindUIEvents();
     const state = await loadAllData();
     document.getElementById("app-shell")?.classList.remove("hidden");
