@@ -2,15 +2,15 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-17-v7";
+  const APP_CACHE_VERSION = "2026-12-17-v8";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v7";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v7";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v7";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v7";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v8";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v8";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v8";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v8";
 
   let navChart = null;
   let cachedState = null;
@@ -1849,7 +1849,7 @@
               const keySub = st.key_secondary || "";
 
               return `
-                <div class="terminal-card px-2.5 py-2 space-y-1.5">
+                <div class="c-card-normal px-2.5 py-2 space-y-1.5">
                   <div class="space-y-0.5">
                     <div class="flex items-center justify-between gap-2">
                       <strong class="text-[14px] font-bold text-[#1F2329] whitespace-nowrap">${escapeHtml(h.name)}</strong>
@@ -1864,12 +1864,12 @@
                     </div>
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
-                    <div class="rounded-lg px-2 py-1 border min-w-0 ${buyHit ? "bg-[#E6F7ED] border-[#168A4C] ring-1 ring-[#168A4C]/30" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
+                    <div class="px-2 py-1.5 min-w-0 ${buyHit ? "c-inner-box-buy-hit" : "c-inner-box"}">
                       <div class="text-[10px] ${buyHit ? "text-[#137A42] font-bold" : "text-[#86909C]"} whitespace-nowrap">${buyHit ? "⚡买 / 正T" : "买 / 正T"}</div>
                       <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(buyMain)}</div>
                       ${buySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(buySub)}</div>` : ""}
                     </div>
-                    <div class="rounded-lg px-2 py-1 border min-w-0 ${sellLocked ? "bg-[#F3F4F6] border-[#E5E7EB]" : sellHit ? "bg-[#FDECEC] border-[#D9383A] ring-1 ring-[#D9383A]/30" : "bg-[#FAF8F3] border-[#ECE7DF]"}">
+                    <div class="px-2 py-1.5 min-w-0 ${sellLocked ? "c-inner-box-locked" : sellHit ? "c-inner-box-sell-hit" : "c-inner-box"}">
                       <div class="text-[10px] ${sellLocked ? "text-[#9CA3AF]" : sellHit ? "text-[#C92A2A] font-bold" : "text-[#86909C]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
                       ${
                         sellLocked
@@ -1877,7 +1877,7 @@
                           : `<div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
                       }
                     </div>
-                    <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
+                    <div class="c-inner-box px-2 py-1.5 min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">防守 / 突破</div>
                       <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
                       ${keySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(keySub)}</div>` : ""}
@@ -1940,8 +1940,9 @@
                   ? '<span class="px-1.5 py-0.5 rounded-full bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE] text-[10px] font-bold">⚡进伏击区</span>'
                   : `<span class="px-1.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
 
+              const innerBoxCls = inZone ? "c-inner-box-triggered" : "c-inner-box";
               return `
-                <div class="terminal-card px-2.5 py-1.5 space-y-1 ${inZone ? "border-[#168A4C] bg-[#F3FBF6]" : ""}">
+                <div class="${inZone ? "c-card-triggered" : "c-card-normal"} px-2.5 py-2 space-y-1.5">
                   <div class="flex items-center justify-between gap-1.5 leading-tight">
                     <div class="flex items-center gap-1.5 min-w-0">
                       <strong class="text-[13px] text-[#1F2329] whitespace-nowrap">${escapeHtml(w.name)}</strong>
@@ -1954,17 +1955,17 @@
                     </div>
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
-                    <div class="rounded-lg px-2 py-1 border ${inZone ? "bg-white border-[#BCE8CE]" : "bg-[#FAF8F3] border-[#ECE7DF]"} min-w-0">
+                    <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">伏击买点</div>
                       <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${buyLow.toFixed(2)}-${buyHigh.toFixed(2)}</div>
                       ${w.buy_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.buy_note)}</div>` : ""}
                     </div>
-                    <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
+                    <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">建议仓位</div>
                       <div class="font-bold tabular-nums mt-0.5 ${isGreenBudget ? "text-[#168A4C]" : "text-[#D9383A]"}">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares}股 / 约${estAmt}元`}</div>
                       ${w.budget_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.budget_note)}</div>` : ""}
                     </div>
-                    <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
+                    <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">触发信号</div>
                       <div class="text-[10px] font-medium text-[#4E5969] leading-snug mt-0.5">${escapeHtml(triggerShort)}</div>
                     </div>
@@ -2563,6 +2564,10 @@
       "yiyao2_tdx_overrides_v6",
       "yiyao2_local_sim_ledger_v6",
       "yiyao2_fundflow_cache_v6",
+      "yiyao2_packet_override_v7",
+      "yiyao2_tdx_overrides_v7",
+      "yiyao2_local_sim_ledger_v7",
+      "yiyao2_fundflow_cache_v7",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });

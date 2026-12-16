@@ -229,3 +229,52 @@ body {
   background: #D5CEC2;
   border-radius: 999px;
 }
+
+/* 模块 C 高对比纯白内容框与浅暖灰/薄荷绿外卡 */
+.c-card-normal {
+  background: #F6F5F1;
+  border: 1px solid #E5E4DF;
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px -10px rgba(100, 85, 60, 0.08);
+}
+
+.c-card-triggered {
+  background: #ECFDF5;
+  border: 1px solid #168A4C;
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px -10px rgba(22, 138, 76, 0.14);
+}
+
+.c-inner-box {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.c-inner-box-triggered {
+  background: #FFFFFF;
+  border: 1px solid #D1FAE5;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.c-inner-box-buy-hit {
+  background: #FFFFFF;
+  border: 1.5px solid #168A4C;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(22, 138, 76, 0.12);
+}
+
+.c-inner-box-sell-hit {
+  background: #FFFFFF;
+  border: 1.5px solid #D9383A;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(217, 56, 58, 0.12);
+}
+
+.c-inner-box-locked {
+  background: #F3F4F6;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+}
