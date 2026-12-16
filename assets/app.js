@@ -2,13 +2,15 @@
 (function () {
   "use strict";
 
+  const APP_CACHE_VERSION = "2026-12-17-v7";
+  const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v6";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v6";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v6";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v6";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v7";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v7";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v7";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v7";
 
   let navChart = null;
   let cachedState = null;
@@ -1751,6 +1753,34 @@
     return meta?.short_role || rt.slice(0, 4) || "观察";
   }
 
+  function sortWatchlistItems(rawItems, matrixMap, stocks, quotesMap = liveQuotes) {
+    return (rawItems || [])
+      .map((w, origIdx) => {
+        const meta = (stocks || {})[w.code] || {};
+        const lq = quotesMap?.[w.code];
+        const mr = matrixMap?.[w.code] || {};
+        const price = Number(lq?.price || mr.price || 0);
+        const buyHigh = Number(w.buy_high || 0);
+        const devPct = buyHigh > 0 && price > 0 ? Math.round(((price - buyHigh) / buyHigh) * 10000) / 100 : null;
+        const inZone = devPct !== null && devPct <= 0;
+        const shortTag = compactWatchShortTag(w, meta);
+        const isPreferred = `${shortTag} ${w.role_tag || ""}`.includes("首选");
+        return { w, origIdx, inZone, isPreferred, devPct };
+      })
+      .sort((a, b) => {
+        // 1) 第一权重：已落入伏击买点区间（⚡进伏击区）置顶
+        if (a.inZone !== b.inZone) return a.inZone ? -1 : 1;
+        // 2) 第二权重：包含「首选」标签优先
+        if (a.isPreferred !== b.isPreferred) return a.isPreferred ? -1 : 1;
+        // 3) 第三权重：距伏击买点上沿偏离%从小到大升序（离买点越近越靠前；无实时价保持原序）
+        if (a.devPct !== null && b.devPct !== null && a.devPct !== b.devPct) {
+          return a.devPct - b.devPct;
+        }
+        return a.origIdx - b.origIdx;
+      })
+      .map((entry) => entry.w);
+  }
+
   function renderTabC(snap, ledger, daily, config) {
     const stocks = config.stocks || {};
     const holdingStrategies = ledger.holding_strategies || daily?.holding_strategies || {};
@@ -1876,11 +1906,12 @@
           .filter((h) => Number(h.total_shares || 0) > 0)
           .map((h) => h.code)
       );
-      const watchItems = rawWatch.filter((w) => !heldCodes.has(w.code));
+      const rawUnheld = rawWatch.filter((w) => !heldCodes.has(w.code));
       const matrixMap = {};
       (daily?.monitoring_matrix || []).forEach((r) => {
         matrixMap[r.code] = r;
       });
+      const watchItems = sortWatchlistItems(rawUnheld, matrixMap, stocks, liveQuotes);
 
       watchBox.innerHTML = watchItems.length
         ? watchItems
@@ -2492,8 +2523,23 @@
     });
   }
 
-  async function init() {
-    // Clear legacy v1/v2/v3/v4/v5 cached overrides so cloud baseline refreshes cleanly on reload
+  function enforceCacheVersion() {
+    try {
+      const currentVer = localStorage.getItem(LS_CACHE_VERSION_KEY);
+      if (currentVer !== APP_CACHE_VERSION) {
+        const allKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("yiyao2_")) allKeys.push(k);
+        }
+        allKeys.forEach((k) => {
+          try { localStorage.removeItem(k); } catch (_) {}
+        });
+        localStorage.setItem(LS_CACHE_VERSION_KEY, APP_CACHE_VERSION);
+      }
+    } catch (_) {}
+
+    // Fallback explicit cleanup for legacy v1-v6 override keys
     [
       "yiyao2_packet_override_v1",
       "yiyao2_tdx_overrides_v1",
@@ -2513,9 +2559,17 @@
       "yiyao2_tdx_overrides_v5",
       "yiyao2_local_sim_ledger_v5",
       "yiyao2_fundflow_cache_v5",
+      "yiyao2_packet_override_v6",
+      "yiyao2_tdx_overrides_v6",
+      "yiyao2_local_sim_ledger_v6",
+      "yiyao2_fundflow_cache_v6",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
+  }
+
+  async function init() {
+    enforceCacheVersion();
     bindUIEvents();
     const state = await loadAllData();
     document.getElementById("app-shell")?.classList.remove("hidden");
