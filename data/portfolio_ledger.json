@@ -6,7 +6,7 @@
   "initial_total_assets": 30253.48,
   "net_contributed_capital": 30253.48,
   "fund_total_shares": 30253.48,
-  "last_nav": 1.008672,
+  "last_nav": 1.011945,
   "cash": 17990.85,
   "available_cash": 8934.76,
   "frozen_cash": 9056.09,
@@ -20,7 +20,7 @@
       "sellable_note": "已挂15.55买300股",
       "bought_today_shares": 0,
       "avg_cost": 15.565,
-      "last_price": 15.81,
+      "last_price": 16.04,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     },
@@ -33,7 +33,7 @@
       "sellable_note": "已挂11.70卖400股",
       "bought_today_shares": 0,
       "avg_cost": 11.633,
-      "last_price": 11.55,
+      "last_price": 11.51,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     }
