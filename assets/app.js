@@ -2,15 +2,15 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-17-v8";
+  const APP_CACHE_VERSION = "2026-12-17-v9";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v8";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v8";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v8";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v8";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v9";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v9";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v9";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v9";
 
   let navChart = null;
   let cachedState = null;
@@ -986,6 +986,11 @@
     if (updateHash && window.location.hash !== `#${tabId}`) {
       history.replaceState(null, "", `#${tabId}`);
     }
+    try {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } catch (_) {
+      window.scrollTo(0, 0);
+    }
     setTimeout(() => {
       if (tabId === "tab-d" && navChart) navChart.resize();
     }, 30);
@@ -1357,17 +1362,17 @@
 
         return `
           <div>
-            <div class="core-row h-[52px] px-1 flex items-center justify-between gap-1 cursor-pointer hover:bg-[#FAF8F3] transition rounded-lg" data-code="${escapeHtml(code)}">
-              <div class="w-[42%] min-w-0 pr-1">
+            <div class="core-row core-row-grid cursor-pointer hover:bg-[#FAF8F3] transition rounded-lg" data-code="${escapeHtml(code)}">
+              <div class="min-w-0 pr-1">
                 <div class="text-[14px] font-bold text-[#1F2329] whitespace-nowrap truncate">${escapeHtml(meta.name || r.name)}</div>
                 <div class="text-[11px] text-[#86909C] whitespace-nowrap truncate">${escapeHtml(code)} · ${escapeHtml(shortRole)}</div>
               </div>
-              <div class="w-[30%] text-right tabular-nums whitespace-nowrap">
+              <div class="core-price-col">
                 <div class="text-[14px] font-bold ${chgCls}">${r.price > 0 ? fmtNum(r.price, 2) : "--"}</div>
                 <div class="text-[11px] font-semibold ${chgCls}">${r.price > 0 ? fmtSignedPct(r.chg_pct) : "--"}</div>
               </div>
-              <div class="w-[28%] text-right whitespace-nowrap">
-                <span class="badge-pill ${trafficLightClass(badgeInfo.light)} text-[11px] whitespace-nowrap">${escapeHtml(badgeInfo.label)}</span>
+              <div class="core-badge-col">
+                <span class="core-status-pill ${trafficLightClass(badgeInfo.light)}">${escapeHtml(badgeInfo.label)}</span>
               </div>
             </div>
 
@@ -1843,6 +1848,8 @@
 
               const buyMain = bLow > 0 && bHigh > 0 ? `${bLow.toFixed(2)}-${bHigh.toFixed(2)}` : (st.buy_label || "禁补");
               const buySub = st.buy_short || st.buy_t_cond || "";
+              const isBuyBlocked = /禁加仓|禁补|暂不追高|暂不加仓|不买/.test(buyMain);
+              const buyPriceCls = isBuyBlocked ? "text-[#D97706]" : "text-[#168A4C]";
               const sellMain = sLow > 0 && sHigh > 0 ? `${sLow.toFixed(2)}-${sHigh.toFixed(2)}` : (st.sell_label || "锁仓持有");
               const sellSub = st.sell_short || st.sell_t_cond || "";
               const keyMain = st.key_primary || compactDefBreak(st);
@@ -1866,7 +1873,7 @@
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
                     <div class="px-2 py-1.5 min-w-0 ${buyHit ? "c-inner-box-buy-hit" : "c-inner-box"}">
                       <div class="text-[10px] ${buyHit ? "text-[#137A42] font-bold" : "text-[#86909C]"} whitespace-nowrap">${buyHit ? "⚡买 / 正T" : "买 / 正T"}</div>
-                      <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(buyMain)}</div>
+                      <div class="font-bold ${buyPriceCls} tabular-nums mt-0.5">${escapeHtml(buyMain)}</div>
                       ${buySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(buySub)}</div>` : ""}
                     </div>
                     <div class="px-2 py-1.5 min-w-0 ${sellLocked ? "c-inner-box-locked" : sellHit ? "c-inner-box-sell-hit" : "c-inner-box"}">
@@ -1874,12 +1881,12 @@
                       ${
                         sellLocked
                           ? '<div class="font-bold text-[#9CA3AF] mt-0.5">T+1锁仓</div><div class="text-[10px] text-[#9CA3AF] leading-snug mt-0.5">当日新买不可卖</div>'
-                          : `<div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
+                          : `<div class="font-bold text-[#D9383A] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
                       }
                     </div>
                     <div class="c-inner-box px-2 py-1.5 min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">防守 / 突破</div>
-                      <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
+                      <div class="font-bold text-[#1F2937] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
                       ${keySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(keySub)}</div>` : ""}
                     </div>
                   </div>
@@ -2568,6 +2575,10 @@
       "yiyao2_tdx_overrides_v7",
       "yiyao2_local_sim_ledger_v7",
       "yiyao2_fundflow_cache_v7",
+      "yiyao2_packet_override_v8",
+      "yiyao2_tdx_overrides_v8",
+      "yiyao2_local_sim_ledger_v8",
+      "yiyao2_fundflow_cache_v8",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });

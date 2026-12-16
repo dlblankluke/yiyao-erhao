@@ -278,3 +278,49 @@ body {
   border: 1px solid #E5E7EB;
   border-radius: 10px;
 }
+
+/* 主容器与模块 A 核心作战池移动端防溢出/安全区域 */
+.app-shell-safe {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+
+.core-row-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(112px, 136px);
+  align-items: center;
+  column-gap: 8px;
+  min-height: 52px;
+  padding: 6px 4px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.core-price-col {
+  width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.core-badge-col {
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  box-sizing: border-box;
+}
+
+.core-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  white-space: normal;
+  line-height: 1.25;
+  word-break: break-word;
+}
