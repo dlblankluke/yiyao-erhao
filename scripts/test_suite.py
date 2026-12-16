@@ -181,8 +181,8 @@ class TestYiyaoErhao(unittest.TestCase):
         self.assertAlmostEqual(snap["total_assets"], 30252.48, places=2)
         self.assertAlmostEqual(snap["market_value"], 7810.00, places=2)
         self.assertAlmostEqual(snap["position_ratio_pct"], 25.82, places=2)
-        # 50% of 30252.48 = 15126.24; minus 7810.00 = 7316.24
-        self.assertAlmostEqual(snap["safe_buy_budget"], 7316.24, places=2)
+        # 70% of 30252.48 = 21176.74; minus 7810.00 = 13366.74
+        self.assertAlmostEqual(snap["safe_buy_budget"], 13366.74, places=2)
 
     def test_fee_calculation(self):
         # Small buy hits 5.0 min commission + SH transfer fee 0.001%

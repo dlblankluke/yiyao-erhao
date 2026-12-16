@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strategy Engine for 「医药二号」: enforces T+1, 50% cap, dumbbell pool, and point matrix."""
+"""Strategy Engine for 「医药二号」: enforces T+1, 70% cap, dumbbell pool, and point matrix."""
 from __future__ import annotations
 
 import datetime
@@ -237,7 +237,7 @@ def generate_daily_strategy(
                     f"执行剧本：09:30-10:00 管住手只看承接；10:00 后缩量止跌未放量破位 15.33，可用 {can_t_shares} 股机动正T（预算约 {can_t_shares*jz_price:.0f} 元）。买入成交后立即提前挂卖 {can_t_shares} 股老仓于 {target_sell:.2f}-15.85 元抢占时间优先队列！"
                 )
             else:
-                pharma_actions.append(f"现价踩支撑但距50%红线预算仅 {safe_budget:.0f} 元，不足以买入100股正T，持仓 {jz_total} 股不动。")
+                pharma_actions.append(f"现价踩支撑但距{int(snap['max_position_pct'])}%红线预算仅 {safe_budget:.0f} 元，不足以买入100股正T，持仓 {jz_total} 股不动。")
         else:
             pharma_status = "中枢震荡·耐心盯盘"
             pharma_tone = "neutral"
@@ -525,9 +525,9 @@ def generate_daily_strategy(
         },
         "events": events_out,
         "discipline_bar": [
-            f"当日安全可用预算上限：{safe_budget:,.2f} 元（距 50% 总仓位红线 {snap['max_mv_allowed']:,.2f} 元，当前仓位 {snap['position_ratio_pct']:.2f}%）",
+            f"当日安全可用预算上限：{safe_budget:,.2f} 元（距 {int(snap['max_position_pct'])}% 总仓位红线 {snap['max_mv_allowed']:,.2f} 元，当前仓位 {snap['position_ratio_pct']:.2f}%；单只标的过夜上限建议 30%-35%）",
             "09:30–10:00 管住手只看不买：规避早盘情绪冲高与假反抽锁死 T+1，低吸确认放在 10:00 后缩量止跌或 14:30 尾盘",
-            f"严格遵循 A 股 T+1 铁律：当日买入筹码不可卖出；当前九洲药业可卖老仓 {jz_sellable} 股，池外半导体 ETF 严禁追买",
+            f"严格遵循 A 股 T+1 铁律：当日买入筹码不可卖出；当前九洲药业可卖老仓 {jz_sellable} 股，池外标的严禁乱追高",
         ],
         "news_highlights": news[:6],
         "announcements": announcements[:6],

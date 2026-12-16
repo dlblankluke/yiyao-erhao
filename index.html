@@ -206,13 +206,13 @@
     </section>
 
     <!-- =========================================================
-         模块 B：账户持仓（实时资产、50%红线、当前持仓与重点观察）
+         模块 B：账户持仓（实时资产、70%红线、当前持仓与重点观察）
          ========================================================= -->
     <section id="panel-tab-b" class="tab-panel hidden space-y-4">
-      <!-- 账户实时资产 + 50% 仓位红线 + 当前持仓（内置次日/当日策略） -->
+      <!-- 账户实时资产 + 70% 仓位红线 + 当前持仓（内置次日/当日策略） -->
       <div class="terminal-card p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-[#1F2329]">账户实时资产与 50% 仓位红线</h2>
+          <h2 class="text-base font-bold text-[#1F2329]">账户实时资产与 70% 仓位红线</h2>
           <span id="redline-status" class="badge-pill">--</span>
         </div>
 
@@ -227,8 +227,9 @@
             <div id="b-today-pnl-pct" class="mt-0.5"></div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">可用现金</div>
+            <div class="metric-label">现金总额</div>
             <div id="b-cash" class="metric-value text-[#2A72D6]">--</div>
+            <div id="b-cash-sub" class="text-[10px] text-[#86909C] mt-0.5 tabular-nums"></div>
           </div>
           <div class="metric-box">
             <div class="metric-label">持仓市值</div>
@@ -242,14 +243,15 @@
               当前总仓位：<strong id="b-pos-pct" class="text-[#1F2329] text-sm">--%</strong>
               <span id="b-safe-budget-wrap" class="text-[#E8641B] font-semibold ml-1.5">· 余 <span id="b-safe-budget">--</span> 元</span>
             </span>
-            <span>警戒 48% · 硬上限 <strong class="text-[#D9383A]">50.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
+            <span>警戒 65% · 硬上限 <strong class="text-[#D9383A]">70.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
           </div>
           <div class="relative h-3 w-full rounded-full bg-[#ECE7DF] overflow-hidden">
             <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-[#E8641B]" style="width: 0%"></div>
-            <div class="absolute top-0 bottom-0 w-0.5 bg-[#D9383A]" style="left: 50%;"></div>
-            <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 48%;"></div>
+            <div class="absolute top-0 bottom-0 w-0.5 bg-[#D9383A]" style="left: 70%;"></div>
+            <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 65%;"></div>
           </div>
           <div id="b-dumbbell-summary" class="mt-2 text-[11px] text-[#86909C] tabular-nums">--</div>
+          <div class="mt-1 text-[11px] text-[#C76222] font-medium">单票风控：单只标的过夜仓位上限建议控制在 30%-35% 以内</div>
         </div>
 
         <div>
@@ -266,7 +268,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold text-[#1F2329]">重点观察个股（待伏击）</h3>
-            <p class="text-[11px] text-[#86909C]">空仓跟踪买点偏离度，自动联动距 50% 红线剩余预算校验</p>
+            <p class="text-[11px] text-[#86909C]">空仓跟踪买点偏离度，自动联动距 70% 红线剩余预算校验</p>
           </div>
           <span id="b-watchlist-budget-hint" class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-semibold">--</span>
         </div>
@@ -430,7 +432,7 @@
     </section>
 
     <footer class="text-center text-[11px] text-[#86909C] pt-6">
-      「医药二号」私有策略终端 · 严守 T+1 / 50% 仓位红线 / 哑铃锁池
+      「医药二号」私有策略终端 · 严守 T+1 / 70% 仓位红线 / 单票过夜≤35%
     </footer>
   </div>
 

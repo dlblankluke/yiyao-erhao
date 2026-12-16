@@ -59,11 +59,11 @@ def compute_portfolio_snapshot(
     quotes: Dict[str, Dict[str, Any]],
     config: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Compute real-time valuation, 50% redline budget, and dumbbell bucket weights."""
+    """Compute real-time valuation, 70% redline budget, and dumbbell bucket weights."""
     stocks_cfg = config.get("stocks", {})
     rules = config.get("rules", {})
-    max_pos_ratio = float(rules.get("max_position_ratio", 0.50))
-    warn_pos_ratio = float(rules.get("warn_position_ratio", 0.48))
+    max_pos_ratio = float(rules.get("max_position_ratio", 0.70))
+    warn_pos_ratio = float(rules.get("warn_position_ratio", 0.65))
 
     cash = round(float(ledger.get("cash", 0.0)), 2)
     holdings_view: List[Dict[str, Any]] = []
@@ -109,7 +109,7 @@ def compute_portfolio_snapshot(
     total_assets = round(cash + total_mv, 2)
     pos_ratio = round((total_mv / total_assets), 4) if total_assets > 0 else 0.0
     pos_ratio_pct = round(pos_ratio * 100.0, 2)
-    max_mv_allowed = round(total_assets * max_pos_ratio, 2)
+    max_mv_allowed = round(total_assets * max_pos_ratio + 1e-8, 2)
     remaining_budget_50pct = round(max(0.0, max_mv_allowed - total_mv), 2)
     over_limit_rmb = round(max(0.0, total_mv - max_mv_allowed), 2)
     safe_buy_budget = round(min(remaining_budget_50pct, max(0.0, cash)), 2)

@@ -5,10 +5,10 @@
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v4";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v4";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v4";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v4";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v5";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v5";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v5";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v5";
 
   let navChart = null;
   let cachedState = null;
@@ -69,6 +69,7 @@
   function trafficLightClass(light) {
     if (light === "green") return "bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
     if (light === "red") return "bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
+    if (light === "neutral" || light === "white") return "bg-[#F3F4F6] text-[#4E5969] border border-[#E5E7EB]";
     return "bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]";
   }
 
@@ -857,19 +858,26 @@
     });
 
     const total = Number(ledger.cash || 0) + mv;
+    hList.forEach((h) => {
+      h.weight_pct = total > 0 ? (h.market_value / total) * 100 : 0;
+    });
     const ratio = total > 0 ? (mv / total) * 100 : 0;
-    const maxMv = total * (config.rules?.max_position_ratio ?? 0.5);
-    const overLimit = Math.max(0, mv - maxMv);
+    const maxRatio = Number(config.rules?.max_position_ratio ?? 0.7);
+    const warnRatio = Number(config.rules?.warn_position_ratio ?? 0.65);
+    const maxMv = Math.round((total * maxRatio + 1e-8) * 100) / 100;
+    const overLimit = Math.max(0, Math.round((mv - maxMv) * 100) / 100);
     return {
       total_assets: total,
       cash: Number(ledger.cash || 0),
       market_value: mv,
       position_ratio_pct: ratio,
+      max_ratio_pct: Math.round(maxRatio * 100),
+      warn_ratio_pct: Math.round(warnRatio * 100),
       max_mv_allowed: maxMv,
       over_limit_rmb: overLimit,
-      safe_buy_budget: Math.max(0, Math.min(maxMv - mv, Number(ledger.cash || 0))),
-      is_over_warn: ratio >= 48,
-      is_over_limit: ratio > 50,
+      safe_buy_budget: Math.max(0, Math.min(Math.round((maxMv - mv) * 100) / 100, Number(ledger.cash || 0))),
+      is_over_warn: ratio >= warnRatio * 100,
+      is_over_limit: ratio > maxRatio * 100,
       buckets: { pharma_mv: pharma, short_mv: shortMv, dividend_mv: divi, consumer_mv: cons, cash: Number(ledger.cash || 0) },
       holdings: hList,
     };
@@ -1290,7 +1298,7 @@
       matrixMap[r.code] = r;
     });
     const listBox = document.getElementById("core-pool-list");
-    const baseOrder = ["603456", "002931", "601939", "600901", "603027", "600821", "600258"];
+    const baseOrder = ["603456", "601939", "603027", "600901", "600821", "600258", "002931"];
     const extraCodes = Object.keys(config.stocks || {}).filter((c) => !baseOrder.includes(c));
     const coreOrder = [...baseOrder, ...extraCodes];
 
@@ -1429,11 +1437,11 @@
     document.getElementById("b-total-assets").textContent = `${fmtNum(snap.total_assets)} 元`;
 
     // Live Today PnL = current total_assets - previous trading day close total_assets - today's net capital transfers
-    const todayDate = daily?.trading_date || new Date().toISOString().slice(0, 10);
+    const todayDate = ledger._packet_date || ledger.daily_strategy_date || daily?.trading_date || getChinaDateStr();
     const prevRecs = (navHistory?.records || []).filter((r) => String(r.date) < todayDate);
     const prevAssets = prevRecs.length
       ? Number(prevRecs[prevRecs.length - 1].total_assets)
-      : Number(ledger.initial_total_assets || 30252.48);
+      : Number(ledger.initial_total_assets || 30253.48);
     const todayTransfers = (ledger.trades || [])
       .filter((t) => t.date === todayDate && (t.type === "transfer_in" || t.type === "transfer_out"))
       .reduce((acc, t) => acc + Number(t.net_cash_flow || 0), 0);
@@ -1446,13 +1454,22 @@
     document.getElementById("b-today-pnl-pct").innerHTML = aSharePill(todayPnlPct, fmtSignedPct(todayPnlPct));
 
     document.getElementById("b-cash").textContent = `${fmtNum(snap.cash)} 元`;
+    const cashSubEl = document.getElementById("b-cash-sub");
+    if (cashSubEl) {
+      const avail = Number(ledger.available_cash);
+      const frozen = Number(ledger.frozen_cash);
+      cashSubEl.textContent =
+        Number.isFinite(avail) && Number.isFinite(frozen) && frozen > 0
+          ? `可用 ${fmtNum(avail)} · 冻结 ${fmtNum(frozen)}`
+          : "";
+    }
     document.getElementById("b-mv").textContent = `${fmtNum(snap.market_value)} 元`;
     const safeWrap = document.getElementById("b-safe-budget-wrap");
     if (safeWrap) {
       if (snap.over_limit_rmb > 0) {
-        safeWrap.innerHTML = `· <span class="text-[#D9383A] font-bold">超红线 ${fmtNum(snap.over_limit_rmb)} 元</span>`;
+        safeWrap.innerHTML = `· <span class="text-[#D9383A] font-bold">超${snap.max_ratio_pct}%红线 ${fmtNum(snap.over_limit_rmb)} 元</span>`;
       } else {
-        safeWrap.innerHTML = `· 余 <span id="b-safe-budget">${fmtNum(snap.safe_buy_budget)}</span> 元`;
+        safeWrap.innerHTML = `· 距${snap.max_ratio_pct}%线余 <span id="b-safe-budget">${fmtNum(snap.safe_buy_budget)}</span> 元`;
       }
     } else {
       const sb = document.getElementById("b-safe-budget");
@@ -1466,15 +1483,15 @@
     const statusEl = document.getElementById("redline-status");
     if (snap.is_over_limit) {
       bar.className = "h-full rounded-full transition-all duration-500 bg-[#D9383A]";
-      statusEl.textContent = "突破 50% 红线 · 禁买";
+      statusEl.textContent = `突破 ${snap.max_ratio_pct}% 红线 · 优先降仓`;
       statusEl.className = "badge-pill bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
     } else if (snap.is_over_warn) {
       bar.className = "h-full rounded-full transition-all duration-500 bg-[#F59E0B]";
-      statusEl.textContent = "接近 48% 警戒";
+      statusEl.textContent = `接近 ${snap.warn_ratio_pct}% 警戒`;
       statusEl.className = "badge-pill bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]";
     } else {
       bar.className = "h-full rounded-full transition-all duration-500 bg-[#E8641B]";
-      statusEl.textContent = "安全水位 · 进退自如";
+      statusEl.textContent = `${snap.max_ratio_pct}%红线内合规`;
       statusEl.className = "badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
     }
 
@@ -1510,6 +1527,9 @@
                 <span class="text-[#4E5969] font-semibold">${h.total_shares} 股</span>
                 <span class="px-1.5 py-0.5 rounded ${sellLocked ? "bg-[#F3F4F6] text-[#6B7280]" : "bg-[#E8F3FF] text-[#2A72D6]"} text-[10px] font-semibold">
                   可卖老仓 ${h.sellable_shares} 股${h.t1_preview_unlocked ? "(今日已解锁)" : ""}
+                </span>
+                <span class="px-1.5 py-0.5 rounded ${h.weight_pct > 35 ? "bg-[#FEF4E4] text-[#B85D14]" : "bg-[#FAF8F3] text-[#86909C] border border-[#ECE7DF]"} text-[10px] font-semibold tabular-nums">
+                  占${fmtNum(h.weight_pct)}%${h.weight_pct > 35 ? "·超35%过夜建议" : ""}
                 </span>
               </div>
               <div class="flex items-center gap-2 tabular-nums">
@@ -1584,8 +1604,8 @@
     if (budgetHint) {
       budgetHint.textContent =
         snap.over_limit_rmb > 0
-          ? `当前超 50% 红线 ${fmtNum(snap.over_limit_rmb)} 元 · 需先降仓`
-          : `距 50% 红线余 ${fmtNum(snap.safe_buy_budget)} 元`;
+          ? `当前超 ${snap.max_ratio_pct}% 红线 ${fmtNum(snap.over_limit_rmb)} 元 · 优先降仓`
+          : `距 ${snap.max_ratio_pct}% 红线余 ${fmtNum(snap.safe_buy_budget)} 元`;
     }
 
     const rawList = ledger.watchlist || daily?.watchlist || [];
@@ -1659,15 +1679,14 @@
             <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#ECE7DF]">
               <div class="tabular-nums">
                 <span class="text-[#86909C]">计划：</span>
-                <strong class="text-[#1F2329]">${planShares} 股</strong>
-                <span class="text-[#86909C]">(约 ${fmtNum(estAmt, 0)} 元)</span>
+                <strong class="text-[#1F2329]">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares} 股 (约 ${fmtNum(estAmt, 0)} 元)`}</strong>
               </div>
               <div>
                 ${
                   w.budget_green
-                    ? `<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ ${escapeHtml(w.budget_note || "符合50%红线")}</span>`
+                    ? `<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ ${escapeHtml(w.budget_note || `符合${snap.max_ratio_pct}%红线`)}</span>`
                     : withinRedline
-                    ? '<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ 符合50%红线</span>'
+                    ? `<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ 符合${snap.max_ratio_pct}%红线</span>`
                     : `<span class="badge-pill bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]">⚠️ 超红线需减股数 (最多 ${maxLots} 股)</span>`
                 }
               </div>
@@ -1731,12 +1750,12 @@
     const dateEl = document.getElementById("c-strategy-date");
     const posMetaEl = document.getElementById("c-position-meta");
     const summaryEl = document.getElementById("c-discipline-summary");
-    if (dateEl) dateEl.textContent = `${stratDate.slice(5)} 策略`;
+    if (dateEl) dateEl.textContent = `${stratDate.slice(5)} ${ledger.daily_strategy_phase || "策略"}`;
     if (posMetaEl) {
       posMetaEl.textContent =
         snap.over_limit_rmb > 0
-          ? `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 超红线${fmtNum(snap.over_limit_rmb, 2)}元`
-          : `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 余${fmtNum(snap.safe_buy_budget, 0)}元`;
+          ? `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 超${snap.max_ratio_pct}%线${fmtNum(snap.over_limit_rmb, 2)}元`
+          : `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 距${snap.max_ratio_pct}%线余${fmtNum(snap.safe_buy_budget, 0)}元`;
       posMetaEl.className = `text-[11px] tabular-nums truncate ${
         snap.is_over_limit
           ? "text-[#D9383A] font-bold"
@@ -1749,7 +1768,7 @@
       summaryEl.textContent =
         ledger.daily_discipline_summary ||
         daily?.daily_discipline_summary ||
-        "红利护盘建行锁仓 · 九洲等10点正T确认 · 观察股全部禁追高 · 严守50%红线";
+        `严守 ${snap.max_ratio_pct}% 总仓位红线 · 单票过夜≤35%`;
     }
 
     // 2. 上半区：持仓 · 买卖与做T点（两行紧凑展示，短句完整不截断）
@@ -1800,7 +1819,7 @@
                       </div>
                     </div>
                     <div class="text-xs text-[#86909C] leading-[1.4] tabular-nums">
-                      ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)}${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
+                      ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)} · 现价${fmtNum(h.price, 2)}(${fmtSignedPct(h.chg_pct)})${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
                     </div>
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
@@ -1829,13 +1848,13 @@
         : '<div class="terminal-card p-3 text-xs text-[#86909C]">当前空仓，等待伏击买点信号。</div>';
     }
 
-    // 3. 下半区：重点观察 · 伏击买点（先降仓位再开仓）
+    // 3. 下半区：重点观察 · 伏击买点（70%红线内剩余可用预算）
     const budgetHint = document.getElementById("c-watch-budget-hint");
     if (budgetHint) {
       budgetHint.textContent =
         snap.over_limit_rmb > 0
-          ? `先降总仓位至50%内再开（超红线 ${fmtNum(snap.over_limit_rmb, 2)} 元）`
-          : `三选一 · 剩余可用 ${fmtNum(snap.safe_buy_budget)} 元`;
+          ? `先降总仓位至${snap.max_ratio_pct}%内再开（超红线 ${fmtNum(snap.over_limit_rmb, 2)} 元）`
+          : `${snap.max_ratio_pct}%红线内 · 剩余可用 ${fmtNum(snap.safe_buy_budget)} 元`;
     }
 
     const watchBox = document.getElementById("c-watchlist-list");
@@ -1896,10 +1915,11 @@
                     <div class="rounded-lg px-2 py-1 border ${inZone ? "bg-white border-[#BCE8CE]" : "bg-[#FAF8F3] border-[#ECE7DF]"} min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">伏击买点</div>
                       <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${buyLow.toFixed(2)}-${buyHigh.toFixed(2)}</div>
+                      ${w.buy_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.buy_note)}</div>` : ""}
                     </div>
                     <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">建议仓位</div>
-                      <div class="font-bold tabular-nums mt-0.5 ${isGreenBudget ? "text-[#168A4C]" : "text-[#D9383A]"}">${planShares}股 / 约${estAmt}元</div>
+                      <div class="font-bold tabular-nums mt-0.5 ${isGreenBudget ? "text-[#168A4C]" : "text-[#D9383A]"}">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares}股 / 约${estAmt}元`}</div>
                       ${w.budget_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.budget_note)}</div>` : ""}
                     </div>
                     <div class="rounded-lg px-2 py-1 border bg-[#FAF8F3] border-[#ECE7DF] min-w-0">
@@ -2086,7 +2106,15 @@
     const alphaEl = document.getElementById("kpi-alpha");
     alphaEl.textContent = fmtSignedPct(m.alpha_pct ?? 0);
     alphaEl.className = `text-2xl font-bold mt-1 ${aShareColor(m.alpha_pct ?? 0)}`;
-    document.getElementById("kpi-breakdown").textContent = `最大回撤 ${fmtNum(m.max_drawdown_pct ?? 0)}% · 正T ${fmtNum(m.t_profit_total ?? 0)}元`;
+    const realizedPart =
+      m.realized_swing_pnl !== null && m.realized_swing_pnl !== undefined && Number(m.realized_swing_pnl) !== 0
+        ? ` · 已兑现 ${fmtSignedRmb(m.realized_swing_pnl)}`
+        : "";
+    const winPart =
+      m.win_rate_pct !== null && m.win_rate_pct !== undefined
+        ? ` · 胜率 ${fmtNum(m.win_rate_pct, 0)}%`
+        : "";
+    document.getElementById("kpi-breakdown").textContent = `最大回撤 ${fmtNum(m.max_drawdown_pct ?? 0)}%${realizedPart}${winPart} · 正T ${fmtNum(m.t_profit_total ?? 0)}元`;
 
     renderNavChart(navHistory.records || []);
 
@@ -2128,7 +2156,10 @@
                 <td class="py-2 px-2 text-[#1F2329]">${escapeHtml(t.name)} <span class="text-[#86909C]">${escapeHtml(t.code)}</span></td>
                 <td class="py-2 px-2 text-right tabular-nums text-[#4E5969]">${qtyInfo}</td>
                 <td class="py-2 px-2 text-right tabular-nums text-[#86909C]">${fmtNum(t.fee)}</td>
-                <td class="py-2 px-2 text-right tabular-nums font-semibold ${aShareColor(t.net_cash_flow)}">${t.net_cash_flow >= 0 ? "+" : ""}${fmtNum(t.net_cash_flow)}</td>
+                <td class="py-2 px-2 text-right tabular-nums font-semibold ${aShareColor(t.net_cash_flow)}">
+                  <div>${t.net_cash_flow >= 0 ? "+" : ""}${fmtNum(t.net_cash_flow)}</div>
+                  ${Number(t.realized_pnl || 0) !== 0 ? `<div class="text-[10px] font-bold">净盈 ${fmtSignedRmb(t.realized_pnl)}</div>` : ""}
+                </td>
                 <td class="py-2 px-2 text-[#4E5969]">${escapeHtml(t.note || "-")}</td>
                 <td class="py-2 px-2 text-right">${badge}</td>
               </tr>`;
@@ -2451,7 +2482,7 @@
   }
 
   async function init() {
-    // Clear legacy v1/v2/v3 cached overrides so cloud baseline refreshes cleanly on reload
+    // Clear legacy v1/v2/v3/v4 cached overrides so cloud baseline refreshes cleanly on reload
     [
       "yiyao2_packet_override_v1",
       "yiyao2_tdx_overrides_v1",
@@ -2463,6 +2494,10 @@
       "yiyao2_packet_override_v3",
       "yiyao2_tdx_overrides_v3",
       "yiyao2_local_sim_ledger_v3",
+      "yiyao2_packet_override_v4",
+      "yiyao2_tdx_overrides_v4",
+      "yiyao2_local_sim_ledger_v4",
+      "yiyao2_fundflow_cache_v4",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
