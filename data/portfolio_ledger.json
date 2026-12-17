@@ -6,7 +6,7 @@
   "initial_total_assets": 30253.48,
   "net_contributed_capital": 30253.48,
   "fund_total_shares": 30253.48,
-  "last_nav": 1.011893,
+  "last_nav": 1.004786,
   "cash": 12433.27,
   "available_cash": 12432.27,
   "frozen_cash": 0.0,
@@ -20,7 +20,7 @@
       "sellable_note": "竞价20.50(+0.89%)抢筹高开 · 单票33.19%先降仓",
       "bought_today_shares": 0,
       "avg_cost": 20.512,
-      "last_price": 20.32,
+      "last_price": 19.93,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     },
@@ -33,7 +33,7 @@
       "sellable_note": "竞价16.00(-0.25%)极缩量仅66.5万 · 获利93.4%",
       "bought_today_shares": 0,
       "avg_cost": 15.394,
-      "last_price": 16.04,
+      "last_price": 16.0,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 85.5
     }
