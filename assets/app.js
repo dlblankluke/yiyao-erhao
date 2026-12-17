@@ -2,16 +2,16 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-17-v10";
+  const APP_CACHE_VERSION = "2026-12-17-v11";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v10";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v10";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v10";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v10";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v11";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v11";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v11";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v11";
 
   let navChart = null;
   let cachedState = null;
@@ -1387,9 +1387,9 @@
       matrixMap[r.code] = r;
     });
     const listBox = document.getElementById("core-pool-list");
-    const baseOrder = ["603456", "002119", "600901", "603027", "600821", "600258", "002931", "601939"];
+    const baseOrder = ["603456", "002119", "600901", "002685", "603027", "600821", "600258"];
     const extraCodes = Object.keys(config.stocks || {}).filter((c) => !baseOrder.includes(c));
-    const coreOrder = [...baseOrder, ...extraCodes];
+    const coreOrder = [...baseOrder, ...extraCodes].filter((c) => !config.stocks?.[c]?.hide_in_core_pool);
 
     const dirMap = {};
     if (st.pharma) {
@@ -2066,7 +2066,7 @@
     }
 
     // 4. 底部折叠区：通达信三指标明细（默认收起）
-    const stockKeys = Object.keys(stocks);
+    const stockKeys = Object.keys(stocks).filter((c) => !stocks[c]?.hide_in_core_pool && !stocks[c]?.hide_in_tdx_collapse);
     const collapseTitle = document.getElementById("tdx-collapse-title");
     const collapseBody = document.getElementById("tdx-collapse-body");
     if (collapseTitle) {
@@ -2565,7 +2565,8 @@
       const isHidden = body.classList.toggle("hidden");
       if (chev) chev.textContent = isHidden ? "▾" : "▴";
       if (title && cachedState) {
-        const cnt = Object.keys(cachedState.config?.stocks || {}).length;
+        const stks = cachedState.config?.stocks || {};
+        const cnt = Object.keys(stks).filter((c) => !stks[c]?.hide_in_core_pool && !stks[c]?.hide_in_tdx_collapse).length;
         title.textContent = `${isHidden ? "展开" : "收起"}通达信三指标明细 (${cnt}只)`;
       }
     });
@@ -2681,6 +2682,10 @@
       "yiyao2_tdx_overrides_v9",
       "yiyao2_local_sim_ledger_v9",
       "yiyao2_fundflow_cache_v9",
+      "yiyao2_packet_override_v10",
+      "yiyao2_tdx_overrides_v10",
+      "yiyao2_local_sim_ledger_v10",
+      "yiyao2_fundflow_cache_v10",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
