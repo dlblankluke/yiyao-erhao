@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sheet, Button } from "glisse";
 
@@ -30,31 +30,206 @@ function triggerNativeTab(bridgeId, attrName, value) {
 }
 
 function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = "main" }) {
+  const railRef = useRef(null);
+  const dragMetaRef = useRef({
+    down: false,
+    dragging: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    initialPillX: 4,
+    currentX: 4,
+    lastX: 0,
+    lastTime: 0,
+    velocity: 0,
+    pillW: 0,
+    minX: 4,
+    maxX: 4,
+    suppressClickUntil: 0,
+  });
+
+  const [isPressing, setIsPressing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [lensScaleX, setLensScaleX] = useState(1.06);
+  const [previewIndex, setPreviewIndex] = useState(null);
+
   const activeIndex = Math.max(
     0,
     items.findIndex((it) => it.value === value)
   );
+  const highlightedIndex = isDragging && previewIndex !== null ? previewIndex : activeIndex;
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const railEl = railRef.current;
+    if (!railEl || railEl.clientWidth <= 16) return;
+
+    const rect = railEl.getBoundingClientRect();
+    const innerW = railEl.clientWidth - 8;
+    const pillW = innerW / items.length;
+    const minX = 4;
+    const maxX = Math.max(minX, railEl.clientWidth - pillW - 4);
+    const activePillX = minX + activeIndex * pillW;
+    const localX = e.clientX - rect.left - railEl.clientLeft;
+    const onActivePill = localX >= activePillX && localX <= activePillX + pillW;
+    const initialPillX = onActivePill
+      ? activePillX
+      : Math.max(minX, Math.min(maxX, localX - pillW / 2));
+
+    dragMetaRef.current = {
+      ...dragMetaRef.current,
+      down: true,
+      dragging: false,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      initialPillX,
+      currentX: initialPillX,
+      lastX: e.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+      pillW,
+      minX,
+      maxX,
+    };
+
+    setIsPressing(true);
+    setLensScaleX(1.06);
+  };
+
+  const handlePointerMove = (e) => {
+    const meta = dragMetaRef.current;
+    if (!meta.down || e.pointerId !== meta.pointerId) return;
+
+    const dx = e.clientX - meta.startX;
+    const dy = e.clientY - meta.startY;
+    const railEl = railRef.current;
+
+    if (!meta.dragging) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+        meta.down = false;
+        setIsPressing(false);
+        return;
+      }
+      if (Math.abs(dx) > 4 && Math.abs(dx) > Math.abs(dy)) {
+        meta.dragging = true;
+        setIsDragging(true);
+        try {
+          railEl?.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      } else {
+        return;
+      }
+    }
+
+    const now = performance.now();
+    const dt = Math.max(1, now - meta.lastTime);
+    const vx = (e.clientX - meta.lastX) / dt;
+    meta.velocity = vx;
+    meta.lastX = e.clientX;
+    meta.lastTime = now;
+
+    const nextX = Math.max(meta.minX, Math.min(meta.maxX, meta.initialPillX + dx));
+    meta.currentX = nextX;
+
+    const relX = nextX - meta.minX;
+    const nextIdx =
+      meta.pillW > 0
+        ? Math.max(0, Math.min(items.length - 1, Math.round(relX / meta.pillW)))
+        : activeIndex;
+
+    setDragX(relX);
+    setLensScaleX(Number((1.06 + Math.min(0.04, Math.abs(vx) * 0.03)).toFixed(3)));
+    setPreviewIndex(nextIdx);
+  };
+
+  const finishPointer = (e) => {
+    const meta = dragMetaRef.current;
+    if (!meta.down) return;
+    if (e && meta.pointerId !== null && e.pointerId !== meta.pointerId) return;
+
+    const wasDragging = meta.dragging;
+    const pid = meta.pointerId;
+    meta.down = false;
+    meta.dragging = false;
+    meta.pointerId = null;
+
+    const railEl = railRef.current;
+    try {
+      if (pid !== null && railEl?.hasPointerCapture?.(pid)) {
+        railEl.releasePointerCapture(pid);
+      }
+    } catch (_) {}
+
+    if (wasDragging && meta.pillW > 0) {
+      const projected = Math.max(
+        meta.minX,
+        Math.min(meta.maxX, meta.currentX + meta.velocity * 75)
+      );
+      const targetIdx = Math.max(
+        0,
+        Math.min(items.length - 1, Math.round((projected - meta.minX) / meta.pillW))
+      );
+      meta.suppressClickUntil = Date.now() + 260;
+
+      setIsDragging(false);
+      setIsPressing(false);
+      setPreviewIndex(null);
+
+      const targetItem = items[targetIdx];
+      if (targetItem && targetItem.value !== value) {
+        onValueChange(targetItem.value);
+      }
+      return;
+    }
+
+    setIsDragging(false);
+    setIsPressing(false);
+    setPreviewIndex(null);
+  };
 
   return (
     <div
+      ref={railRef}
       role="tablist"
       aria-label={ariaLabel}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishPointer}
+      onPointerCancel={finishPointer}
       className={`clean-seg-rail ${size === "sub" ? "clean-seg-rail--sub" : "clean-seg-rail--main"}`}
       style={{
         "--seg-count": items.length,
         "--seg-idx": activeIndex,
       }}
     >
-      <span className="clean-seg-indicator" aria-hidden="true" />
-      {items.map((item) => {
-        const isActive = item.value === value;
+      <span
+        className={`clean-seg-indicator ${isDragging ? "is-dragging" : ""} ${
+          isPressing ? "is-pressing" : ""
+        }`}
+        style={
+          isDragging
+            ? {
+                "--drag-x": `${dragX.toFixed(2)}px`,
+                "--lens-sx": lensScaleX,
+              }
+            : undefined
+        }
+        aria-hidden="true"
+      />
+      {items.map((item, idx) => {
+        const isActive = idx === highlightedIndex;
         return (
           <button
             key={item.value}
             type="button"
             role="tab"
-            aria-selected={isActive}
-            onClick={() => onValueChange(item.value)}
+            aria-selected={item.value === value}
+            onClick={() => {
+              if (Date.now() < dragMetaRef.current.suppressClickUntil) return;
+              onValueChange(item.value);
+            }}
             className={`clean-seg-btn ${isActive ? "is-active" : ""}`}
           >
             {item.label}
@@ -67,6 +242,15 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
 
 function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
   const [mountNode, setMountNode] = useState(null);
+  const [isPressing, setIsPressing] = useState(false);
+  const swMetaRef = useRef({
+    down: false,
+    pointerId: null,
+    startX: 0,
+    swiped: false,
+    suppressClickUntil: 0,
+  });
+
   const [checked, setChecked] = useState(() => {
     const inp = document.getElementById(inputId);
     return Boolean(inp?.checked);
@@ -94,6 +278,44 @@ function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
     }
   };
 
+  const onSwitchPointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    swMetaRef.current = {
+      ...swMetaRef.current,
+      down: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      swiped: false,
+    };
+    setIsPressing(true);
+  };
+
+  const onSwitchPointerMove = (e) => {
+    const meta = swMetaRef.current;
+    if (!meta.down || e.pointerId !== meta.pointerId) return;
+    const dx = e.clientX - meta.startX;
+    if (Math.abs(dx) >= 10) {
+      meta.swiped = true;
+      const desired = dx > 0;
+      if (desired !== checked) {
+        handleCheckedChange(desired);
+      }
+    }
+  };
+
+  const onSwitchPointerEnd = (e) => {
+    const meta = swMetaRef.current;
+    if (!meta.down) return;
+    if (e && meta.pointerId !== null && e.pointerId !== meta.pointerId) return;
+    if (meta.swiped) {
+      meta.suppressClickUntil = Date.now() + 240;
+    }
+    meta.down = false;
+    meta.pointerId = null;
+    meta.swiped = false;
+    setIsPressing(false);
+  };
+
   if (!mountNode) return null;
 
   return createPortal(
@@ -103,8 +325,18 @@ function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
         role="switch"
         aria-checked={checked}
         aria-label={ariaLabel}
-        onClick={() => handleCheckedChange(!checked)}
-        className={`ios-switch ${checked ? "is-on" : ""}`}
+        onPointerDown={onSwitchPointerDown}
+        onPointerMove={onSwitchPointerMove}
+        onPointerUp={onSwitchPointerEnd}
+        onPointerCancel={onSwitchPointerEnd}
+        onPointerLeave={() => {
+          if (!swMetaRef.current.down) setIsPressing(false);
+        }}
+        onClick={() => {
+          if (Date.now() < swMetaRef.current.suppressClickUntil) return;
+          handleCheckedChange(!checked);
+        }}
+        className={`ios-switch ${checked ? "is-on" : ""} ${isPressing ? "is-pressing" : ""}`}
       >
         <span className="ios-switch-thumb" aria-hidden="true" />
       </button>
