@@ -121,10 +121,91 @@ function NativeButtonBridge({ mountId, buttonId, defaultLabel, material = "clear
   );
 }
 
+function NativeRefreshButtonBridge({ mountId, buttonId }) {
+  const [mountNode, setMountNode] = useState(null);
+  const [btnState, setBtnState] = useState({ label: "刷新", disabled: false });
+  const [rotatePulse, setRotatePulse] = useState(false);
+
+  useEffect(() => {
+    const node = document.getElementById(mountId);
+    setMountNode(node);
+
+    const nativeBtn = document.getElementById(buttonId);
+    if (!nativeBtn) return undefined;
+
+    const syncBtn = () => {
+      setBtnState({
+        label: (nativeBtn.textContent || "刷新").trim() || "刷新",
+        disabled: Boolean(nativeBtn.disabled),
+      });
+    };
+    syncBtn();
+
+    const obs = new MutationObserver(syncBtn);
+    obs.observe(nativeBtn, {
+      attributes: true,
+      attributeFilter: ["disabled", "class"],
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    return () => obs.disconnect();
+  }, [mountId, buttonId]);
+
+  useEffect(() => {
+    if (!rotatePulse) return undefined;
+    const t = setTimeout(() => setRotatePulse(false), 380);
+    return () => clearTimeout(t);
+  }, [rotatePulse]);
+
+  if (!mountNode) return null;
+
+  const refreshIcon = (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`refresh-svg-icon shrink-0 ${rotatePulse ? "is-rotated" : ""} ${
+        btnState.disabled ? "is-spinning" : ""
+      }`}
+    >
+      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+      <path d="M16 16h5v5" />
+    </svg>
+  );
+
+  return createPortal(
+    <GlassButton
+      material="clear"
+      size="sm"
+      disabled={btnState.disabled}
+      icon={refreshIcon}
+      iconPosition="start"
+      className="refresh-glass-btn h-7 px-2.5 text-[11px] text-[#3F3F46] border border-black/10 bg-white/90"
+      onClick={() => {
+        setRotatePulse(true);
+        document.getElementById(buttonId)?.click();
+      }}
+    >
+      {btnState.label}
+    </GlassButton>,
+    mountNode
+  );
+}
+
 export default function GlisseBridgeApp() {
   const [mainMount, setMainMount] = useState(null);
   const [dMount, setDMount] = useState(null);
   const [sheetMount, setSheetMount] = useState(null);
+  const [quickImportMount, setQuickImportMount] = useState(null);
 
   const [activeMainTab, setActiveMainTab] = useState("tab-a");
   const [activeLedgerTab, setActiveLedgerTab] = useState("nav");
@@ -135,6 +216,7 @@ export default function GlisseBridgeApp() {
   // 1. 顶部 4 模块分段导航与原生隐藏桥双向同步
   useEffect(() => {
     setMainMount(document.getElementById("glisse-main-tabbar-root"));
+    setQuickImportMount(document.getElementById("glisse-quick-import-root"));
 
     const bridge = document.getElementById("main-tab-native-bridge");
     const syncMain = () => {
@@ -228,9 +310,25 @@ export default function GlisseBridgeApp() {
     };
   }, []);
 
-  // 4. 吸顶 Header 状态 & 盘面 Live 活力橘橙胶囊联动
+  // 4. 固定顶栏高度实时同步 (--app-header-h) + 滚动状态 + 盘面 Live 胶囊联动
   useEffect(() => {
     const headerEl = document.getElementById("app-header");
+    const syncHeaderHeight = () => {
+      if (!headerEl) return;
+      const h = Math.ceil(headerEl.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty("--app-header-h", `${h}px`);
+      }
+    };
+    syncHeaderHeight();
+
+    let headerRo = null;
+    if (headerEl && typeof ResizeObserver !== "undefined") {
+      headerRo = new ResizeObserver(syncHeaderHeight);
+      headerRo.observe(headerEl);
+    }
+    window.addEventListener("resize", syncHeaderHeight, { passive: true });
+
     const syncScroll = () => {
       if (!headerEl) return;
       headerEl.classList.toggle("is-scrolled", window.scrollY > 8);
@@ -255,6 +353,8 @@ export default function GlisseBridgeApp() {
     });
 
     return () => {
+      headerRo?.disconnect();
+      window.removeEventListener("resize", syncHeaderHeight);
       window.removeEventListener("scroll", syncScroll);
       badgeObs?.disconnect();
     };
@@ -315,13 +415,38 @@ export default function GlisseBridgeApp() {
         color="#22C55E"
       />
 
-      <NativeButtonBridge
+      <NativeRefreshButtonBridge
         mountId="glisse-refresh-btn-root"
         buttonId="refresh-btn"
-        defaultLabel="刷新"
-        material="clear"
-        className="h-7 px-3 text-xs text-[#0A0A0A] border border-black/10 bg-white/80"
       />
+
+      {quickImportMount &&
+        createPortal(
+          <button
+            type="button"
+            title="导入策略文本包"
+            aria-label="导入策略文本包"
+            onClick={() => document.getElementById("open-packet-modal-btn")?.click()}
+            className="w-7 h-7 rounded-[8px] border border-black/[0.12] bg-white text-[#3F3F46] hover:bg-[#F4F4F5] active:scale-95 transition inline-flex items-center justify-center shrink-0 cursor-pointer"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="5" y1="7" x2="19" y2="7" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <line x1="5" y1="17" x2="14" y2="17" />
+            </svg>
+          </button>,
+          quickImportMount
+        )}
 
       {activeMainTab === "tab-c" && (
         <NativeButtonBridge

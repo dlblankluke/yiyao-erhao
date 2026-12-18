@@ -9,6 +9,7 @@
   --accent-blue: #1D63FF;
   --live-orange: #FF5500;
   --switch-green: #22C55E;
+  --app-header-h: 118px;
 }
 
 /* ==================== 一、极简工业风画布 (#FAFAFA, 零极光零露白) ==================== */
@@ -18,6 +19,7 @@ html {
   background: #FAFAFA;
   min-height: 100%;
   color: #0A0A0A;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -27,6 +29,7 @@ body {
   min-height: 100dvh;
   margin: 0;
   color: #0A0A0A;
+  overflow-x: clip;
 }
 
 #glisse-react-root,
@@ -34,20 +37,121 @@ body {
   background: transparent !important;
 }
 
-#app-shell {
+/* ==================== 二、贯通建筑蓝图竖线 + 交叉点空心圆角小方锚点 ==================== */
+.blueprint-frame {
+  margin-left: 10px;
+  margin-right: 10px;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  padding-left: 10px;
+  padding-right: 10px;
   position: relative;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+@media (min-width: 1044px) {
+  .blueprint-frame {
+    max-width: 1024px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+#app-shell {
   z-index: 1;
   background: transparent !important;
-  overflow-x: clip;
 }
 
 .app-shell-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: calc(var(--app-header-h, 118px) + 10px);
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
 }
 
-/* ==================== 二、吸顶 Header（极简半透白 + 发丝底线） ==================== */
-.liquid-header {
+.draft-node {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #FAFAFA;
+  border: 1px solid #C8C8CE;
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+  box-sizing: border-box;
+}
+
+.blueprint-header-divider {
+  margin-left: -10px;
+  margin-right: -10px;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.draft-node-left {
+  left: -4px;
+  top: -3px;
+}
+
+.draft-node-right {
+  right: -4px;
+  top: -3px;
+}
+
+.draft-node-bl {
+  left: -4px;
+  bottom: -4px;
+}
+
+.draft-node-br {
+  right: -4px;
+  bottom: -4px;
+}
+
+.blueprint-band {
+  position: relative;
+  margin-left: -10px;
+  margin-right: -10px;
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.tab-panel > .blueprint-band:first-child {
+  padding-top: 2px;
+}
+
+.blueprint-band::before,
+.blueprint-band::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #FAFAFA;
+  border: 1px solid #C8C8CE;
+  position: absolute;
+  bottom: -4px;
+  pointer-events: none;
+  z-index: 6;
+  box-sizing: border-box;
+}
+
+.blueprint-band::before {
+  left: -4px;
+}
+
+.blueprint-band::after {
+  right: -4px;
+}
+
+/* ==================== 三、固定顶栏（极简半透白 + 发丝底线 + 动态高度防抖） ==================== */
+#app-header.liquid-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top);
   background: rgba(250, 250, 250, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -57,20 +161,9 @@ body {
   box-shadow: none !important;
 }
 
-.liquid-header.is-scrolled {
-  background: rgba(250, 250, 250, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
-  box-shadow: none !important;
-}
-
-.date-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #0A0A0A;
-  display: inline-block;
+#app-header.liquid-header.is-scrolled {
+  background: rgba(250, 250, 250, 0.95);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
 }
 
 .session-pill {
@@ -99,19 +192,41 @@ body {
   background: #F4F4F5;
 }
 
-/* ==================== 三、一级平涂柔灰主卡 (#F1F1F2, 无描边无阴影) ==================== */
+@keyframes spin360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.refresh-svg-icon {
+  transition: transform 0.36s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.refresh-glass-btn:hover .refresh-svg-icon,
+.refresh-svg-icon.is-rotated {
+  transform: rotate(180deg);
+}
+
+.refresh-svg-icon.is-spinning {
+  animation: spin360 0.75s linear infinite;
+}
+
+.header-switch-wrap label span {
+  font-size: 11px !important;
+  color: #3F3F46 !important;
+  font-weight: 500 !important;
+}
+
+/* ==================== 四、一级平涂柔灰主卡 & 模块 B 三层白灰层级 ==================== */
 body .terminal-card,
 body .c-card-normal,
 body .liquid-modal-card,
-body #b-holdings-strip > div,
-body #b-watchlist-grid > div,
 body #tdx-cards > div {
   position: relative;
   background: #F1F1F2 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: none !important;
-  border-radius: 26px !important;
+  border-radius: 24px !important;
   box-shadow: none !important;
 }
 
@@ -121,32 +236,76 @@ body .focus-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(220, 38, 38, 0.14) !important;
-  border-radius: 26px !important;
+  border-radius: 24px !important;
   box-shadow: none !important;
 }
 
-body .c-card-triggered,
-body #b-watchlist-grid > div.border-\[\#168A4C\] {
+body .c-card-triggered {
   position: relative;
   background: #EEF9F2 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(22, 163, 74, 0.18) !important;
-  border-radius: 26px !important;
+  border-radius: 24px !important;
   box-shadow: none !important;
 }
 
-/* ==================== 四、二级纯净白底内嵌块 (#FFFFFF + 1px 发丝边) ==================== */
+/* 模块 B Tier 2：持仓与观察卡片纯白底 + 极细边框 */
+body #b-holdings-strip > div,
+body #b-watchlist-grid > div {
+  position: relative;
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+}
+
+body #b-watchlist-grid > div.border-\[\#168A4C\] {
+  background: #EEF9F2 !important;
+  border: 1px solid rgba(22, 163, 74, 0.28) !important;
+}
+
+/* 模块 B Tier 3：白卡内嵌子块浅灰底，避免白卡套白卡 */
+body #b-holdings-strip > div > .rounded-xl.bg-white,
+body #b-watchlist-grid > div > .bg-white.rounded-xl {
+  background: #F6F6F7 !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+body #b-holdings-strip > div .grid > div {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+body #b-holdings-strip > div .grid > div.bg-\[\#E6F7ED\] {
+  background: #F0FDF4 !important;
+  border-color: rgba(4, 120, 87, 0.35) !important;
+}
+
+body #b-holdings-strip > div .grid > div.bg-\[\#FDECEC\] {
+  background: #FEF2F2 !important;
+  border-color: rgba(220, 38, 38, 0.35) !important;
+}
+
+body #b-holdings-strip > div .grid > div.bg-\[\#F5F5F4\] {
+  background: #EFEFF1 !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+/* ==================== 五、二级纯净白底内嵌块 (#FFFFFF + 1px 发丝边) ==================== */
 body .liquid-subpanel,
 body .metric-box,
 body .kpi-card,
 body #global-cards > div,
 body #market-flow-grid > div,
-body #b-holdings-strip > div > .rounded-xl.bg-white,
-body #b-holdings-strip > div .grid > div,
 body #tdx-cards .rounded-xl,
 body #core-pool-list [id^="core-detail-"],
-body #b-watchlist-grid > div > .bg-white.rounded-xl,
 body #sector-vanes-container .grid > div {
   background: #FFFFFF !important;
   border: 1px solid rgba(0, 0, 0, 0.06) !important;
@@ -187,7 +346,51 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 五、模块 D 紧凑 2×2 Bento ==================== */
+/* ==================== 六、核心作战池三列横排 + 全站圆角状态胶囊 ==================== */
+.core-row-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(92px, max-content);
+  align-items: center;
+  column-gap: 8px;
+  padding: 10px 4px;
+}
+
+.core-price-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.core-badge-col {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.badge-pill,
+.core-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.badge-pill {
+  padding: 2px 9px;
+}
+
+.core-status-pill {
+  padding: 4px 9px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==================== 七、模块 D 紧凑 2×2 Bento & 表格单行不折行 ==================== */
 .d-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -200,7 +403,15 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 六、模块 C 买卖防 3 列内框 ==================== */
+#tab-nav table th,
+#tab-nav table td,
+#tab-trades table th,
+#tab-trades table td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 八、模块 C 买卖防 3 列内框 ==================== */
 .c-box-buy {
   background: #F0FDF4 !important;
   border: 1px solid rgba(4, 120, 87, 0.15) !important;
@@ -257,7 +468,7 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
   box-shadow: none !important;
 }
 
-/* ==================== 七、瑞士级排版、语义色与分隔线 ==================== */
+/* ==================== 九、瑞士级排版、语义色与分隔线 ==================== */
 h1, h2, h3 {
   letter-spacing: -0.02em;
 }
@@ -281,23 +492,6 @@ h1, h2, h3 {
 #core-pool-list.divide-y > :not([hidden]) ~ :not([hidden]),
 .divide-\[\#F1EDE6\] > :not([hidden]) ~ :not([hidden]) {
   border-color: rgba(0, 0, 0, 0.06) !important;
-}
-
-.core-pool-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 74px max-content;
-  align-items: center;
-  column-gap: 8px;
-}
-
-.core-pool-pill {
-  white-space: nowrap !important;
-  max-width: 100%;
-  box-sizing: border-box;
-  font-size: 11px !important;
-  line-height: 1.25 !important;
-  padding: 4px 10px !important;
-  border-radius: 999px !important;
 }
 
 .timeline-event-pill {

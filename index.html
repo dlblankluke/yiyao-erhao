@@ -28,8 +28,8 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v25" />
-  <link rel="stylesheet" href="assets/style.css?v=20261221v25" />
+  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v26" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v26" />
 </head>
 <body class="bg-[#FAFAFA] text-[#0A0A0A] antialiased min-h-screen selection:bg-[#1D63FF]/15">
 
@@ -42,7 +42,7 @@
     </div>
   </div>
 
-  <!-- 每日策略文本包导入原生桥接 + Glisse Sheet 挂载点 -->
+  <!-- 每日策略文本包导入原生桥接 + 抽屉挂载点 -->
   <div class="hidden" aria-hidden="true">
     <div id="packet-import-modal" class="hidden">
       <button id="packet-import-close" type="button">关闭</button>
@@ -57,256 +57,364 @@
   <div id="glisse-sheet-root"></div>
   <div id="glisse-react-root"></div>
 
-  <!-- 主界面 -->
-  <div id="app-shell" class="app-shell-safe max-w-7xl mx-auto px-3 sm:px-6">
-
-    <!-- 吸顶极简工业风 Header + WebGL2 液态玻璃分段导航 -->
-    <header id="app-header" class="liquid-header sticky top-0 z-30 -mx-3 sm:-mx-6 px-3 sm:px-6 pt-2.5 pb-2 mb-3">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pb-1.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-xs font-bold">医药二号</span>
-          <h1 class="text-base sm:text-lg font-bold text-[#0A0A0A] tracking-tight">哑铃策略终端</h1>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A0A0A] ml-0.5">
-            <span class="date-dot"></span>
-            <span id="trading-date">--</span>
-          </span>
-          <span id="session-badge" class="session-pill px-2.5 py-0.5 text-[11px] font-semibold">--</span>
+  <!-- 固定蓝图顶栏（与下方 #app-shell 共享 .blueprint-frame 竖线对齐） -->
+  <header id="app-header" class="liquid-header fixed top-0 left-0 right-0 z-40">
+    <div class="blueprint-frame blueprint-header-inner">
+      <!-- 行 1：品牌轻重字重排版 + 单色线性工具按钮 -->
+      <div class="flex items-center justify-between gap-2 pt-2 pb-1">
+        <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold shrink-0">医药二号</span>
+          <h1 class="text-[15px] sm:text-base leading-none whitespace-nowrap">
+            <span class="font-light tracking-tight text-[#18181B]">哑铃</span><span class="font-bold tracking-tight text-[#0A0A0A]">策略终端</span>
+          </h1>
+          <span id="trading-date" class="text-[11px] font-normal text-[#71717A] tabular-nums font-mono ml-0.5">--</span>
+          <span id="session-badge" class="session-pill px-2 py-0.5 text-[10px] font-semibold">--</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-[#6E6E73]">
-          <span class="inline-flex items-center gap-1.5">
-            <span id="live-dot" class="hidden w-2 h-2 rounded-full bg-[#22C55E] animate-pulse"></span>
-            <span>刷新 <strong id="updated-at" class="text-[#0A0A0A]">同步最新行情...</strong></span>
-          </span>
-          <div class="inline-flex items-center gap-1.5 text-xs text-[#0A0A0A]" title="盘中每10秒自动拉取腾讯实时行情">
-            <input id="live-auto-toggle" type="checkbox" checked class="sr-only" />
-            <span id="glisse-switch-live-root" class="inline-flex items-center"></span>
-          </div>
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="refresh-btn" type="button" class="hidden" aria-hidden="true">刷新</button>
           <span id="glisse-refresh-btn-root" class="inline-flex items-center"></span>
+          <span id="glisse-quick-import-root" class="inline-flex items-center"></span>
         </div>
       </div>
 
-      <!-- 顶部单排四模块 Glisse TabBar（配合隐藏原生桥接按钮零侵入 app.js） -->
+      <!-- 副行：紧凑刷新时间戳 + 信号图标 + 实时10s 开关 -->
+      <div class="flex items-center justify-between gap-2 pb-1.5 text-[11px] text-[#71717A]">
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums min-w-0 truncate">
+          <span id="live-dot" class="hidden w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse shrink-0"></span>
+          <span>刷新 <strong id="updated-at" class="font-medium text-[#3F3F46]">同步最新行情...</strong></span>
+        </span>
+        <div class="header-switch-wrap inline-flex items-center gap-1.5 shrink-0" title="盘中每10秒自动拉取腾讯实时行情">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+            <path d="M2 12h3l2.5-6 4 12 3-8 2 2h5.5" />
+          </svg>
+          <input id="live-auto-toggle" type="checkbox" checked class="sr-only" />
+          <span id="glisse-switch-live-root" class="inline-flex items-center"></span>
+        </div>
+      </div>
+
+      <!-- 品牌行与 Tabs 间横向蓝图发丝线 + 左右交叉锚点 -->
+      <div class="blueprint-header-divider" aria-hidden="true">
+        <span class="draft-node draft-node-left"></span>
+        <span class="draft-node draft-node-right"></span>
+      </div>
+
+      <!-- 行 2：顶部四模块 WebGL2 液态玻璃分段导航 -->
       <div id="main-tab-native-bridge" class="hidden" aria-hidden="true">
         <button data-main-tab="tab-a" class="main-tab-btn active-main-tab"><span class="tab-title">竞价定调</span></button>
         <button data-main-tab="tab-b" class="main-tab-btn"><span class="tab-title">账户持仓</span></button>
         <button data-main-tab="tab-c" class="main-tab-btn"><span class="tab-title">每日策略</span></button>
         <button data-main-tab="tab-d" class="main-tab-btn"><span class="tab-title">净值纪律</span></button>
       </div>
-      <div id="glisse-main-tabbar-root" class="w-full flex justify-center py-0.5"></div>
-    </header>
+      <div id="glisse-main-tabbar-root" class="w-full flex justify-center py-1.5"></div>
+
+      <!-- 顶栏最底边左右交汇锚点 -->
+      <span class="draft-node draft-node-bl" aria-hidden="true"></span>
+      <span class="draft-node draft-node-br" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <!-- 主界面（贯通建筑蓝图竖框） -->
+  <div id="app-shell" class="app-shell-safe blueprint-frame">
 
     <!-- =========================================================
          模块 A：09:25 盘前竞价、外围宏观、核心五股盘口信号与早盘纪律
          ========================================================= -->
-    <section id="panel-tab-a" class="tab-panel space-y-3 pt-0.5">
+    <section id="panel-tab-a" class="tab-panel">
       <!-- 外围 & 事件倒计时 -->
-      <div class="terminal-card p-2.5 sm:p-3 space-y-1.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-          <div class="text-xs font-bold text-[#1F2329]">外围隔夜温度与早盘情绪定调</div>
-          <p id="sentiment-reason" class="text-[11px] sm:text-xs text-[#4E5969]">--</p>
+      <div class="blueprint-band">
+        <div class="terminal-card p-2.5 sm:p-3 space-y-1.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div class="text-xs font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M2.5 12h19" />
+                <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19" />
+              </svg>
+              <span>外围隔夜温度与早盘情绪定调</span>
+            </div>
+            <p id="sentiment-reason" class="text-[11px] sm:text-xs text-[#4E5969]">--</p>
+          </div>
+          <div id="global-cards" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5"></div>
+          <div id="events-strip" class="flex flex-wrap gap-1.5"></div>
         </div>
-        <div id="global-cards" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5"></div>
-        <div id="events-strip" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- A股全市场资金流向（沪深实时） -->
-      <div id="market-flow-card" class="terminal-card px-3 py-2">
-        <div class="flex items-center justify-between gap-2 text-[11px] leading-tight">
-          <span class="font-bold text-[#1F2329]">A股全市场资金流向（沪深实时）</span>
-          <span id="market-flow-meta" class="text-[#86909C] tabular-nums">--</span>
+      <div class="blueprint-band">
+        <div id="market-flow-card" class="terminal-card px-3 py-2">
+          <div class="flex items-center justify-between gap-2 text-[11px] leading-tight">
+            <span class="font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <polyline points="22 12 18 12 15 20 9 4 6 12 2 12" />
+              </svg>
+              <span>A股全市场资金流向（沪深实时）</span>
+            </span>
+            <span id="market-flow-meta" class="text-[#86909C] tabular-nums">--</span>
+          </div>
+          <div id="market-flow-grid" class="grid grid-cols-2 gap-x-2 sm:gap-x-4 gap-y-1.5 mt-1.5"></div>
         </div>
-        <div id="market-flow-grid" class="grid grid-cols-2 gap-x-2 sm:gap-x-4 gap-y-1.5 mt-1.5"></div>
       </div>
 
       <!-- 上半区：核心作战池（严格 3 列 Grid 紧凑列表，防右侧胶囊溢出） -->
-      <div class="terminal-card p-3 sm:p-4 overflow-hidden box-border">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm sm:text-base font-bold text-[#1F2329]">核心作战池</h2>
-          <span class="text-[11px] text-[#2563EB] font-semibold">点行看剧本 ▾</span>
+      <div class="blueprint-band">
+        <div class="terminal-card p-3 sm:p-4 overflow-hidden box-border">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm sm:text-base font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <line x1="22" y1="12" x2="18" y2="12" />
+                <line x1="6" y1="12" x2="2" y2="12" />
+                <line x1="12" y1="6" x2="12" y2="2" />
+                <line x1="12" y1="22" x2="12" y2="18" />
+              </svg>
+              <span>核心作战池</span>
+            </h2>
+            <span class="text-[11px] text-[#2563EB] font-semibold">点行看剧本 ▾</span>
+          </div>
+          <div id="core-pool-list" class="divide-y divide-[#F1EDE6]"></div>
         </div>
-        <div id="core-pool-list" class="divide-y divide-[#F1EDE6]"></div>
       </div>
 
       <!-- 下半区：盘中板块风向标（仅参考·禁追高） -->
-      <div class="terminal-card p-3.5 sm:p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <h3 class="text-sm sm:text-base font-bold text-[#1F2329]">盘中板块风向标</h3>
-            <span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-semibold border border-blue-200/70">仅参考·禁追高</span>
+      <div class="blueprint-band">
+        <div class="terminal-card p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" />
+                  <polygon points="15.5 8.5 13.6 13.6 8.5 15.5 10.4 10.4 15.5 8.5" />
+                </svg>
+                <span>盘中板块风向标</span>
+              </h3>
+              <span class="badge-pill bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-semibold border border-blue-200/70">仅参考·禁追高</span>
+            </div>
           </div>
+          <div id="style-verdict-bar" class="liquid-subpanel px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-1.5">--</div>
+          <div id="sector-vanes-container" class="space-y-3"></div>
         </div>
-        <div id="style-verdict-bar" class="liquid-subpanel px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-1.5">--</div>
-        <div id="sector-vanes-container" class="space-y-3"></div>
       </div>
 
       <!-- 底部参考：长线聪明钱 · 社保风向 -->
-      <div id="social-security-card" class="terminal-card px-3.5 py-3 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <h3 class="text-sm font-bold text-[#1F2329] whitespace-nowrap">社保风向</h3>
-            <span id="ss-period-badge" class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-semibold whitespace-nowrap border border-blue-200/70">2026Q3 增配+3.91%</span>
+      <div class="blueprint-band">
+        <div id="social-security-card" class="terminal-card px-3.5 py-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="text-sm font-bold text-[#1F2329] whitespace-nowrap inline-flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                  <path d="M12 2.5l7.5 3.2v5.8c0 4.9-3.2 8.9-7.5 10.2-4.3-1.3-7.5-5.3-7.5-10.2V5.7L12 2.5z" />
+                </svg>
+                <span>社保风向</span>
+              </h3>
+              <span id="ss-period-badge" class="badge-pill bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-semibold whitespace-nowrap border border-blue-200/70">2026Q3 增配+3.91%</span>
+            </div>
+            <div id="ss-live-quote" class="flex items-center gap-1.5 text-[11px] tabular-nums whitespace-nowrap">--</div>
           </div>
-          <div id="ss-live-quote" class="flex items-center gap-1.5 text-[11px] tabular-nums whitespace-nowrap">--</div>
-        </div>
-        <div class="space-y-1.5 text-[11px]">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span class="text-[#86909C] shrink-0 whitespace-nowrap">稳健底仓：</span>
-            <div id="ss-base-row" class="flex items-center gap-1.5 flex-wrap"></div>
+          <div class="space-y-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span class="text-[#86909C] shrink-0 whitespace-nowrap">稳健底仓：</span>
+              <div id="ss-base-row" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span class="text-[#86909C] shrink-0 whitespace-nowrap">新进增持：</span>
+              <div id="ss-add-row" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span class="text-[#86909C] shrink-0 whitespace-nowrap">新进增持：</span>
-            <div id="ss-add-row" class="flex items-center gap-1.5 flex-wrap"></div>
+          <div class="liquid-subpanel px-2.5 py-1.5 text-[11px] text-[#4E5969]">
+            <span class="text-[#86909C]">池内社保背书：</span><strong id="ss-pool-endorse" class="text-[#1F2329] font-semibold">--</strong>
           </div>
+          <div id="ss-footnote" class="text-[10px] text-[#86909C] leading-snug">--</div>
         </div>
-        <div class="liquid-subpanel px-2.5 py-1.5 text-[11px] text-[#4E5969]">
-          <span class="text-[#86909C]">池内社保背书：</span><strong id="ss-pool-endorse" class="text-[#1F2329] font-semibold">--</strong>
-        </div>
-        <div id="ss-footnote" class="text-[10px] text-[#86909C] leading-snug">--</div>
       </div>
 
       <!-- 可折叠早盘资讯与公告 -->
-      <div class="terminal-card overflow-hidden">
-        <button id="toggle-news-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-white/40 transition">
-          <span class="text-xs sm:text-sm font-bold text-[#1F2329]">早盘重磅政策快讯 &amp; 核心池个股公告</span>
-          <span id="news-chevron" class="text-xs font-semibold text-[#2563EB]">展开全文 ▾</span>
-        </button>
-        <div id="news-collapse" class="hidden border-t border-white/60 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div>
-            <div class="text-xs font-bold text-[#2563EB] mb-2">7×24 政策与宏观焦点</div>
-            <div id="news-list" class="space-y-2 text-xs max-h-48 overflow-y-auto pr-1"></div>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-[#1D4ED8] mb-2">核心池个股公告预警</div>
-            <div id="ann-list" class="space-y-2 text-xs max-h-48 overflow-y-auto pr-1"></div>
+      <div class="blueprint-band">
+        <div class="terminal-card overflow-hidden">
+          <button id="toggle-news-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-white/40 transition">
+            <span class="text-xs sm:text-sm font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span>早盘重磅政策快讯 &amp; 核心池个股公告</span>
+            </span>
+            <span id="news-chevron" class="text-xs font-semibold text-[#2563EB]">展开全文 ▾</span>
+          </button>
+          <div id="news-collapse" class="hidden border-t border-black/[0.06] p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <div class="text-xs font-bold text-[#2563EB] mb-2">7×24 政策与宏观焦点</div>
+              <div id="news-list" class="space-y-2 text-xs max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-[#1D4ED8] mb-2">核心池个股公告预警</div>
+              <div id="ann-list" class="space-y-2 text-xs max-h-48 overflow-y-auto pr-1"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 置顶早盘执行纪律（参考图珊瑚红线边框重点卡） -->
-      <div class="focus-card p-4">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="px-2 py-0.5 rounded bg-[#FDECEC] text-[#D9383A] text-[11px] font-bold">早盘执行纪律</span>
-          <span class="text-xs font-bold text-[#1F2329]">09:25 强制校验底线（严禁突破）</span>
+      <!-- 置顶早盘执行纪律（淡珊瑚红边框重点卡） -->
+      <div class="blueprint-band">
+        <div class="focus-card p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="badge-pill bg-[#FDECEC] text-[#D9383A] text-[11px] font-bold">早盘执行纪律</span>
+            <span class="text-xs font-bold text-[#1F2329]">09:25 强制校验底线（严禁突破）</span>
+          </div>
+          <ul id="discipline-bar" class="space-y-1.5 text-xs text-[#4E5969] list-disc list-inside"></ul>
         </div>
-        <ul id="discipline-bar" class="space-y-1.5 text-xs text-[#4E5969] list-disc list-inside"></ul>
       </div>
     </section>
 
     <!-- =========================================================
          模块 B：账户持仓（实时资产、70%红线、当前持仓与重点观察）
          ========================================================= -->
-    <section id="panel-tab-b" class="tab-panel hidden space-y-4">
+    <section id="panel-tab-b" class="tab-panel hidden">
       <!-- 账户实时资产 + 70% 仓位红线 + 当前持仓（内置次日/当日策略） -->
-      <div class="terminal-card p-4 sm:p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-[#1F2329]">账户实时资产与 70% 仓位红线</h2>
-          <span id="redline-status" class="badge-pill">--</span>
-        </div>
+      <div class="blueprint-band">
+        <div class="terminal-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                <path d="M21 12H15a2 2 0 0 0 0 4h6v-4z" />
+              </svg>
+              <span>账户实时资产与 70% 仓位红线</span>
+            </h2>
+            <span id="redline-status" class="badge-pill">--</span>
+          </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="metric-box">
-            <div class="metric-label">实时总资产</div>
-            <div id="b-total-assets" class="metric-value">--</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="metric-box">
+              <div class="metric-label">实时总资产</div>
+              <div id="b-total-assets" class="metric-value">--</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">今日盈亏</div>
+              <div id="b-today-pnl" class="metric-value">--</div>
+              <div id="b-today-pnl-pct" class="mt-0.5"></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">现金总额</div>
+              <div id="b-cash" class="metric-value text-[#2A72D6]">--</div>
+              <div id="b-cash-sub" class="text-[10px] text-[#86909C] mt-0.5 tabular-nums"></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">持仓市值</div>
+              <div id="b-mv" class="metric-value">--</div>
+            </div>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">今日盈亏</div>
-            <div id="b-today-pnl" class="metric-value">--</div>
-            <div id="b-today-pnl-pct" class="mt-0.5"></div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">现金总额</div>
-            <div id="b-cash" class="metric-value text-[#2A72D6]">--</div>
-            <div id="b-cash-sub" class="text-[10px] text-[#86909C] mt-0.5 tabular-nums"></div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">持仓市值</div>
-            <div id="b-mv" class="metric-value">--</div>
-          </div>
-        </div>
 
-        <div class="liquid-subpanel card-aurora-glow p-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 text-[#4E5969]">
-            <span>
-              当前总仓位：<strong id="b-pos-pct" class="text-[#1F2329] text-sm">--%</strong>
-              <span id="b-safe-budget-wrap" class="text-[#2563EB] font-semibold ml-1.5">· 余 <span id="b-safe-budget">--</span> 元</span>
-            </span>
-            <span>警戒 65% · 硬上限 <strong class="text-[#DC2626]">70.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
+          <div class="liquid-subpanel p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 text-[#4E5969]">
+              <span>
+                当前总仓位：<strong id="b-pos-pct" class="text-[#1F2329] text-sm">--%</strong>
+                <span id="b-safe-budget-wrap" class="text-[#2563EB] font-semibold ml-1.5">· 余 <span id="b-safe-budget">--</span> 元</span>
+              </span>
+              <span>警戒 65% · 硬上限 <strong class="text-[#DC2626]">70.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
+            </div>
+            <div class="relative h-3 w-full rounded-full bg-slate-900/10 overflow-hidden">
+              <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]" style="width: 0%"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-[#DC2626]" style="left: 70%;"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 65%;"></div>
+            </div>
+            <div id="b-dumbbell-summary" class="mt-2 text-[11px] text-[#86909C] tabular-nums">--</div>
+            <div class="mt-1 text-[11px] text-[#1D4ED8] font-medium">单票风控：单只标的过夜仓位上限建议控制在 30%-35% 以内</div>
           </div>
-          <div class="relative h-3 w-full rounded-full bg-slate-900/10 overflow-hidden">
-            <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]" style="width: 0%"></div>
-            <div class="absolute top-0 bottom-0 w-0.5 bg-[#DC2626]" style="left: 70%;"></div>
-            <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 65%;"></div>
-          </div>
-          <div id="b-dumbbell-summary" class="mt-2 text-[11px] text-[#86909C] tabular-nums">--</div>
-          <div class="mt-1 text-[11px] text-[#1D4ED8] font-medium">单票风控：单只标的过夜仓位上限建议控制在 30%-35% 以内</div>
-        </div>
 
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="text-xs font-bold text-[#1F2329]">当前持仓 &amp; 内嵌交易策略</span>
-            <span class="text-[11px] text-[#86909C]">实时价触达区间自动高亮「⚡已触达」· T+1 老仓自动校验</span>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-bold text-[#1F2329]">当前持仓 &amp; 内嵌交易策略</span>
+              <span class="text-[11px] text-[#86909C]">实时价触达区间自动高亮「⚡已触达」· T+1 老仓自动校验</span>
+            </div>
+            <div id="b-holdings-strip" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs"></div>
           </div>
-          <div id="b-holdings-strip" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs"></div>
         </div>
       </div>
 
       <!-- 重点观察个股（待伏击） -->
-      <div class="terminal-card p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold text-[#1F2329]">重点观察个股（待伏击）</h3>
-            <p class="text-[11px] text-[#86909C]">空仓跟踪买点偏离度，自动联动距 70% 红线剩余预算校验</p>
+      <div class="blueprint-band">
+        <div class="terminal-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span>重点观察个股（待伏击）</span>
+              </h3>
+              <p class="text-[11px] text-[#86909C]">空仓跟踪买点偏离度，自动联动距 70% 红线剩余预算校验</p>
+            </div>
+            <span id="b-watchlist-budget-hint" class="badge-pill bg-[#EFF6FF] text-[#1D4ED8] text-[11px] font-semibold border border-blue-200/70">--</span>
           </div>
-          <span id="b-watchlist-budget-hint" class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-[11px] font-semibold border border-blue-200/70">--</span>
+          <div id="b-watchlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
-        <div id="b-watchlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
 
     <!-- =========================================================
          模块 C：每日策略（一页全览 · 盘中作战清屏版）
          ========================================================= -->
-    <section id="panel-tab-c" class="tab-panel hidden space-y-2.5">
+    <section id="panel-tab-c" class="tab-panel hidden">
       <!-- 顶部极简策略总纲条 -->
-      <div class="terminal-card px-3 py-2.5 space-y-1">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="c-strategy-date" class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
-            <span id="c-position-meta" class="text-[11px] text-[#6E6E73] font-medium tabular-nums truncate">--</span>
+      <div class="blueprint-band">
+        <div class="terminal-card px-3 py-2.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="c-strategy-date" class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
+              <span id="c-position-meta" class="text-[11px] text-[#6E6E73] font-medium tabular-nums truncate">--</span>
+            </div>
+            <button id="open-packet-modal-btn" type="button" class="hidden" aria-hidden="true">导入文本</button>
+            <span id="glisse-import-btn-root" class="inline-flex items-center shrink-0"></span>
           </div>
-          <button id="open-packet-modal-btn" type="button" class="hidden" aria-hidden="true">导入文本</button>
-          <span id="glisse-import-btn-root" class="inline-flex items-center shrink-0"></span>
+          <div id="c-discipline-summary" class="text-[11px] text-[#1D63FF] font-semibold leading-snug">--</div>
         </div>
-        <div id="c-discipline-summary" class="text-[11px] text-[#1D63FF] font-semibold leading-snug">--</div>
       </div>
 
       <!-- 上半区：持仓 · 买卖与做T点 -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between px-0.5">
-          <h2 class="text-xs sm:text-sm font-bold text-[#1F2329]">持仓 · 买卖与做T点</h2>
-          <span class="text-[11px] text-[#86909C]">实时价入区间自动⚡高亮</span>
+      <div class="blueprint-band">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>持仓 · 买卖与做T点</span>
+            </h2>
+            <span class="text-[11px] text-[#86909C]">实时价入区间自动⚡高亮</span>
+          </div>
+          <div id="c-holdings-list" class="space-y-2"></div>
         </div>
-        <div id="c-holdings-list" class="space-y-2"></div>
       </div>
 
       <!-- 下半区：重点观察 · 伏击买点 -->
-      <div class="space-y-1.5 pt-0.5">
-        <div class="flex items-center justify-between gap-2 px-0.5">
-          <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] shrink-0">重点观察 · 伏击买点</h2>
-          <span id="c-watch-budget-hint" class="text-[11px] font-semibold text-[#2563EB] tabular-nums truncate">三选一 · --</span>
+      <div class="blueprint-band">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] shrink-0 inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <circle cx="12" cy="12" r="5" />
+                <circle cx="12" cy="12" r="1.5" />
+              </svg>
+              <span>重点观察 · 伏击买点</span>
+            </h2>
+            <span id="c-watch-budget-hint" class="text-[11px] font-semibold text-[#2563EB] tabular-nums truncate">三选一 · --</span>
+          </div>
+          <div id="c-watchlist-list" class="space-y-2"></div>
         </div>
-        <div id="c-watchlist-list" class="space-y-2"></div>
       </div>
 
       <!-- 底部默认收起：通达信三指标核验明细 -->
-      <div class="terminal-card overflow-hidden">
-        <button id="toggle-tdx-collapse-btn" type="button" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-white/40 transition">
-          <span id="tdx-collapse-title" class="text-xs font-bold text-[#4E5969]">展开通达信三指标明细 (6只)</span>
-          <span id="tdx-collapse-chevron" class="text-xs font-semibold text-[#2563EB]">▾</span>
-        </button>
-        <div id="tdx-collapse-body" class="hidden border-t border-white/60 p-3">
-          <div id="tdx-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div class="blueprint-band">
+        <div class="terminal-card overflow-hidden">
+          <button id="toggle-tdx-collapse-btn" type="button" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-white/40 transition">
+            <span id="tdx-collapse-title" class="text-xs font-bold text-[#4E5969]">展开通达信三指标明细 (6只)</span>
+            <span id="tdx-collapse-chevron" class="text-xs font-semibold text-[#2563EB]">▾</span>
+          </button>
+          <div id="tdx-collapse-body" class="hidden border-t border-black/[0.06] p-3">
+            <div id="tdx-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -314,114 +422,122 @@
     <!-- =========================================================
          模块 D：净值追踪系统（我的实盘 vs 严格执行交易纪律收益对比）
          ========================================================= -->
-    <section id="panel-tab-d" class="tab-panel hidden space-y-3">
-      <div class="terminal-card p-3.5 sm:p-4 space-y-2.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-[#0F172A]">净值追踪 · 实盘 vs 严纪</h2>
-            <p class="text-[11px] text-[#64748B]">2026-12-14 起算（12-11 为 T=0 锚点）</p>
-          </div>
-          <div class="flex flex-wrap gap-3 text-[11px] text-[#475569]">
-            <div class="inline-flex items-center gap-1.5">
-              <input id="toggle-sh-index" type="checkbox" checked class="sr-only" />
-              <span id="glisse-switch-sh-root" class="inline-flex items-center"></span>
+    <section id="panel-tab-d" class="tab-panel hidden">
+      <div class="blueprint-band">
+        <div class="terminal-card p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[#0F172A] inline-flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                  <polyline points="16 7 22 7 22 13" />
+                </svg>
+                <span>净值追踪 · 实盘 vs 严纪</span>
+              </h2>
+              <p class="text-[11px] text-[#64748B]">2026-12-14 起算（12-11 为 T=0 锚点）</p>
             </div>
-            <div class="inline-flex items-center gap-1.5">
-              <input id="toggle-med-index" type="checkbox" class="sr-only" />
-              <span id="glisse-switch-med-root" class="inline-flex items-center"></span>
+            <div class="flex flex-wrap gap-3 text-[11px] text-[#475569]">
+              <div class="inline-flex items-center gap-1.5">
+                <input id="toggle-sh-index" type="checkbox" checked class="sr-only" />
+                <span id="glisse-switch-sh-root" class="inline-flex items-center"></span>
+              </div>
+              <div class="inline-flex items-center gap-1.5">
+                <input id="toggle-med-index" type="checkbox" class="sr-only" />
+                <span id="glisse-switch-med-root" class="inline-flex items-center"></span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- 紧凑 2×2 Bento 网格 KPI 卡 -->
-        <div class="d-kpi-grid">
-          <div class="kpi-card">
-            <div class="text-[11px] text-[#64748B] font-medium">我的实盘收益率 &amp; 净盈亏</div>
-            <div id="kpi-cum-ret" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
-            <div id="kpi-cum-pnl" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
-          </div>
-          <div class="kpi-card">
-            <div class="text-[11px] text-[#64748B] font-medium">严格执行纪律收益率</div>
-            <div id="kpi-strict-ret" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
-            <div id="kpi-strict-pnl" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
-          </div>
-          <div class="kpi-card">
-            <div class="text-[11px] text-[#64748B] font-medium">纪律偏差 (实盘 − 严纪)</div>
-            <div id="kpi-gap" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
-            <div id="kpi-discipline" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
-          </div>
-          <div class="kpi-card">
-            <div class="text-[11px] text-[#64748B] font-medium">跑赢上证 Alpha &amp; 回撤</div>
-            <div id="kpi-alpha" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
-            <div id="kpi-breakdown" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
-          </div>
-        </div>
-
-        <!-- ECharts 实盘 vs 严纪对比曲线 -->
-        <div class="liquid-subpanel p-2.5">
-          <div id="nav-chart" class="w-full h-56 sm:h-72"></div>
-        </div>
-
-        <!-- 每日对比与流水明细（单行药丸分段条） -->
-        <div class="liquid-subpanel overflow-hidden">
-          <div class="px-3 py-2 border-b border-white/60 bg-transparent">
-            <div id="d-segment-native-bridge" class="hidden" aria-hidden="true">
-              <button data-tab="nav" class="ledger-tab active-tab">每日对比</button>
-              <button data-tab="trades" class="ledger-tab">交易打卡</button>
-              <button data-tab="sample" class="ledger-tab">实战复盘</button>
+          <!-- 紧凑 2×2 Bento 网格 KPI 卡 -->
+          <div class="d-kpi-grid">
+            <div class="kpi-card">
+              <div class="text-[11px] text-[#64748B] font-medium">我的实盘收益率 &amp; 净盈亏</div>
+              <div id="kpi-cum-ret" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
+              <div id="kpi-cum-pnl" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
             </div>
-            <div id="glisse-d-segment-root" class="w-full flex justify-center"></div>
+            <div class="kpi-card">
+              <div class="text-[11px] text-[#64748B] font-medium">严格执行纪律收益率</div>
+              <div id="kpi-strict-ret" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
+              <div id="kpi-strict-pnl" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="text-[11px] text-[#64748B] font-medium">纪律偏差 (实盘 − 严纪)</div>
+              <div id="kpi-gap" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
+              <div id="kpi-discipline" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="text-[11px] text-[#64748B] font-medium">跑赢上证 Alpha &amp; 回撤</div>
+              <div id="kpi-alpha" class="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums">--</div>
+              <div id="kpi-breakdown" class="text-[11px] text-[#475569] mt-0.5 tabular-nums">--</div>
+            </div>
           </div>
 
-          <div class="p-3">
-            <div id="tab-nav" class="overflow-x-auto">
-              <table class="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr class="border-b border-[#ECE7DF] text-[#86909C]">
-                    <th class="py-2 px-2">日期</th>
-                    <th class="py-2 px-2 text-right">实盘总资产</th>
-                    <th class="py-2 px-2 text-right">实盘累计%</th>
-                    <th class="py-2 px-2 text-right">严纪资产</th>
-                    <th class="py-2 px-2 text-right">严纪累计%</th>
-                    <th class="py-2 px-2 text-right">偏差损益</th>
-                    <th class="py-2 px-2 text-right">上证%</th>
-                    <th class="py-2 px-2 text-right">超额Alpha</th>
-                    <th class="py-2 px-2">操作摘要</th>
-                  </tr>
-                </thead>
-                <tbody id="nav-records-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
-              </table>
+          <!-- ECharts 实盘 vs 严纪对比曲线 -->
+          <div class="liquid-subpanel p-2.5">
+            <div id="nav-chart" class="w-full h-56 sm:h-72"></div>
+          </div>
+
+          <!-- 每日对比与流水明细（单行药丸分段条） -->
+          <div class="liquid-subpanel overflow-hidden">
+            <div class="px-3 py-2 border-b border-black/[0.06] bg-transparent">
+              <div id="d-segment-native-bridge" class="hidden" aria-hidden="true">
+                <button data-tab="nav" class="ledger-tab active-tab">每日对比</button>
+                <button data-tab="trades" class="ledger-tab">交易打卡</button>
+                <button data-tab="sample" class="ledger-tab">实战复盘</button>
+              </div>
+              <div id="glisse-d-segment-root" class="w-full flex justify-center"></div>
             </div>
 
-            <div id="tab-trades" class="hidden overflow-x-auto">
-              <table class="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr class="border-b border-[#ECE7DF] text-[#86909C]">
-                    <th class="py-2 px-2">日期</th>
-                    <th class="py-2 px-2">类型</th>
-                    <th class="py-2 px-2">标的</th>
-                    <th class="py-2 px-2 text-right">成交价 × 股数</th>
-                    <th class="py-2 px-2 text-right">费用</th>
-                    <th class="py-2 px-2 text-right">扣费净额/盈亏</th>
-                    <th class="py-2 px-2">备注</th>
-                    <th class="py-2 px-2 text-right">纪律打卡</th>
-                  </tr>
-                </thead>
-                <tbody id="trades-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
-              </table>
-            </div>
+            <div class="p-3">
+              <div id="tab-nav" class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b border-[#ECE7DF] text-[#86909C]">
+                      <th class="py-2 px-2">日期</th>
+                      <th class="py-2 px-2 text-right">实盘总资产</th>
+                      <th class="py-2 px-2 text-right">实盘累计%</th>
+                      <th class="py-2 px-2 text-right">严纪资产</th>
+                      <th class="py-2 px-2 text-right">严纪累计%</th>
+                      <th class="py-2 px-2 text-right">偏差损益</th>
+                      <th class="py-2 px-2 text-right">上证%</th>
+                      <th class="py-2 px-2 text-right">超额Alpha</th>
+                      <th class="py-2 px-2">操作摘要</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nav-records-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
+                </table>
+              </div>
 
-            <div id="tab-sample" class="hidden liquid-subpanel p-3.5 text-xs space-y-2">
-              <div id="latest-review-title" class="font-bold text-[#0F172A]"></div>
-              <ul id="latest-review-list" class="space-y-1.5 text-[#334155] leading-relaxed list-disc list-inside"></ul>
-              <details class="mt-3 pt-2.5 border-t border-slate-200/70">
-                <summary id="sample-title" class="cursor-pointer font-semibold text-[#64748B] hover:text-[#0F172A] text-[11px]"></summary>
-                <ul id="sample-list" class="mt-2 space-y-1 text-[#475569] text-[11px] list-disc list-inside"></ul>
-              </details>
-            </div>
+              <div id="tab-trades" class="hidden overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b border-[#ECE7DF] text-[#86909C]">
+                      <th class="py-2 px-2">日期</th>
+                      <th class="py-2 px-2">类型</th>
+                      <th class="py-2 px-2">标的</th>
+                      <th class="py-2 px-2 text-right">成交价 × 股数</th>
+                      <th class="py-2 px-2 text-right">费用</th>
+                      <th class="py-2 px-2 text-right">扣费净额/盈亏</th>
+                      <th class="py-2 px-2">备注</th>
+                      <th class="py-2 px-2 text-right">纪律打卡</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trades-tbody" class="divide-y divide-[#F1EDE6]"></tbody>
+                </table>
+              </div>
 
-            <div class="mt-2.5 text-right text-[11px] text-[#64748B]">
-              记账：<code>python3 scripts/log_trade.py</code>
+              <div id="tab-sample" class="hidden liquid-subpanel p-3.5 text-xs space-y-2">
+                <div id="latest-review-title" class="font-bold text-[#0F172A]"></div>
+                <ul id="latest-review-list" class="space-y-1.5 text-[#334155] leading-relaxed list-disc list-inside"></ul>
+                <details class="mt-3 pt-2.5 border-t border-slate-200/70">
+                  <summary id="sample-title" class="cursor-pointer font-semibold text-[#64748B] hover:text-[#0F172A] text-[11px]"></summary>
+                  <ul id="sample-list" class="mt-2 space-y-1 text-[#475569] text-[11px] list-disc list-inside"></ul>
+                </details>
+              </div>
+
+              <div class="mt-2.5 text-right text-[11px] text-[#64748B]">
+                记账：<code>python3 scripts/log_trade.py</code>
+              </div>
             </div>
           </div>
         </div>
@@ -435,6 +551,6 @@
 
   <script src="data/bundle.js?v=20261221v16"></script>
   <script src="assets/app.js?v=20261221v16"></script>
-  <script src="assets/glisse/glisse-react.js?v=20261221v25"></script>
+  <script src="assets/glisse/glisse-react.js?v=20261221v26"></script>
 </body>
 </html>
