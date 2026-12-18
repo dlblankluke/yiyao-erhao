@@ -24,7 +24,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/style.css?v=20261221v16" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v17" />
 </head>
 <body class="bg-[#F4F7FC] text-[#0F172A] antialiased min-h-screen selection:bg-[#2563EB]/20">
 
@@ -45,8 +45,11 @@
   </div>
 
   <!-- 每日策略文本包导入弹窗（模块 A / B / C 同源生效） -->
-  <div id="packet-import-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-lg liquid-modal-card p-4 space-y-3">
+  <div id="packet-import-modal" class="hidden fixed inset-0 z-50 glisse-sheet-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg glisse-sheet-panel liquid-modal-card p-4 pb-[calc(1.15rem+env(safe-area-inset-bottom))] sm:p-5 space-y-3">
+      <div class="glisse-sheet-handle-wrap sm:hidden flex justify-center pt-0.5 pb-1 cursor-grab active:cursor-grabbing" data-glisse-sheet-handle>
+        <span class="glisse-sheet-handle"></span>
+      </div>
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-bold text-[#1F2329]">导入 09:25 / 15:00 策略文本包</h3>
@@ -87,7 +90,7 @@
             <span>刷新 <strong id="updated-at" class="text-[#4E5969]">同步最新行情...</strong></span>
           </span>
           <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs text-[#4E5969]" title="盘中每10秒自动拉取腾讯实时行情">
-            <input id="live-auto-toggle" type="checkbox" checked class="orange-switch" />
+            <input id="live-auto-toggle" type="checkbox" checked class="orange-switch glisse-switch" />
             <span>实时10s</span>
           </label>
           <button id="refresh-btn" class="liquid-pill-btn px-3 py-1 transition font-medium">刷新</button>
@@ -95,7 +98,8 @@
       </div>
 
       <!-- 顶部单排四模块胶囊切换栏 -->
-      <nav aria-label="主模块切换" class="liquid-tab-rail grid grid-cols-4 gap-1">
+      <nav id="main-tab-rail" aria-label="主模块切换" class="liquid-tab-rail glisse-segment-rail glisse-segment-rail--main grid grid-cols-4 gap-1">
+        <div class="glisse-lens" aria-hidden="true"><span class="glisse-lens-rim"></span><span class="glisse-lens-spec"></span></div>
         <button data-main-tab="tab-a" class="main-tab-btn active-main-tab">
           <span class="tab-title">竞价定调</span>
         </button>
@@ -337,11 +341,11 @@
           </div>
           <div class="flex flex-wrap gap-3 text-[11px] text-[#475569]">
             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input id="toggle-sh-index" type="checkbox" checked class="orange-switch" />
+              <input id="toggle-sh-index" type="checkbox" checked class="orange-switch glisse-switch" />
               <span>上证指数</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input id="toggle-med-index" type="checkbox" class="orange-switch" />
+              <input id="toggle-med-index" type="checkbox" class="orange-switch glisse-switch" />
               <span>医疗服务指数</span>
             </label>
           </div>
@@ -379,7 +383,8 @@
         <!-- 每日对比与流水明细（单行药丸分段条） -->
         <div class="liquid-subpanel overflow-hidden">
           <div class="px-3 py-2 border-b border-white/70 bg-white/45">
-            <div class="d-segment-rail">
+            <div id="d-segment-rail" class="d-segment-rail glisse-segment-rail glisse-segment-rail--sub">
+              <div class="glisse-lens" aria-hidden="true"><span class="glisse-lens-rim"></span><span class="glisse-lens-spec"></span></div>
               <button data-tab="nav" class="ledger-tab active-tab">每日对比</button>
               <button data-tab="trades" class="ledger-tab">交易打卡</button>
               <button data-tab="sample" class="ledger-tab">实战复盘</button>
@@ -448,5 +453,6 @@
 
   <script src="data/bundle.js?v=20261221v16"></script>
   <script src="assets/app.js?v=20261221v16"></script>
+  <script src="assets/glisse-ui.js?v=20261221v17"></script>
 </body>
 </html>
