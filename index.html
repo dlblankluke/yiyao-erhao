@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -24,12 +24,13 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/style.css?v=20261221v17" />
+  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v18" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v18" />
 </head>
 <body class="bg-[#F4F7FC] text-[#0F172A] antialiased min-h-screen selection:bg-[#2563EB]/20">
 
-  <!-- Navos 电光蓝青极光层（固定定位，撑起磨砂玻璃透色层次） -->
-  <div class="liquid-bg" aria-hidden="true">
+  <!-- Navos 电光蓝青极光层（标记 data-glisse-backdrop，供 Glisse 跨浏览器折射采样） -->
+  <div class="liquid-bg" data-glisse-backdrop="" aria-hidden="true">
     <div class="aurora-blob aurora-cobalt"></div>
     <div class="aurora-blob aurora-cyan"></div>
     <div class="aurora-blob aurora-indigo"></div>
@@ -44,30 +45,20 @@
     </div>
   </div>
 
-  <!-- 每日策略文本包导入弹窗（模块 A / B / C 同源生效） -->
-  <div id="packet-import-modal" class="hidden fixed inset-0 z-50 glisse-sheet-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-lg glisse-sheet-panel liquid-modal-card p-4 pb-[calc(1.15rem+env(safe-area-inset-bottom))] sm:p-5 space-y-3">
-      <div class="glisse-sheet-handle-wrap sm:hidden flex justify-center pt-0.5 pb-1 cursor-grab active:cursor-grabbing" data-glisse-sheet-handle>
-        <span class="glisse-sheet-handle"></span>
-      </div>
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-bold text-[#1F2329]">导入 09:25 / 15:00 策略文本包</h3>
-          <p class="text-[11px] text-[#86909C]">粘贴后同时刷新模块 A 状态、模块 B 持仓策略与模块 C 作战表</p>
-        </div>
-        <button id="packet-import-close" type="button" class="liquid-pill-btn px-2.5 py-1 text-xs">关闭</button>
-      </div>
-      <form id="packet-import-form" class="space-y-2.5">
-        <textarea id="packet-import-textarea" rows="8" placeholder="粘贴【09:25 反重力竞价更新包】或【15:00 反重力盘后全量策略包】..."
-                  class="w-full rounded-xl bg-white/80 border border-slate-200/80 p-2.5 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none leading-relaxed"></textarea>
+  <!-- 每日策略文本包导入原生桥接 + Glisse Sheet 挂载点 -->
+  <div class="hidden" aria-hidden="true">
+    <div id="packet-import-modal" class="hidden">
+      <button id="packet-import-close" type="button">关闭</button>
+      <form id="packet-import-form">
+        <textarea id="packet-import-textarea" rows="8"></textarea>
         <div id="packet-import-msg" class="hidden text-[11px] rounded-lg px-2.5 py-1.5"></div>
-        <div class="flex items-center justify-between gap-2">
-          <button id="packet-import-reset" type="button" class="text-[11px] text-[#64748B] hover:text-[#DC2626]">恢复云端基线数据</button>
-          <button type="submit" class="px-4 py-1.5 rounded-full bg-[#111827] hover:bg-[#1E293B] text-xs font-semibold text-white">解析并立即生效</button>
-        </div>
+        <button id="packet-import-reset" type="button">恢复云端基线数据</button>
+        <button type="submit">解析并立即生效</button>
       </form>
     </div>
   </div>
+  <div id="glisse-sheet-root"></div>
+  <div id="glisse-react-root"></div>
 
   <!-- 主界面 -->
   <div id="app-shell" class="app-shell-safe max-w-7xl mx-auto px-3 sm:px-6">
@@ -89,30 +80,22 @@
             <span id="live-dot" class="hidden w-2 h-2 rounded-full bg-[#168A4C] animate-pulse"></span>
             <span>刷新 <strong id="updated-at" class="text-[#4E5969]">同步最新行情...</strong></span>
           </span>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs text-[#4E5969]" title="盘中每10秒自动拉取腾讯实时行情">
-            <input id="live-auto-toggle" type="checkbox" checked class="orange-switch glisse-switch" />
-            <span>实时10s</span>
-          </label>
+          <div class="inline-flex items-center gap-1.5 text-xs text-[#4E5969]" title="盘中每10秒自动拉取腾讯实时行情">
+            <input id="live-auto-toggle" type="checkbox" checked class="sr-only" />
+            <span id="glisse-switch-live-root" class="inline-flex items-center"></span>
+          </div>
           <button id="refresh-btn" class="liquid-pill-btn px-3 py-1 transition font-medium">刷新</button>
         </div>
       </div>
 
-      <!-- 顶部单排四模块胶囊切换栏 -->
-      <nav id="main-tab-rail" aria-label="主模块切换" class="liquid-tab-rail glisse-segment-rail glisse-segment-rail--main grid grid-cols-4 gap-1">
-        <div class="glisse-lens" aria-hidden="true"><span class="glisse-lens-rim"></span><span class="glisse-lens-spec"></span></div>
-        <button data-main-tab="tab-a" class="main-tab-btn active-main-tab">
-          <span class="tab-title">竞价定调</span>
-        </button>
-        <button data-main-tab="tab-b" class="main-tab-btn">
-          <span class="tab-title">账户持仓</span>
-        </button>
-        <button data-main-tab="tab-c" class="main-tab-btn">
-          <span class="tab-title">每日策略</span>
-        </button>
-        <button data-main-tab="tab-d" class="main-tab-btn">
-          <span class="tab-title">净值纪律</span>
-        </button>
-      </nav>
+      <!-- 顶部单排四模块 Glisse TabBar（配合隐藏原生桥接按钮零侵入 app.js） -->
+      <div id="main-tab-native-bridge" class="hidden" aria-hidden="true">
+        <button data-main-tab="tab-a" class="main-tab-btn active-main-tab"><span class="tab-title">竞价定调</span></button>
+        <button data-main-tab="tab-b" class="main-tab-btn"><span class="tab-title">账户持仓</span></button>
+        <button data-main-tab="tab-c" class="main-tab-btn"><span class="tab-title">每日策略</span></button>
+        <button data-main-tab="tab-d" class="main-tab-btn"><span class="tab-title">净值纪律</span></button>
+      </div>
+      <div id="glisse-main-tabbar-root" class="w-full flex justify-center py-0.5"></div>
     </header>
 
     <!-- =========================================================
@@ -340,14 +323,14 @@
             <p class="text-[11px] text-[#64748B]">2026-12-14 起算（12-11 为 T=0 锚点）</p>
           </div>
           <div class="flex flex-wrap gap-3 text-[11px] text-[#475569]">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input id="toggle-sh-index" type="checkbox" checked class="orange-switch glisse-switch" />
-              <span>上证指数</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input id="toggle-med-index" type="checkbox" class="orange-switch glisse-switch" />
-              <span>医疗服务指数</span>
-            </label>
+            <div class="inline-flex items-center gap-1.5">
+              <input id="toggle-sh-index" type="checkbox" checked class="sr-only" />
+              <span id="glisse-switch-sh-root" class="inline-flex items-center"></span>
+            </div>
+            <div class="inline-flex items-center gap-1.5">
+              <input id="toggle-med-index" type="checkbox" class="sr-only" />
+              <span id="glisse-switch-med-root" class="inline-flex items-center"></span>
+            </div>
           </div>
         </div>
 
@@ -383,12 +366,12 @@
         <!-- 每日对比与流水明细（单行药丸分段条） -->
         <div class="liquid-subpanel overflow-hidden">
           <div class="px-3 py-2 border-b border-white/70 bg-white/45">
-            <div id="d-segment-rail" class="d-segment-rail glisse-segment-rail glisse-segment-rail--sub">
-              <div class="glisse-lens" aria-hidden="true"><span class="glisse-lens-rim"></span><span class="glisse-lens-spec"></span></div>
+            <div id="d-segment-native-bridge" class="hidden" aria-hidden="true">
               <button data-tab="nav" class="ledger-tab active-tab">每日对比</button>
               <button data-tab="trades" class="ledger-tab">交易打卡</button>
               <button data-tab="sample" class="ledger-tab">实战复盘</button>
             </div>
+            <div id="glisse-d-segment-root" class="w-full flex justify-center"></div>
           </div>
 
           <div class="p-3">
@@ -453,6 +436,6 @@
 
   <script src="data/bundle.js?v=20261221v16"></script>
   <script src="assets/app.js?v=20261221v16"></script>
-  <script src="assets/glisse-ui.js?v=20261221v17"></script>
+  <script src="assets/glisse/glisse-react.js?v=20261221v18"></script>
 </body>
 </html>
