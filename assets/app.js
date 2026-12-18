@@ -2,16 +2,16 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-18-v12";
+  const APP_CACHE_VERSION = "2026-12-18-v13";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v12";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v12";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v12";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v12";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v13";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v13";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v13";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v13";
 
   let navChart = null;
   let cachedState = null;
@@ -1387,7 +1387,7 @@
       matrixMap[r.code] = r;
     });
     const listBox = document.getElementById("core-pool-list");
-    const baseOrder = ["603456", "600901", "002119", "603027", "600258", "600821"];
+    const baseOrder = ["600901", "603456", "002249", "603027", "600258", "600821"];
     const extraCodes = Object.keys(config.stocks || {}).filter((c) => !baseOrder.includes(c));
     const coreOrder = [...baseOrder, ...extraCodes].filter((c) => !config.stocks?.[c]?.hide_in_core_pool);
 
@@ -1535,7 +1535,8 @@
       .filter((t) => t.date === todayDate && (t.type === "transfer_in" || t.type === "transfer_out"))
       .reduce((acc, t) => acc + Number(t.net_cash_flow || 0), 0);
     const todayPnlRmb = snap.total_assets - prevAssets - todayTransfers;
-    const todayPnlPct = prevAssets > 0 ? (todayPnlRmb / prevAssets) * 100 : 0;
+    const pnlBase = prevAssets + (todayTransfers > 0 ? todayTransfers : 0);
+    const todayPnlPct = pnlBase > 0 ? (todayPnlRmb / pnlBase) * 100 : 0;
 
     const pnlEl = document.getElementById("b-today-pnl");
     pnlEl.textContent = fmtSignedRmb(todayPnlRmb);
@@ -1930,7 +1931,7 @@
 
               const buyMain = bLow > 0 && bHigh > 0 ? `${bLow.toFixed(2)}-${bHigh.toFixed(2)}` : (st.buy_label || "禁补");
               const buySub = st.buy_short || st.buy_t_cond || "";
-              const isBuyBlocked = /禁加仓|禁补|暂不追高|暂不加仓|不买/.test(buyMain);
+              const isBuyBlocked = /禁加仓|禁补|严禁补仓|不加仓|不再低吸|暂不追高|暂不加仓|不买/.test(buyMain);
               const buyPriceCls = isBuyBlocked ? "text-[#D97706]" : "text-[#168A4C]";
               const sellMain = sLow > 0 && sHigh > 0 ? `${sLow.toFixed(2)}-${sHigh.toFixed(2)}` : (st.sell_label || "锁仓持有");
               const sellSub = st.sell_short || st.sell_t_cond || "";
@@ -1962,7 +1963,7 @@
                       <div class="text-[10px] ${sellLocked ? "text-[#9CA3AF]" : sellHit ? "text-[#C92A2A] font-bold" : "text-[#86909C]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
                       ${
                         sellLocked
-                          ? '<div class="font-bold text-[#9CA3AF] mt-0.5">T+1锁仓</div><div class="text-[10px] text-[#9CA3AF] leading-snug mt-0.5">当日新买不可卖</div>'
+                          ? `<div class="font-bold text-[#9CA3AF] tabular-nums mt-0.5">T+1锁仓${sLow > 0 && sHigh > 0 ? ` · ${escapeHtml(sellMain)}` : ""}</div><div class="text-[10px] text-[#6B7280] leading-snug mt-0.5">${sellSub ? escapeHtml(sellSub) : "当日新买不可卖"}</div>`
                           : `<div class="font-bold text-[#D9383A] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
                       }
                     </div>
@@ -2690,6 +2691,10 @@
       "yiyao2_tdx_overrides_v11",
       "yiyao2_local_sim_ledger_v11",
       "yiyao2_fundflow_cache_v11",
+      "yiyao2_packet_override_v12",
+      "yiyao2_tdx_overrides_v12",
+      "yiyao2_local_sim_ledger_v12",
+      "yiyao2_fundflow_cache_v12",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
