@@ -31,51 +31,114 @@ function triggerNativeTab(bridgeId, attrName, value) {
 
 function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = "main" }) {
   const railRef = useRef(null);
+  const flyTimerRef = useRef(null);
   const dragMetaRef = useRef({
     down: false,
     dragging: false,
     pointerId: null,
     startX: 0,
     startY: 0,
-    initialPillX: 4,
-    currentX: 4,
+    initialLensX: 0,
+    currentX: 0,
     lastX: 0,
     lastTime: 0,
     velocity: 0,
     pillW: 0,
-    minX: 4,
-    maxX: 4,
+    innerW: 0,
+    maxX: 0,
+    tapIdx: 0,
     suppressClickUntil: 0,
   });
 
+  const [metrics, setMetrics] = useState({ innerW: 0, pillW: 0 });
   const [isPressing, setIsPressing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isFlying, setIsFlying] = useState(false);
   const [dragX, setDragX] = useState(0);
-  const [lensScaleX, setLensScaleX] = useState(1.06);
-  const [previewIndex, setPreviewIndex] = useState(null);
+  const [lensScaleX, setLensScaleX] = useState(1.05);
 
   const activeIndex = Math.max(
     0,
     items.findIndex((it) => it.value === value)
   );
-  const highlightedIndex = isDragging && previewIndex !== null ? previewIndex : activeIndex;
+
+  useEffect(() => {
+    const railEl = railRef.current;
+    if (!railEl) return;
+
+    const updateMetrics = () => {
+      const innerW = Math.max(0, railEl.clientWidth - 8);
+      if (innerW > 16) {
+        setMetrics({
+          innerW,
+          pillW: innerW / items.length,
+        });
+      }
+    };
+
+    updateMetrics();
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateMetrics);
+      ro.observe(railEl);
+    } else {
+      window.addEventListener("resize", updateMetrics);
+    }
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateMetrics);
+    };
+  }, [items.length, value]);
+
+  useEffect(() => {
+    return () => {
+      if (flyTimerRef.current) clearTimeout(flyTimerRef.current);
+    };
+  }, []);
+
+  const triggerFly = () => {
+    if (flyTimerRef.current) clearTimeout(flyTimerRef.current);
+    setIsFlying(true);
+    flyTimerRef.current = setTimeout(() => {
+      setIsFlying(false);
+      flyTimerRef.current = null;
+    }, 280);
+  };
+
+  const clampLensX = (x, innerW, pillW) => {
+    const maxX = Math.max(0, innerW - pillW);
+    return Math.max(0, Math.min(maxX, x));
+  };
+
+  const restLensX =
+    metrics.innerW > 0
+      ? clampLensX(activeIndex * metrics.pillW, metrics.innerW, metrics.pillW)
+      : 0;
+  const currentLensX = isDragging ? dragX : restLensX;
+  const isLiquid = isPressing || isDragging || isFlying;
 
   const handlePointerDown = (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     const railEl = railRef.current;
-    if (!railEl || railEl.clientWidth <= 16) return;
+    if (!railEl) return;
+
+    const innerW = Math.max(0, railEl.clientWidth - 8);
+    if (innerW <= 16) return;
+    const pillW = innerW / items.length;
+    if (metrics.innerW !== innerW) {
+      setMetrics({ innerW, pillW });
+    }
 
     const rect = railEl.getBoundingClientRect();
-    const innerW = railEl.clientWidth - 8;
-    const pillW = innerW / items.length;
-    const minX = 4;
-    const maxX = Math.max(minX, railEl.clientWidth - pillW - 4);
-    const activePillX = minX + activeIndex * pillW;
-    const localX = e.clientX - rect.left - railEl.clientLeft;
-    const onActivePill = localX >= activePillX && localX <= activePillX + pillW;
-    const initialPillX = onActivePill
-      ? activePillX
-      : Math.max(minX, Math.min(maxX, localX - pillW / 2));
+    const localX = e.clientX - rect.left - railEl.clientLeft - 4;
+    const maxX = Math.max(0, innerW - pillW);
+    const currentRestX = clampLensX(activeIndex * pillW, innerW, pillW);
+    const tapIdx = Math.max(0, Math.min(items.length - 1, Math.floor(localX / pillW)));
+    const onActivePill = localX >= currentRestX && localX <= currentRestX + pillW;
+    const initialLensX = onActivePill
+      ? currentRestX
+      : Math.max(0, Math.min(maxX, localX - pillW / 2));
 
     dragMetaRef.current = {
       ...dragMetaRef.current,
@@ -84,18 +147,23 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
-      initialPillX,
-      currentX: initialPillX,
+      initialLensX,
+      currentX: initialLensX,
       lastX: e.clientX,
       lastTime: performance.now(),
       velocity: 0,
       pillW,
-      minX,
+      innerW,
       maxX,
+      tapIdx,
     };
 
+    try {
+      railEl.setPointerCapture(e.pointerId);
+    } catch (_) {}
+
     setIsPressing(true);
-    setLensScaleX(1.06);
+    setLensScaleX(1.05);
   };
 
   const handlePointerMove = (e) => {
@@ -103,21 +171,10 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
     if (!meta.down || e.pointerId !== meta.pointerId) return;
 
     const dx = e.clientX - meta.startX;
-    const dy = e.clientY - meta.startY;
-    const railEl = railRef.current;
-
     if (!meta.dragging) {
-      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
-        meta.down = false;
-        setIsPressing(false);
-        return;
-      }
-      if (Math.abs(dx) > 4 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > 3) {
         meta.dragging = true;
         setIsDragging(true);
-        try {
-          railEl?.setPointerCapture(e.pointerId);
-        } catch (_) {}
       } else {
         return;
       }
@@ -130,18 +187,11 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
     meta.lastX = e.clientX;
     meta.lastTime = now;
 
-    const nextX = Math.max(meta.minX, Math.min(meta.maxX, meta.initialPillX + dx));
+    const nextX = Math.max(0, Math.min(meta.maxX, meta.initialLensX + dx));
     meta.currentX = nextX;
 
-    const relX = nextX - meta.minX;
-    const nextIdx =
-      meta.pillW > 0
-        ? Math.max(0, Math.min(items.length - 1, Math.round(relX / meta.pillW)))
-        : activeIndex;
-
-    setDragX(relX);
-    setLensScaleX(Number((1.06 + Math.min(0.04, Math.abs(vx) * 0.03)).toFixed(3)));
-    setPreviewIndex(nextIdx);
+    setDragX(nextX);
+    setLensScaleX(Number((1.05 + Math.min(0.05, Math.abs(vx) * 0.03)).toFixed(3)));
   };
 
   const finishPointer = (e) => {
@@ -162,23 +212,21 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
       }
     } catch (_) {}
 
+    meta.suppressClickUntil = Date.now() + 260;
+
     if (wasDragging && meta.pillW > 0) {
-      const projected = Math.max(
-        meta.minX,
-        Math.min(meta.maxX, meta.currentX + meta.velocity * 75)
-      );
+      const projected = Math.max(0, Math.min(meta.maxX, meta.currentX + meta.velocity * 75));
       const targetIdx = Math.max(
         0,
-        Math.min(items.length - 1, Math.round((projected - meta.minX) / meta.pillW))
+        Math.min(items.length - 1, Math.round(projected / meta.pillW))
       );
-      meta.suppressClickUntil = Date.now() + 260;
 
       setIsDragging(false);
       setIsPressing(false);
-      setPreviewIndex(null);
 
       const targetItem = items[targetIdx];
       if (targetItem && targetItem.value !== value) {
+        triggerFly();
         onValueChange(targetItem.value);
       }
       return;
@@ -186,7 +234,12 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
 
     setIsDragging(false);
     setIsPressing(false);
-    setPreviewIndex(null);
+
+    const tappedItem = items[meta.tapIdx];
+    if (tappedItem && tappedItem.value !== value) {
+      triggerFly();
+      onValueChange(tappedItem.value);
+    }
   };
 
   return (
@@ -198,29 +251,22 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
       onPointerMove={handlePointerMove}
       onPointerUp={finishPointer}
       onPointerCancel={finishPointer}
-      className={`clean-seg-rail ${size === "sub" ? "clean-seg-rail--sub" : "clean-seg-rail--main"}`}
+      className={`clean-seg-rail ${size === "sub" ? "clean-seg-rail--sub" : "clean-seg-rail--main"} ${
+        metrics.innerW > 0 ? "has-metrics" : ""
+      }`}
       style={{
         "--seg-count": items.length,
-        "--seg-idx": activeIndex,
+        "--inner-w": metrics.innerW > 0 ? `${metrics.innerW}px` : "100%",
+        "--pill-w":
+          metrics.pillW > 0
+            ? `${metrics.pillW}px`
+            : `calc((100% - 8px) / ${items.length})`,
+        "--lens-x": `${currentLensX.toFixed(2)}px`,
+        "--lens-sx": lensScaleX,
       }}
     >
-      <span
-        className={`clean-seg-indicator ${isDragging ? "is-dragging" : ""} ${
-          isPressing ? "is-pressing" : ""
-        }`}
-        style={
-          isDragging
-            ? {
-                "--drag-x": `${dragX.toFixed(2)}px`,
-                "--lens-sx": lensScaleX,
-              }
-            : undefined
-        }
-        aria-hidden="true"
-      />
-      {items.map((item, idx) => {
-        const isActive = idx === highlightedIndex;
-        return (
+      <div className="clean-seg-base-layer">
+        {items.map((item) => (
           <button
             key={item.value}
             type="button"
@@ -228,14 +274,32 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
             aria-selected={item.value === value}
             onClick={() => {
               if (Date.now() < dragMetaRef.current.suppressClickUntil) return;
-              onValueChange(item.value);
+              if (item.value !== value) {
+                triggerFly();
+                onValueChange(item.value);
+              }
             }}
-            className={`clean-seg-btn ${isActive ? "is-active" : ""}`}
+            className="clean-seg-btn"
           >
             {item.label}
           </button>
-        );
-      })}
+        ))}
+      </div>
+
+      <div
+        className={`clean-seg-lens ${isLiquid ? "is-liquid" : ""} ${
+          isDragging ? "is-dragging" : ""
+        }`}
+        aria-hidden="true"
+      >
+        <div className="clean-seg-lens-track">
+          {items.map((item) => (
+            <span key={item.value} className="clean-seg-lens-label">
+              {item.label}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

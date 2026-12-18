@@ -1,14 +1,14 @@
 :root {
-  --glass-l1-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.56) 100%);
-  --glass-l1-border: 1px solid rgba(255, 255, 255, 0.30);
+  --glass-l1-bg: rgba(255, 255, 255, 0.66);
+  --glass-l1-border: 0.5px solid rgba(255, 255, 255, 0.58);
   --glass-l1-shadow:
-    0 12px 32px -10px rgba(42, 58, 102, 0.09),
-    0 2px 6px -1px rgba(42, 58, 102, 0.03),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.70);
-  --glass-l2-bg: rgba(255, 255, 255, 0.54);
-  --glass-l2-border: 1px solid rgba(255, 255, 255, 0.35);
-  --glass-l2-shadow: 0 2px 10px -4px rgba(35, 50, 90, 0.05);
-  --glass-blur: blur(22px) saturate(165%);
+    0 12px 32px -12px rgba(30, 41, 59, 0.08),
+    0 2px 6px -2px rgba(30, 41, 59, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  --glass-l2-bg: rgba(255, 255, 255, 0.44);
+  --glass-l2-border: 0.5px solid rgba(15, 23, 42, 0.055);
+  --glass-l2-shadow: 0 1px 4px -1px rgba(15, 23, 42, 0.035);
+  --glass-blur: blur(20px) saturate(150%);
   --obsidian: #18181B;
   --royal-blue: #3B74F6;
   --sky-blue: #2EB6F6;
@@ -24,11 +24,10 @@
 /* ==================== 一、iOS Safari 顶/底安全区防露白画布 ==================== */
 html {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
-  background-color: #DDF0FF;
-  background-image: linear-gradient(160deg, #CDEAFF 0%, #E3E5FF 52%, #FADCD9 100%);
+  background-color: #E6F0FB;
+  background-image: linear-gradient(155deg, #D9EEFF 0%, #EAE7FF 52%, #FCE3E6 100%);
   min-height: 100%;
   color: #0F172A;
-  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -37,10 +36,8 @@ body {
   min-height: 100dvh;
   margin: 0;
   color: #0F172A;
-  overflow-x: clip;
 }
 
-#app-shell,
 #glisse-react-root,
 #glisse-sheet-root {
   background: transparent !important;
@@ -49,39 +46,36 @@ body {
 #app-shell {
   position: relative;
   z-index: 1;
+  background: transparent !important;
+  overflow-x: clip;
 }
 
-/* 超大出血尺寸固定极光层：穿透 Safari 底部悬浮栏与弹性回弹区 */
 .liquid-bg {
   position: fixed;
-  top: -150px;
-  left: -40px;
-  right: -40px;
-  bottom: -200px;
-  height: calc(100lvh + 350px);
-  width: calc(100vw + 80px);
-  z-index: 0;
-  overflow: hidden;
+  top: -120px;
+  right: -24px;
+  bottom: -220px;
+  left: -24px;
+  z-index: -1;
   pointer-events: none;
-  transform: translateZ(0);
   background:
-    radial-gradient(ellipse 74% 52% at 12% 10%, rgba(164, 230, 255, 0.92) 0%, transparent 66%),
-    radial-gradient(ellipse 70% 52% at 90% 18%, rgba(214, 206, 255, 0.85) 0%, transparent 64%),
-    radial-gradient(ellipse 72% 58% at 14% 84%, rgba(176, 226, 255, 0.88) 0%, transparent 66%),
-    radial-gradient(ellipse 70% 56% at 88% 86%, rgba(254, 208, 202, 0.88) 0%, transparent 64%),
-    linear-gradient(145deg, #D2EEFF 0%, #E5ECFF 42%, #EDE4FF 70%, #FBE0DE 100%);
+    radial-gradient(ellipse 72% 50% at 14% 12%, rgba(173, 232, 255, 0.90) 0%, transparent 66%),
+    radial-gradient(ellipse 68% 50% at 88% 20%, rgba(220, 212, 255, 0.84) 0%, transparent 64%),
+    radial-gradient(ellipse 70% 56% at 14% 84%, rgba(186, 229, 255, 0.86) 0%, transparent 66%),
+    radial-gradient(ellipse 70% 54% at 88% 88%, rgba(254, 214, 210, 0.86) 0%, transparent 64%),
+    linear-gradient(150deg, #DCF1FF 0%, #EAEFFF 42%, #EFE9FF 70%, #FCE5E4 100%);
 }
 
 .liquid-bg::after {
   content: "";
   position: absolute;
   inset: -18%;
-  background: radial-gradient(ellipse 110% 24% at 55% 48%, rgba(255, 255, 255, 0.50) 0%, transparent 72%);
+  background: radial-gradient(ellipse 110% 24% at 55% 48%, rgba(255, 255, 255, 0.45) 0%, transparent 72%);
   transform: rotate(-12deg);
   pointer-events: none;
 }
 
-/* ==================== 二、柔雾丝绒玻璃 & 渐隐高光斜角边 ==================== */
+/* ==================== 二、奶雾高级玻璃材质（0.5px 视网膜发丝边，无硬白框） ==================== */
 body .terminal-card,
 body .c-card-normal,
 body .liquid-modal-card,
@@ -97,63 +91,36 @@ body #tdx-cards > div {
   box-shadow: var(--glass-l1-shadow) !important;
 }
 
-/* 斜角受光面渐隐微亮边（消除生硬纯白实线描边） */
-body .terminal-card::before,
-body .c-card-normal::before,
-body .liquid-modal-card::before,
-body #b-holdings-strip > div::before,
-body #b-watchlist-grid > div::before,
-body #tdx-cards > div::before,
-body .liquid-header.is-scrolled::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(255, 255, 255, 0.22) 38%,
-    rgba(255, 255, 255, 0.04) 70%,
-    rgba(255, 255, 255, 0.32) 100%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
 body .focus-card {
   position: relative;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(254, 242, 242, 0.56) 100%) !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.70) 0%, rgba(254, 242, 242, 0.56) 100%) !important;
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(239, 68, 68, 0.22) !important;
+  border: 0.5px solid rgba(239, 68, 68, 0.22) !important;
   border-radius: 24px !important;
   box-shadow:
-    0 12px 32px -10px rgba(220, 38, 38, 0.09),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.72) !important;
+    0 12px 32px -12px rgba(220, 38, 38, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
 }
 
 body .c-card-triggered,
 body #b-watchlist-grid > div.border-\[\#168A4C\] {
   position: relative;
-  background: linear-gradient(155deg, rgba(236, 253, 245, 0.72) 0%, rgba(209, 250, 229, 0.54) 100%) !important;
+  background: linear-gradient(155deg, rgba(236, 253, 245, 0.70) 0%, rgba(209, 250, 229, 0.54) 100%) !important;
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(16, 185, 129, 0.26) !important;
+  border: 0.5px solid rgba(16, 185, 129, 0.24) !important;
   border-radius: 24px !important;
   box-shadow:
-    0 12px 32px -10px rgba(5, 150, 105, 0.11),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.75) !important;
+    0 12px 32px -12px rgba(5, 150, 105, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
 }
 
 /* 顶部 Header：初始透明悬浮，滚动后呈 24px 柔雾磨砂顶栏 */
 .liquid-header {
   position: relative;
   background: transparent;
-  border: 1px solid transparent;
+  border: 0.5px solid transparent;
   border-radius: 24px;
   box-shadow: none;
   transition:
@@ -190,7 +157,7 @@ body #b-watchlist-grid > div.border-\[\#168A4C\] {
   pointer-events: none;
 }
 
-/* 二级内嵌小区块：去刺眼白描边，柔和嵌套磨砂 */
+/* 二级内嵌小区块：去掉多余嵌套 backdrop-filter 与刺眼白边，克制融进一级卡 */
 body .liquid-subpanel,
 body .metric-box,
 body .kpi-card,
@@ -208,18 +175,16 @@ body #sector-vanes-container .grid > div {
 
 body #sector-vanes-container .grid > div {
   border-radius: 14px !important;
-  backdrop-filter: blur(12px) saturate(155%);
-  -webkit-backdrop-filter: blur(12px) saturate(155%);
 }
 
 body #sector-vanes-container .grid > div.bg-\[\#FDECEC\] {
-  background: rgba(254, 242, 242, 0.62) !important;
-  border-color: rgba(239, 68, 68, 0.18) !important;
+  background: rgba(254, 242, 242, 0.56) !important;
+  border-color: rgba(239, 68, 68, 0.16) !important;
 }
 
 body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
-  background: rgba(236, 253, 245, 0.62) !important;
-  border-color: rgba(16, 185, 129, 0.20) !important;
+  background: rgba(236, 253, 245, 0.56) !important;
+  border-color: rgba(16, 185, 129, 0.18) !important;
 }
 
 .metric-box {
@@ -255,59 +220,59 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
 /* ==================== 四、三级微元素、分割线 & 模块 C 语义微透玻璃 ==================== */
 .c-box-buy {
   background: rgba(16, 185, 129, 0.10) !important;
-  border: 1px solid rgba(16, 185, 129, 0.20) !important;
+  border: 0.5px solid rgba(16, 185, 129, 0.20) !important;
   border-radius: 12px !important;
 }
 
 .c-box-sell {
   background: rgba(239, 68, 68, 0.09) !important;
-  border: 1px solid rgba(239, 68, 68, 0.18) !important;
+  border: 0.5px solid rgba(239, 68, 68, 0.18) !important;
   border-radius: 12px !important;
 }
 
 .c-box-defense {
   background: rgba(59, 130, 246, 0.09) !important;
-  border: 1px solid rgba(59, 130, 246, 0.18) !important;
+  border: 0.5px solid rgba(59, 130, 246, 0.18) !important;
   border-radius: 12px !important;
 }
 
 .c-inner-box {
-  background: rgba(255, 255, 255, 0.52) !important;
-  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  background: rgba(255, 255, 255, 0.44) !important;
+  border: 0.5px solid rgba(15, 23, 42, 0.055) !important;
   border-radius: 12px !important;
-  box-shadow: 0 2px 8px -4px rgba(35, 50, 90, 0.04) !important;
+  box-shadow: 0 1px 4px -1px rgba(15, 23, 42, 0.035) !important;
 }
 
 .c-inner-box-triggered {
-  background: rgba(255, 255, 255, 0.58) !important;
-  border: 1px solid rgba(16, 185, 129, 0.24) !important;
+  background: rgba(255, 255, 255, 0.52) !important;
+  border: 0.5px solid rgba(16, 185, 129, 0.24) !important;
   border-radius: 12px !important;
-  box-shadow: 0 2px 8px -4px rgba(5, 150, 105, 0.06) !important;
+  box-shadow: 0 1px 4px -1px rgba(5, 150, 105, 0.06) !important;
 }
 
 .c-inner-box-buy-hit {
   background: rgba(16, 185, 129, 0.14) !important;
-  border: 1.5px solid rgba(5, 150, 105, 0.72) !important;
+  border: 1px solid rgba(5, 150, 105, 0.65) !important;
   border-radius: 12px !important;
   box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.14) !important;
 }
 
 .c-inner-box-sell-hit {
   background: rgba(239, 68, 68, 0.13) !important;
-  border: 1.5px solid rgba(220, 38, 38, 0.72) !important;
+  border: 1px solid rgba(220, 38, 38, 0.65) !important;
   border-radius: 12px !important;
   box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.14) !important;
 }
 
 .c-inner-box-locked {
-  background: rgba(241, 245, 249, 0.48) !important;
-  border: 1px solid rgba(203, 213, 225, 0.40) !important;
+  background: rgba(241, 245, 249, 0.46) !important;
+  border: 0.5px solid rgba(15, 23, 42, 0.06) !important;
   border-radius: 12px !important;
 }
 
 body #b-holdings-strip > div .grid > div {
-  background: rgba(255, 255, 255, 0.52) !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.44) !important;
+  border-color: rgba(15, 23, 42, 0.055) !important;
   border-radius: 12px !important;
 }
 
@@ -338,8 +303,8 @@ body #b-holdings-strip > div .grid > div {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(255, 255, 255, 0.72);
+  border: 0.5px solid rgba(255, 255, 255, 0.62);
   color: #475569;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
@@ -353,22 +318,22 @@ body #b-holdings-strip > div .grid > div {
 
 .liquid-pill-btn {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(255, 255, 255, 0.72);
+  border: 0.5px solid rgba(255, 255, 255, 0.62);
   color: #0F172A;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
   cursor: pointer;
 }
 
 .liquid-pill-btn:hover {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.90);
   color: #3B74F6;
 }
 
 .glisse-primary-pill {
   border-radius: 999px;
   background: linear-gradient(135deg, #3B74F6 0%, #2EB6F6 100%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 0.5px solid rgba(255, 255, 255, 0.35);
   color: #FFFFFF !important;
   box-shadow:
     0 4px 12px -3px rgba(59, 116, 246, 0.42),
@@ -393,8 +358,8 @@ body #b-holdings-strip > div .grid > div {
 
 #events-strip > span {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.54) !important;
-  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  background: rgba(255, 255, 255, 0.50) !important;
+  border: 0.5px solid rgba(15, 23, 42, 0.055) !important;
 }
 
 button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn),
@@ -419,7 +384,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   width: 100%;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.50);
+  border: 0.5px solid rgba(15, 23, 42, 0.08);
   padding: 0.45rem 0.6rem;
   color: #0F172A;
   outline: none;
@@ -454,7 +419,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
 /* ==================== 六、移动端排版保护 & iOS Safari 底部安全区 ==================== */
 .app-shell-safe {
   padding-top: env(safe-area-inset-top);
-  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  padding-bottom: calc(132px + env(safe-area-inset-bottom));
 }
 
 .core-row-grid {
@@ -501,7 +466,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   text-overflow: ellipsis;
 }
 
-/* ==================== 七、iPhone 液态玻璃双态拖拽折射分段条 & 水滴 Switch ==================== */
+/* ==================== 七、双层光学放大液态玻璃分段条 & 水滴 Switch ==================== */
 .ios-switch {
   width: 46px;
   height: 26px;
@@ -543,7 +508,6 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   transform: translateX(20px);
 }
 
-/* Switch 按住/滑动瞬间：水滴清透微扩，严格锁在轨道内 */
 .ios-switch.is-pressing .ios-switch-thumb {
   width: 26px;
   border-radius: 999px;
@@ -561,75 +525,53 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   transform: translateX(16px);
 }
 
+/* 外槽：彻底禁掉浏览器横向接管，保证手指一碰即拖 */
 .clean-seg-rail {
   width: 100%;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: rgba(15, 23, 42, 0.048);
+  border: 0.5px solid rgba(255, 255, 255, 0.55);
   overflow: visible;
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--seg-count, 4), 1fr);
   box-sizing: border-box;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* 静止态：柔润半透玻璃胶囊 */
-.clean-seg-indicator {
-  position: absolute;
-  inset-block: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / var(--seg-count, 4));
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.52);
-  box-shadow:
-    0 3px 10px -3px rgba(31, 45, 90, 0.11),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  transform: translate3d(calc(var(--seg-idx, 0) * 100%), 0, 0);
-  transition:
-    transform 0.34s cubic-bezier(0.34, 1.38, 0.64, 1),
-    background 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
-  pointer-events: none;
-  z-index: 0;
-  will-change: transform;
+.clean-seg-base-layer {
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count, 4), 1fr);
+  width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
-/* 按住 / 横向拖动瞬间：高透清澈液态水滴折射镜片 */
-.clean-seg-indicator.is-pressing,
-.clean-seg-indicator.is-dragging {
-  z-index: 3;
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(1.5px) brightness(1.06) contrast(1.05) saturate(210%);
-  -webkit-backdrop-filter: blur(1.5px) brightness(1.06) contrast(1.05) saturate(210%);
-  border-color: rgba(255, 255, 255, 0.45);
-  box-shadow:
-    0 10px 24px -6px rgba(24, 42, 92, 0.20),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.55),
-    inset 2px 0 4px rgba(96, 195, 255, 0.42),
-    inset -2px 0 4px rgba(255, 145, 210, 0.38);
-}
-
-.clean-seg-indicator.is-pressing:not(.is-dragging) {
-  transform: translate3d(calc(var(--seg-idx, 0) * 100%), 0, 0) scale(1.04, 1.12);
-}
-
-.clean-seg-indicator.is-dragging {
-  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-  transform: translate3d(var(--drag-x, 0px), 0, 0) scale(var(--lens-sx, 1.06), 1.16);
+/* 掩膜镂空镜片所覆盖区域，杜绝双层字重影 */
+.clean-seg-rail.has-metrics .clean-seg-base-layer {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 var(--lens-x, 0px),
+    transparent var(--lens-x, 0px),
+    transparent calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
+    #000 calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 var(--lens-x, 0px),
+    transparent var(--lens-x, 0px),
+    transparent calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
+    #000 calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
+    #000 100%
+  );
 }
 
 .clean-seg-btn {
   position: relative;
-  z-index: 1;
   height: 32px;
   border-radius: 999px;
   border: 0;
@@ -642,7 +584,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color 0.2s ease;
+  padding: 0;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -651,9 +593,88 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   font-size: 12px;
 }
 
-.clean-seg-btn.is-active {
+/* 顶层液态光学镜片：静止柔雾，拖动/飞行瞬间化作透明放大水滴 */
+.clean-seg-lens {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: var(--pill-w, calc((100% - 8px) / var(--seg-count, 4)));
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform;
+  background: rgba(255, 255, 255, 0.84);
+  border: 0.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow:
+    0 3px 10px -3px rgba(30, 41, 59, 0.12),
+    inset 0 1px 0 #FFFFFF;
+  transform: translate3d(var(--lens-x, 0px), 0, 0) scale(1, 1);
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.38, 0.64, 1),
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.clean-seg-lens.is-liquid {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.10) 48%,
+    rgba(255, 255, 255, 0.26) 100%
+  );
+  backdrop-filter: blur(1px) brightness(1.06) contrast(1.06) saturate(190%);
+  -webkit-backdrop-filter: blur(1px) brightness(1.06) contrast(1.06) saturate(190%);
+  border: 0.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 12px 26px -6px rgba(24, 42, 92, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.60),
+    inset 2px 0 4px rgba(56, 189, 248, 0.46),
+    inset -2px 0 4px rgba(244, 114, 182, 0.42);
+  transform: translate3d(var(--lens-x, 0px), 0, 0) scale(var(--lens-sx, 1.05), 1.16);
+}
+
+.clean-seg-lens.is-dragging {
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.clean-seg-lens-track {
+  width: var(--inner-w, 100%);
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count, 4), 1fr);
+  transform: translate3d(calc(var(--lens-x, 0px) * -1), 0, 0);
+  will-change: transform;
+  transition: transform 0.34s cubic-bezier(0.34, 1.38, 0.64, 1);
+}
+
+.clean-seg-lens.is-dragging .clean-seg-lens-track {
+  transition: none;
+}
+
+.clean-seg-lens-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
   color: #0F172A;
+  font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+  transform: scale(1);
+  transition: transform 0.2s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.clean-seg-rail--sub .clean-seg-lens-label {
+  font-size: 12px;
+}
+
+.clean-seg-lens.is-liquid .clean-seg-lens-label {
+  transform: scale(1.08);
+  font-weight: 700;
 }
 
 .glisse-sheet-textarea {
