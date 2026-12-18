@@ -24,28 +24,36 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/style.css?v=20261221v14" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v15" />
 </head>
-<body class="bg-[#FBF9F4] text-[#1F2329] antialiased min-h-screen selection:bg-[#E8641B]/20">
+<body class="bg-[#F4F5F8] text-[#111827] antialiased min-h-screen selection:bg-[#E8641B]/20">
+
+  <!-- 全局液态柔雾光斑背景层（支撑磨砂玻璃透色折射） -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="liquid-blob liquid-blob-blue"></div>
+    <div class="liquid-blob liquid-blob-purple"></div>
+    <div class="liquid-blob liquid-blob-peach"></div>
+    <div class="liquid-blob liquid-blob-mint"></div>
+  </div>
 
   <!-- 截图全屏灯箱 -->
   <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative max-w-4xl w-full flex flex-col items-center gap-3">
-      <button id="lightbox-close" class="self-end px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FAF8F3] text-xs font-semibold text-[#1F2329] shadow">关闭预览 ✕</button>
+      <button id="lightbox-close" class="self-end liquid-pill-btn px-3.5 py-1.5 text-xs font-semibold">关闭预览 ✕</button>
       <img id="lightbox-img" src="" alt="截图预览" class="max-h-[82vh] w-auto rounded-2xl border border-white/40 shadow-2xl object-contain bg-white" />
       <div id="lightbox-caption" class="text-xs text-white/90"></div>
     </div>
   </div>
 
   <!-- 每日策略文本包导入弹窗（模块 A / B / C 同源生效） -->
-  <div id="packet-import-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-lg rounded-2xl border border-[#ECE7DF] bg-white p-4 shadow-xl space-y-3">
+  <div id="packet-import-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg liquid-modal-card p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-bold text-[#1F2329]">导入 09:25 / 15:00 策略文本包</h3>
           <p class="text-[11px] text-[#86909C]">粘贴后同时刷新模块 A 状态、模块 B 持仓策略与模块 C 作战表</p>
         </div>
-        <button id="packet-import-close" type="button" class="px-2.5 py-1 rounded-full bg-[#FAF8F3] hover:bg-[#F1EDE6] text-xs text-[#4E5969]">关闭</button>
+        <button id="packet-import-close" type="button" class="liquid-pill-btn px-2.5 py-1 text-xs">关闭</button>
       </div>
       <form id="packet-import-form" class="space-y-2.5">
         <textarea id="packet-import-textarea" rows="8" placeholder="粘贴【09:25 反重力竞价更新包】或【15:00 反重力盘后全量策略包】..."
@@ -63,16 +71,16 @@
   <div id="app-shell" class="app-shell-safe max-w-7xl mx-auto px-3 sm:px-6">
 
     <!-- 吸顶精简状态栏 + 顶部单排胶囊 Tab 导航 -->
-    <header class="sticky top-0 z-30 pt-2 pb-2 bg-[#FBF9F4]/95 backdrop-blur-md border-b border-[#EAE4D9] mb-3.5">
+    <header class="liquid-header sticky top-0 z-30 pt-2 pb-2 mb-3.5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pb-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-xs font-bold">医药二号</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#FEF1E4]/90 text-[#C76222] text-xs font-bold border border-white/80">医药二号</span>
           <h1 class="text-base sm:text-lg font-bold text-[#1F2329]">哑铃策略终端</h1>
           <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F2329] ml-0.5">
             <span class="date-dot"></span>
             <span id="trading-date">--</span>
           </span>
-          <span id="session-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-white text-[#4E5969] border border-[#E5DFD5]">--</span>
+          <span id="session-badge" class="liquid-pill-btn px-2.5 py-0.5 text-[11px]">--</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs text-[#86909C]">
           <span class="inline-flex items-center gap-1.5">
@@ -83,12 +91,12 @@
             <input id="live-auto-toggle" type="checkbox" checked class="orange-switch" />
             <span>实时10s</span>
           </label>
-          <button id="refresh-btn" class="px-3 py-1 rounded-full bg-white hover:border-[#E8641B] hover:text-[#E8641B] text-[#4E5969] border border-[#E5DFD5] transition font-medium">刷新</button>
+          <button id="refresh-btn" class="liquid-pill-btn px-3 py-1 transition font-medium">刷新</button>
         </div>
       </div>
 
       <!-- 顶部单排四模块胶囊切换栏 -->
-      <nav aria-label="主模块切换" class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+      <nav aria-label="主模块切换" class="liquid-tab-rail grid grid-cols-4 gap-1 sm:gap-2">
         <button data-main-tab="tab-a" class="main-tab-btn active-main-tab">
           <span class="tab-code">模块 A</span>
           <span class="tab-title">09:25 竞价作战</span>
@@ -148,7 +156,7 @@
             <span class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold">仅参考·禁追高</span>
           </div>
         </div>
-        <div id="style-verdict-bar" class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-1.5">--</div>
+        <div id="style-verdict-bar" class="liquid-subpanel px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-1.5">--</div>
         <div id="sector-vanes-container" class="space-y-3"></div>
       </div>
 
@@ -171,7 +179,7 @@
             <div id="ss-add-row" class="flex items-center gap-1.5 flex-wrap"></div>
           </div>
         </div>
-        <div class="rounded-lg bg-[#FAF8F3] border border-[#ECE7DF] px-2.5 py-1.5 text-[11px] text-[#4E5969]">
+        <div class="liquid-subpanel px-2.5 py-1.5 text-[11px] text-[#4E5969]">
           <span class="text-[#86909C]">池内社保背书：</span><strong id="ss-pool-endorse" class="text-[#1F2329] font-semibold">--</strong>
         </div>
         <div id="ss-footnote" class="text-[10px] text-[#86909C] leading-snug">--</div>
@@ -179,11 +187,11 @@
 
       <!-- 可折叠早盘资讯与公告 -->
       <div class="terminal-card overflow-hidden">
-        <button id="toggle-news-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#FAF8F3] transition">
+        <button id="toggle-news-btn" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-white/40 transition">
           <span class="text-xs sm:text-sm font-bold text-[#1F2329]">早盘重磅政策快讯 &amp; 核心池个股公告</span>
           <span id="news-chevron" class="text-xs font-semibold text-[#E8641B]">展开全文 ▾</span>
         </button>
-        <div id="news-collapse" class="hidden border-t border-[#ECE7DF] p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="news-collapse" class="hidden border-t border-white/60 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
             <div class="text-xs font-bold text-[#2A72D6] mb-2">7×24 政策与宏观焦点</div>
             <div id="news-list" class="space-y-2 text-xs max-h-48 overflow-y-auto pr-1"></div>
@@ -237,7 +245,7 @@
           </div>
         </div>
 
-        <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3">
+        <div class="liquid-subpanel p-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 text-[#4E5969]">
             <span>
               当前总仓位：<strong id="b-pos-pct" class="text-[#1F2329] text-sm">--%</strong>
@@ -245,7 +253,7 @@
             </span>
             <span>警戒 65% · 硬上限 <strong class="text-[#D9383A]">70.0%</strong> (<span id="b-max-mv">--</span> 元)</span>
           </div>
-          <div class="relative h-3 w-full rounded-full bg-[#ECE7DF] overflow-hidden">
+          <div class="relative h-3 w-full rounded-full bg-slate-900/10 overflow-hidden">
             <div id="b-pos-bar" class="h-full rounded-full transition-all duration-500 bg-[#E8641B]" style="width: 0%"></div>
             <div class="absolute top-0 bottom-0 w-0.5 bg-[#D9383A]" style="left: 70%;"></div>
             <div class="absolute top-0 bottom-0 w-0.5 bg-[#F59E0B]" style="left: 65%;"></div>
@@ -287,7 +295,7 @@
             <span id="c-strategy-date" class="px-2 py-0.5 rounded-full bg-[#FEF1E4] text-[#C76222] text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
             <span id="c-position-meta" class="text-[11px] text-[#4E5969] font-medium tabular-nums truncate">--</span>
           </div>
-          <button id="open-packet-modal-btn" type="button" class="px-2.5 py-0.5 rounded-full bg-[#FAF8F3] hover:border-[#E8641B] text-[#E8641B] border border-[#E5DFD5] text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
+          <button id="open-packet-modal-btn" type="button" class="liquid-pill-btn px-2.5 py-0.5 text-[#E8641B] text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
         </div>
         <div id="c-discipline-summary" class="text-[11px] text-[#C76222] font-semibold leading-snug">--</div>
       </div>
@@ -312,11 +320,11 @@
 
       <!-- 底部默认收起：通达信三指标核验明细 -->
       <div class="terminal-card overflow-hidden">
-        <button id="toggle-tdx-collapse-btn" type="button" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-[#FAF8F3] transition">
+        <button id="toggle-tdx-collapse-btn" type="button" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-white/40 transition">
           <span id="tdx-collapse-title" class="text-xs font-bold text-[#4E5969]">展开通达信三指标明细 (6只)</span>
           <span id="tdx-collapse-chevron" class="text-xs font-semibold text-[#E8641B]">▾</span>
         </button>
-        <div id="tdx-collapse-body" class="hidden border-t border-[#ECE7DF] p-3">
+        <div id="tdx-collapse-body" class="hidden border-t border-white/60 p-3">
           <div id="tdx-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
       </div>
@@ -369,13 +377,13 @@
         </div>
 
         <!-- ECharts 实盘 vs 严纪对比曲线 -->
-        <div class="rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-3">
+        <div class="liquid-subpanel p-3">
           <div id="nav-chart" class="w-full h-72 sm:h-80"></div>
         </div>
 
         <!-- 每日对比与流水明细 -->
-        <div class="rounded-xl bg-white border border-[#ECE7DF] overflow-hidden">
-          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#ECE7DF] bg-[#FAF8F3]">
+        <div class="liquid-subpanel overflow-hidden">
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/60 bg-white/40">
             <div class="flex gap-2 text-xs">
               <button data-tab="nav" class="ledger-tab active-tab">实盘 vs 严纪每日对比</button>
               <button data-tab="trades" class="ledger-tab">实盘交易与纪律打卡</button>
@@ -422,7 +430,7 @@
               </table>
             </div>
 
-            <div id="tab-sample" class="hidden rounded-xl bg-[#FAF8F3] border border-[#ECE7DF] p-4 text-xs space-y-2">
+            <div id="tab-sample" class="hidden liquid-subpanel p-4 text-xs space-y-2">
               <div id="sample-title" class="font-bold text-[#C76222]"></div>
               <ul id="sample-list" class="space-y-1.5 text-[#4E5969] list-disc list-inside"></ul>
             </div>
@@ -436,7 +444,7 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261221v14"></script>
-  <script src="assets/app.js?v=20261221v14"></script>
+  <script src="data/bundle.js?v=20261221v15"></script>
+  <script src="assets/app.js?v=20261221v15"></script>
 </body>
 </html>
