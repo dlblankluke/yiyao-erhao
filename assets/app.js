@@ -2,16 +2,16 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-18-v13";
+  const APP_CACHE_VERSION = "2026-12-21-v14";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v13";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v13";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v13";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v13";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v14";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v14";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v14";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v14";
 
   let navChart = null;
   let cachedState = null;
@@ -1387,7 +1387,7 @@
       matrixMap[r.code] = r;
     });
     const listBox = document.getElementById("core-pool-list");
-    const baseOrder = ["600901", "603456", "002249", "603027", "600258", "600821"];
+    const baseOrder = ["603456", "603027", "600901", "002249", "600258", "600821"];
     const extraCodes = Object.keys(config.stocks || {}).filter((c) => !baseOrder.includes(c));
     const coreOrder = [...baseOrder, ...extraCodes].filter((c) => !config.stocks?.[c]?.hide_in_core_pool);
 
@@ -2695,6 +2695,10 @@
       "yiyao2_tdx_overrides_v12",
       "yiyao2_local_sim_ledger_v12",
       "yiyao2_fundflow_cache_v12",
+      "yiyao2_packet_override_v13",
+      "yiyao2_tdx_overrides_v13",
+      "yiyao2_local_sim_ledger_v13",
+      "yiyao2_fundflow_cache_v13",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
