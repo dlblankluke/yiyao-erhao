@@ -231,6 +231,38 @@ export default function GlisseBridgeApp() {
     };
   }, []);
 
+  // 5. 吸顶 Header 滚动浮空磨砂状态 & 盘面 Live 活力橙胶囊联动
+  useEffect(() => {
+    const headerEl = document.getElementById("app-header");
+    const syncScroll = () => {
+      if (!headerEl) return;
+      headerEl.classList.toggle("is-scrolled", window.scrollY > 8);
+    };
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+
+    const badgeEl = document.getElementById("session-badge");
+    const syncBadge = () => {
+      if (!badgeEl) return;
+      const txt = badgeEl.textContent || "";
+      const isLive = txt.includes("盘中") || txt.includes("竞价");
+      badgeEl.classList.toggle("session-live", isLive);
+    };
+    syncBadge();
+
+    const badgeObs = badgeEl ? new MutationObserver(syncBadge) : null;
+    badgeObs?.observe(badgeEl, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", syncScroll);
+      badgeObs?.disconnect();
+    };
+  }, []);
+
   const handleMainTabChange = (nextVal) => {
     setActiveMainTab(nextVal);
     triggerNativeTab("main-tab-native-bridge", "data-main-tab", nextVal);

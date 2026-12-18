@@ -24,13 +24,13 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v19" />
-  <link rel="stylesheet" href="assets/style.css?v=20261221v19" />
+  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v20" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v20" />
 </head>
-<body class="bg-[#E6F1FC] text-[#0F172A] antialiased min-h-screen selection:bg-[#3B82F6]/20">
+<body class="bg-transparent text-[#0F172A] antialiased min-h-screen selection:bg-[#3B74F6]/20">
 
-  <!-- 4 点柔彩网格渐变底层画布（标记 data-glisse-backdrop，撑起 62% blur 18px 浅透磨砂） -->
-  <div class="liquid-bg" data-glisse-backdrop="" aria-hidden="true"></div>
+  <!-- 四色柔彩极光 + 斜向柔白高光丝带（固定全屏，彻底无隐形白底遮挡） -->
+  <div class="liquid-bg" aria-hidden="true"></div>
 
   <!-- 截图全屏灯箱 -->
   <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -59,17 +59,17 @@
   <!-- 主界面 -->
   <div id="app-shell" class="app-shell-safe max-w-7xl mx-auto px-3 sm:px-6">
 
-    <!-- 吸顶精简状态栏 + 顶部单排分段胶囊导航（无白色方块底，通栏悬浮） -->
-    <header class="liquid-header sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 pt-2 pb-2 mb-3">
+    <!-- 吸顶精简状态栏 + 顶部单排分段胶囊导航（默认直接悬浮极光之上，滚动画成浮空磨砂胶囊栏） -->
+    <header id="app-header" class="liquid-header sticky top-0 z-30 pt-2.5 pb-2 mb-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pb-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-[#111827] text-white text-xs font-bold shadow-sm">医药二号</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#18181B] text-white text-xs font-bold shadow-sm">医药二号</span>
           <h1 class="text-base sm:text-lg font-bold text-[#0F172A]">哑铃策略终端</h1>
           <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F2329] ml-0.5">
             <span class="date-dot"></span>
             <span id="trading-date">--</span>
           </span>
-          <span id="session-badge" class="liquid-pill-btn px-2.5 py-0.5 text-[11px]">--</span>
+          <span id="session-badge" class="session-pill px-2.5 py-0.5 text-[11px] font-semibold">--</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs text-[#86909C]">
           <span class="inline-flex items-center gap-1.5">
@@ -273,7 +273,7 @@
             <span id="c-strategy-date" class="px-2.5 py-0.5 rounded-full bg-[#111827] text-white text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
             <span id="c-position-meta" class="text-[11px] text-[#475569] font-medium tabular-nums truncate">--</span>
           </div>
-          <button id="open-packet-modal-btn" type="button" class="liquid-pill-btn px-2.5 py-0.5 text-[#2563EB] text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
+          <button id="open-packet-modal-btn" type="button" class="glisse-primary-pill px-3 py-1 text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
         </div>
         <div id="c-discipline-summary" class="text-[11px] text-[#1E40AF] font-semibold leading-snug">--</div>
       </div>
@@ -432,6 +432,6 @@
 
   <script src="data/bundle.js?v=20261221v16"></script>
   <script src="assets/app.js?v=20261221v16"></script>
-  <script src="assets/glisse/glisse-react.js?v=20261221v19"></script>
+  <script src="assets/glisse/glisse-react.js?v=20261221v20"></script>
 </body>
 </html>

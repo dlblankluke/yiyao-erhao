@@ -1,90 +1,135 @@
 :root {
-  --aurora-canvas: #E6F1FC;
-  --obsidian: #111827;
-  --cobalt: #2563EB;
-  --blue-accent: #3B82F6;
-  --amber-accent: #F97316;
+  --glass-l1-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.42) 100%);
+  --glass-l1-border: 1px solid rgba(255, 255, 255, 0.76);
+  --glass-l1-shadow:
+    0 14px 36px -12px rgba(45, 65, 115, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-l2-bg: rgba(255, 255, 255, 0.36);
+  --glass-l2-border: 1px solid rgba(255, 255, 255, 0.62);
+  --glass-l2-shadow:
+    0 2px 10px -4px rgba(31, 45, 90, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(18px) saturate(165%);
+  --obsidian: #18181B;
+  --royal-blue: #3B74F6;
+  --sky-blue: #2EB6F6;
+  --live-orange: #F26D21;
+  --switch-green: #25C16F;
   --ink-primary: #0F172A;
   --ink-secondary: #475569;
   --ink-muted: #64748B;
-  --lg-on: #2563EB;
-  --lg-fill: #2563EB;
+  --lg-on: #25C16F;
+  --lg-fill: #3B74F6;
 }
 
+/* ==================== 一、清除隐形白底 & 四色柔彩极光背景 ==================== */
 html,
 body {
-  background-color: #E6F1FC;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+  background: transparent !important;
   color: #0F172A;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ==================== 一、全屏 4 点柔彩渐变底 ==================== */
+#app-shell,
+#glisse-react-root,
+#glisse-sheet-root {
+  background: transparent !important;
+}
+
+#app-shell {
+  position: relative;
+  z-index: 1;
+}
+
 .liquid-bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background-color: #E6F1FC;
-  background-image:
-    radial-gradient(at 12% 10%, rgba(162, 224, 255, 0.92) 0%, transparent 56%),
-    radial-gradient(at 88% 18%, rgba(206, 198, 255, 0.85) 0%, transparent 58%),
-    radial-gradient(at 18% 85%, rgba(186, 226, 255, 0.78) 0%, transparent 55%),
-    radial-gradient(at 86% 86%, rgba(252, 206, 198, 0.85) 0%, transparent 56%);
+  background:
+    radial-gradient(ellipse 75% 55% at 10% 8%, rgba(125, 218, 255, 0.95) 0%, transparent 68%),
+    radial-gradient(ellipse 70% 55% at 92% 18%, rgba(196, 181, 253, 0.90) 0%, transparent 66%),
+    radial-gradient(ellipse 75% 60% at 12% 86%, rgba(135, 210, 252, 0.92) 0%, transparent 68%),
+    radial-gradient(ellipse 72% 58% at 90% 88%, rgba(253, 186, 180, 0.92) 0%, transparent 66%),
+    linear-gradient(135deg, #B8E7FF 0%, #D9E6FF 38%, #E4D7FF 68%, #F9D2D0 100%);
 }
 
-/* ==================== 二、清浅磨砂玻璃与同心圆角层级（兼容 iOS Safari） ==================== */
-/* 一级主卡片：border-radius 22px · blur(18px) · 62% 透白 */
-.terminal-card,
-.c-card-normal,
-.liquid-modal-card,
-#b-holdings-strip > div,
-#b-watchlist-grid > div,
-#tdx-cards > div {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  border-radius: 22px;
+.liquid-bg::after {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(ellipse 110% 24% at 55% 48%, rgba(255, 255, 255, 0.55) 0%, transparent 72%);
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+/* ==================== 二、全局磨砂玻璃材质 Token（杜绝白卡套白卡） ==================== */
+/* 一级主磨砂卡片（58%->42% · blur(18px) saturate(165%) · 24px） */
+body .terminal-card,
+body .c-card-normal,
+body .liquid-modal-card,
+body #b-holdings-strip > div,
+body #b-watchlist-grid > div,
+body #tdx-cards > div {
+  background: var(--glass-l1-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-l1-border) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--glass-l1-shadow) !important;
+}
+
+body .focus-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.56) 0%, rgba(254, 242, 242, 0.42) 100%) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1.5px solid rgba(220, 38, 38, 0.34) !important;
+  border-radius: 24px !important;
   box-shadow:
-    0 10px 30px -10px rgba(31, 45, 90, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 14px 36px -12px rgba(220, 38, 38, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
 }
 
-.focus-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.66) 0%, rgba(254, 242, 242, 0.50) 100%);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border: 1.5px solid rgba(220, 38, 38, 0.34);
-  border-radius: 22px;
+body .c-card-triggered,
+body #b-watchlist-grid > div.border-\[\#168A4C\] {
+  background: linear-gradient(145deg, rgba(236, 253, 245, 0.62) 0%, rgba(209, 250, 229, 0.44) 100%) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(16, 185, 129, 0.42) !important;
+  border-radius: 24px !important;
   box-shadow:
-    0 10px 30px -10px rgba(220, 38, 38, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 14px 36px -12px rgba(5, 150, 105, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
 }
 
-.c-card-triggered,
-#b-watchlist-grid > div.border-\[\#168A4C\] {
-  background: linear-gradient(145deg, rgba(236, 253, 245, 0.72) 0%, rgba(209, 250, 229, 0.52) 100%);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border: 1px solid rgba(16, 185, 129, 0.42);
-  border-radius: 22px;
-  box-shadow:
-    0 10px 30px -10px rgba(5, 150, 105, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
-}
-
-/* 吸顶 Header：极轻通栏磨砂，无白色方块底 */
+/* 顶部 Header：初始完全透明悬浮于极光之上，下滚时丝滑变为 24px 浮空磨砂顶栏 */
 .liquid-header {
-  background: rgba(235, 244, 255, 0.45);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 24px;
   box-shadow: none;
+  transition:
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    padding 0.24s ease,
+    margin 0.24s ease;
 }
 
-/* 重点卡右上角清浅微光 */
+.liquid-header.is-scrolled {
+  background: var(--glass-l1-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-l1-border);
+  box-shadow: var(--glass-l1-shadow);
+  padding-left: 12px;
+  padding-right: 12px;
+  margin-top: 6px;
+}
+
 .card-aurora-glow {
   position: relative;
   overflow: hidden;
@@ -97,21 +142,30 @@ body {
   right: -32px;
   width: 170px;
   height: 170px;
-  background: radial-gradient(circle at 75% 25%, rgba(59, 130, 246, 0.14) 0%, rgba(162, 224, 255, 0.08) 45%, transparent 72%);
+  background: radial-gradient(circle at 75% 25%, rgba(59, 116, 246, 0.12) 0%, rgba(125, 218, 255, 0.08) 45%, transparent 72%);
   pointer-events: none;
 }
 
-/* 二级内嵌小卡片：border-radius 14px · padding 12px · 56% 透白 */
-.liquid-subpanel,
-.metric-box,
-.kpi-card,
-#global-cards > div,
-#b-holdings-strip > div > .rounded-xl.bg-white,
-#tdx-cards .rounded-xl {
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  border-radius: 14px;
-  box-shadow: 0 2px 8px -3px rgba(31, 45, 90, 0.05);
+/* 二级内嵌小区块（36% 轻雾玻璃 · 16px，绝不用高不透明死白） */
+body .liquid-subpanel,
+body .metric-box,
+body .kpi-card,
+body #global-cards > div,
+body #b-holdings-strip > div > .rounded-xl.bg-white,
+body #tdx-cards .rounded-xl,
+body #core-pool-list [id^="core-detail-"],
+body #b-watchlist-grid > div > .bg-white.rounded-xl,
+body #sector-vanes-container .grid > div.bg-\[\#FAF8F3\] {
+  background: var(--glass-l2-bg) !important;
+  border: var(--glass-l2-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-l2-shadow) !important;
+}
+
+body #sector-vanes-container .grid > div {
+  border-radius: 14px !important;
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
 }
 
 .metric-box {
@@ -144,80 +198,66 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 四、三级小信息块（border-radius 12px） ==================== */
+/* ==================== 四、三级微元素、分割线 & 模块 C 轻透语义玻璃 ==================== */
 .c-box-buy {
-  background: rgba(16, 185, 129, 0.10);
-  border: 1px solid rgba(16, 185, 129, 0.22);
-  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.10) !important;
+  border: 1px solid rgba(16, 185, 129, 0.24) !important;
+  border-radius: 12px !important;
 }
 
 .c-box-sell {
-  background: rgba(239, 68, 68, 0.09);
-  border: 1px solid rgba(239, 68, 68, 0.20);
-  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.09) !important;
+  border: 1px solid rgba(239, 68, 68, 0.22) !important;
+  border-radius: 12px !important;
 }
 
 .c-box-defense {
-  background: rgba(59, 130, 246, 0.09);
-  border: 1px solid rgba(59, 130, 246, 0.22);
-  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.09) !important;
+  border: 1px solid rgba(59, 130, 246, 0.22) !important;
+  border-radius: 12px !important;
 }
 
 .c-inner-box {
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px -4px rgba(31, 45, 90, 0.05);
+  background: rgba(255, 255, 255, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px -4px rgba(31, 45, 90, 0.04) !important;
 }
 
 .c-inner-box-triggered {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px -4px rgba(5, 150, 105, 0.08);
+  background: rgba(255, 255, 255, 0.50) !important;
+  border: 1px solid rgba(16, 185, 129, 0.36) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px -4px rgba(5, 150, 105, 0.08) !important;
 }
 
 .c-inner-box-buy-hit {
-  background: rgba(16, 185, 129, 0.16);
-  border: 1.5px solid #059669;
-  border-radius: 12px;
-  box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.18);
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1.5px solid #059669 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.18) !important;
 }
 
 .c-inner-box-sell-hit {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1.5px solid #DC2626;
-  border-radius: 12px;
-  box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.18);
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1.5px solid #DC2626 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.18) !important;
 }
 
 .c-inner-box-locked {
-  background: rgba(241, 245, 249, 0.72);
-  border: 1px solid rgba(203, 213, 225, 0.75);
-  border-radius: 12px;
+  background: rgba(241, 245, 249, 0.48) !important;
+  border: 1px solid rgba(203, 213, 225, 0.68) !important;
+  border-radius: 12px !important;
 }
 
-#b-watchlist-grid > div > .bg-white.rounded-xl,
-#b-holdings-strip > div .grid > div {
-  background: rgba(255, 255, 255, 0.66);
-  border-color: rgba(255, 255, 255, 0.82);
-  border-radius: 12px;
+body #b-holdings-strip > div .grid > div {
+  background: rgba(255, 255, 255, 0.40) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  border-radius: 12px !important;
 }
 
-#sector-vanes-container .grid > div {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(12px) saturate(155%);
-  -webkit-backdrop-filter: blur(12px) saturate(155%);
-}
-
-#sector-vanes-container .grid > div.bg-\[\#FAF8F3\] {
-  background: rgba(255, 255, 255, 0.56);
-  border-color: rgba(255, 255, 255, 0.78);
-}
-
-/* 统一深炭黑/石板灰高对比文本与分隔线 */
+/* 统一深炭黑 / 石板灰文本与 0.055 极细半透明分割线 */
 .text-\[\#1F2329\],
 .text-\[\#1F2937\] {
   color: #0F172A !important;
@@ -233,98 +273,59 @@ body {
 
 #core-pool-list.divide-y > :not([hidden]) ~ :not([hidden]),
 .divide-\[\#F1EDE6\] > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.055) !important;
 }
 
-/* ==================== 五、黑曜石激活胶囊 & 电光钴蓝点缀 ==================== */
-.liquid-tab-rail {
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.54);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow:
-    inset 0 1px 2px rgba(15, 23, 42, 0.05),
-    0 2px 10px -4px rgba(15, 35, 95, 0.06);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.main-tab-btn {
-  display: flex;
+/* ==================== 五、胶囊按钮、Live 活力橙 & 核心皇家蓝 ==================== */
+.session-pill {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0.46rem 0.3rem;
   border-radius: 999px;
-  background: transparent;
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   color: #475569;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
-.main-tab-btn:hover {
-  color: #0F172A;
-  background: rgba(255, 255, 255, 0.55);
-}
-
-.main-tab-btn .tab-title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ledger-tab,
-.bmode-tab {
-  padding: 0.42rem 0.5rem;
-  border-radius: 999px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: #475569;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-align: center;
-  cursor: pointer;
-}
-
-.ledger-tab:hover,
-.bmode-tab:hover {
-  color: #0F172A;
-  background: rgba(255, 255, 255, 0.55);
-}
-
-/* 黑曜石深黑激活态 (#111827 + 纯白文字) */
-.main-tab-btn.active-main-tab,
-.ledger-tab.active-tab,
-.bmode-tab.active-tab {
-  background: #111827;
-  border-color: #111827;
-  color: #FFFFFF;
-  font-weight: 700;
-  box-shadow:
-    0 6px 16px -4px rgba(17, 24, 39, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-.main-tab-btn.active-main-tab .tab-title {
-  color: #FFFFFF;
+.session-pill.session-live {
+  background: #F26D21 !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -3px rgba(242, 109, 33, 0.45);
 }
 
 .liquid-pill-btn {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  color: #334155;
-  box-shadow:
-    0 2px 8px -3px rgba(31, 45, 90, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  color: #0F172A;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
   cursor: pointer;
 }
 
 .liquid-pill-btn:hover {
   background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(59, 130, 246, 0.45);
-  color: #3B82F6;
+  border-color: rgba(59, 116, 246, 0.42);
+  color: #3B74F6;
+}
+
+.glisse-primary-pill {
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3B74F6 0%, #2EB6F6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #FFFFFF !important;
+  box-shadow:
+    0 4px 12px -3px rgba(59, 116, 246, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.glisse-primary-pill:hover {
+  filter: brightness(1.05);
 }
 
 .badge-pill {
@@ -339,16 +340,14 @@ body {
 }
 
 #events-strip > span {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.66);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.46) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
 }
 
 button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn),
-.main-tab-btn,
-.ledger-tab,
-.bmode-tab,
 .liquid-pill-btn,
+.glisse-primary-pill,
 .core-row-grid {
   transition:
     transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -358,10 +357,8 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn),
 }
 
 button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
-.main-tab-btn:active,
-.ledger-tab:active,
-.bmode-tab:active,
 .liquid-pill-btn:active,
+.glisse-primary-pill:active,
 .core-row-grid:active {
   transform: scale(0.97);
 }
@@ -369,55 +366,16 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
 .input-dark {
   width: 100%;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(203, 213, 225, 0.85);
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   padding: 0.45rem 0.6rem;
   color: #0F172A;
   outline: none;
 }
 
 .input-dark:focus {
-  border-color: #2563EB;
-  background: #FFFFFF;
-}
-
-/* 实时10s & 指数开关：电光钴蓝渐变激活态 */
-.orange-switch {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 2.3rem;
-  height: 1.28rem;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.36);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
-  position: relative;
-  cursor: pointer;
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-  flex-shrink: 0;
-}
-
-.orange-switch::after {
-  content: "";
-  position: absolute;
-  top: 1.5px;
-  left: 2px;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 999px;
-  background: #FFFFFF;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.24);
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.orange-switch:checked {
-  background: linear-gradient(135deg, #2563EB, #0EA5E9);
-  border-color: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 2px 8px -2px rgba(37, 99, 235, 0.45);
-}
-
-.orange-switch:checked::after {
-  transform: translateX(1rem);
+  border-color: #3B74F6;
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .date-dot {
@@ -425,8 +383,8 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #2563EB;
-  box-shadow: 0 0 8px rgba(37, 99, 235, 0.55);
+  background: #3B74F6;
+  box-shadow: 0 0 8px rgba(59, 116, 246, 0.55);
 }
 
 ::-webkit-scrollbar {
@@ -434,10 +392,10 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(244, 247, 252, 0.7);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.16);
   border-radius: 999px;
 }
 
@@ -490,7 +448,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   text-overflow: ellipsis;
 }
 
-/* ==================== 七、无穿帮标准 iOS Switch & 分段胶囊 & Sheet 适配 ==================== */
+/* ==================== 七、参考图标准 Switch (#25C16F) & 分段胶囊 ==================== */
 .ios-switch {
   width: 46px;
   height: 26px;
@@ -500,7 +458,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   position: relative;
   box-sizing: border-box;
   border: 0;
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.14);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -509,7 +467,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
 }
 
 .ios-switch.is-on {
-  background: #2563EB;
+  background: #25C16F;
 }
 
 .ios-switch-thumb {
@@ -517,9 +475,9 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   height: 22px;
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
   transform: translateX(0);
-  transition: transform 0.26s cubic-bezier(0.34, 1.35, 0.64, 1);
+  transition: transform 0.30s cubic-bezier(0.34, 1.35, 0.64, 1);
   pointer-events: none;
 }
 
@@ -531,8 +489,8 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   width: 100%;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   overflow: hidden;
   position: relative;
   display: grid;
@@ -548,10 +506,11 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   left: 4px;
   width: calc((100% - 8px) / var(--seg-count, 4));
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 2px 10px -2px rgba(15, 35, 95, 0.12), inset 0 1px 0 #FFFFFF;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 10px -2px rgba(31, 45, 90, 0.12);
   transform: translate3d(calc(var(--seg-idx, 0) * 100%), 0, 0);
-  transition: transform 0.28s cubic-bezier(0.32, 1.12, 0.46, 1);
+  transition: transform 0.32s cubic-bezier(0.34, 1.35, 0.64, 1);
   pointer-events: none;
   z-index: 0;
   will-change: transform;
