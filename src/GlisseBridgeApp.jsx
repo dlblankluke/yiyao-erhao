@@ -56,11 +56,13 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
   const [isFlying, setIsFlying] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [lensScaleX, setLensScaleX] = useState(1.05);
+  const [previewIndex, setPreviewIndex] = useState(null);
 
   const activeIndex = Math.max(
     0,
     items.findIndex((it) => it.value === value)
   );
+  const highlightedIndex = isDragging && previewIndex !== null ? previewIndex : activeIndex;
 
   useEffect(() => {
     const railEl = railRef.current;
@@ -190,8 +192,14 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
     const nextX = Math.max(0, Math.min(meta.maxX, meta.initialLensX + dx));
     meta.currentX = nextX;
 
+    const nextIdx =
+      meta.pillW > 0
+        ? Math.max(0, Math.min(items.length - 1, Math.round(nextX / meta.pillW)))
+        : activeIndex;
+
     setDragX(nextX);
     setLensScaleX(Number((1.05 + Math.min(0.05, Math.abs(vx) * 0.03)).toFixed(3)));
+    setPreviewIndex(nextIdx);
   };
 
   const finishPointer = (e) => {
@@ -223,6 +231,7 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
 
       setIsDragging(false);
       setIsPressing(false);
+      setPreviewIndex(null);
 
       const targetItem = items[targetIdx];
       if (targetItem && targetItem.value !== value) {
@@ -234,6 +243,7 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
 
     setIsDragging(false);
     setIsPressing(false);
+    setPreviewIndex(null);
 
     const tappedItem = items[meta.tapIdx];
     if (tappedItem && tappedItem.value !== value) {
@@ -251,12 +261,9 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
       onPointerMove={handlePointerMove}
       onPointerUp={finishPointer}
       onPointerCancel={finishPointer}
-      className={`clean-seg-rail ${size === "sub" ? "clean-seg-rail--sub" : "clean-seg-rail--main"} ${
-        metrics.innerW > 0 ? "has-metrics" : ""
-      }`}
+      className={`clean-seg-rail ${size === "sub" ? "clean-seg-rail--sub" : "clean-seg-rail--main"}`}
       style={{
         "--seg-count": items.length,
-        "--inner-w": metrics.innerW > 0 ? `${metrics.innerW}px` : "100%",
         "--pill-w":
           metrics.pillW > 0
             ? `${metrics.pillW}px`
@@ -266,7 +273,7 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
       }}
     >
       <div className="clean-seg-base-layer">
-        {items.map((item) => (
+        {items.map((item, idx) => (
           <button
             key={item.value}
             type="button"
@@ -279,7 +286,7 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
                 onValueChange(item.value);
               }
             }}
-            className="clean-seg-btn"
+            className={`clean-seg-btn ${idx === highlightedIndex ? "is-active" : ""}`}
           >
             {item.label}
           </button>
@@ -291,15 +298,7 @@ function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = 
           isDragging ? "is-dragging" : ""
         }`}
         aria-hidden="true"
-      >
-        <div className="clean-seg-lens-track">
-          {items.map((item) => (
-            <span key={item.value} className="clean-seg-lens-label">
-              {item.label}
-            </span>
-          ))}
-        </div>
-      </div>
+      />
     </div>
   );
 }

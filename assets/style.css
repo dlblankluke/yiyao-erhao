@@ -1,14 +1,13 @@
 :root {
-  --glass-l1-bg: rgba(255, 255, 255, 0.66);
-  --glass-l1-border: 0.5px solid rgba(255, 255, 255, 0.58);
+  --glass-l1-bg: rgba(255, 255, 255, 0.60);
+  --glass-l1-border: 1px solid rgba(255, 255, 255, 0.18);
   --glass-l1-shadow:
-    0 12px 32px -12px rgba(30, 41, 59, 0.08),
-    0 2px 6px -2px rgba(30, 41, 59, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+    0 12px 32px -12px rgba(31, 45, 90, 0.08),
+    0 2px 6px -2px rgba(31, 45, 90, 0.03);
   --glass-l2-bg: rgba(255, 255, 255, 0.44);
   --glass-l2-border: 0.5px solid rgba(15, 23, 42, 0.055);
   --glass-l2-shadow: 0 1px 4px -1px rgba(15, 23, 42, 0.035);
-  --glass-blur: blur(20px) saturate(150%);
+  --glass-blur: blur(20px) saturate(155%);
   --obsidian: #18181B;
   --royal-blue: #3B74F6;
   --sky-blue: #2EB6F6;
@@ -100,7 +99,7 @@ body .focus-card {
   border-radius: 24px !important;
   box-shadow:
     0 12px 32px -12px rgba(220, 38, 38, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    0 2px 6px -2px rgba(220, 38, 38, 0.03) !important;
 }
 
 body .c-card-triggered,
@@ -113,7 +112,7 @@ body #b-watchlist-grid > div.border-\[\#168A4C\] {
   border-radius: 24px !important;
   box-shadow:
     0 12px 32px -12px rgba(5, 150, 105, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    0 2px 6px -2px rgba(5, 150, 105, 0.03) !important;
 }
 
 /* 顶部 Header：初始透明悬浮，滚动后呈 24px 柔雾磨砂顶栏 */
@@ -545,29 +544,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   grid-template-columns: repeat(var(--seg-count, 4), 1fr);
   width: 100%;
   position: relative;
-  z-index: 1;
-}
-
-/* 掩膜镂空镜片所覆盖区域，杜绝双层字重影 */
-.clean-seg-rail.has-metrics .clean-seg-base-layer {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    #000 0,
-    #000 var(--lens-x, 0px),
-    transparent var(--lens-x, 0px),
-    transparent calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
-    #000 calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    #000 0,
-    #000 var(--lens-x, 0px),
-    transparent var(--lens-x, 0px),
-    transparent calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
-    #000 calc(var(--lens-x, 0px) + var(--pill-w, 25%)),
-    #000 100%
-  );
+  z-index: 2;
 }
 
 .clean-seg-btn {
@@ -585,7 +562,14 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   justify-content: center;
   cursor: pointer;
   padding: 0;
+  transition: color 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.35, 0.64, 1);
   -webkit-tap-highlight-color: transparent;
+}
+
+.clean-seg-btn.is-active {
+  color: #0F172A;
+  font-weight: 600;
+  transform: scale(1.04);
 }
 
 .clean-seg-rail--sub .clean-seg-btn {
@@ -593,7 +577,7 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   font-size: 12px;
 }
 
-/* 顶层液态光学镜片：静止柔雾，拖动/飞行瞬间化作透明放大水滴 */
+/* 滑块：静止态位于文字下方 (z-index: 1) 保锐利；按住/拖动/飞行掠过文字上方 (z-index: 3) 无模糊纯透亮 */
 .clean-seg-lens {
   position: absolute;
   top: 4px;
@@ -603,13 +587,11 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
   border-radius: 999px;
   overflow: hidden;
   pointer-events: none;
-  z-index: 3;
+  z-index: 1;
   will-change: transform;
-  background: rgba(255, 255, 255, 0.84);
-  border: 0.5px solid rgba(255, 255, 255, 0.90);
-  box-shadow:
-    0 3px 10px -3px rgba(30, 41, 59, 0.12),
-    inset 0 1px 0 #FFFFFF;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 3px 10px -3px rgba(30, 41, 59, 0.10);
   transform: translate3d(var(--lens-x, 0px), 0, 0) scale(1, 1);
   transition:
     transform 0.34s cubic-bezier(0.34, 1.38, 0.64, 1),
@@ -619,62 +601,27 @@ button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
 }
 
 .clean-seg-lens.is-liquid {
+  z-index: 3;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(255, 255, 255, 0.10) 48%,
-    rgba(255, 255, 255, 0.26) 100%
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.05) 48%,
+    rgba(255, 255, 255, 0.24) 100%
   );
-  backdrop-filter: blur(1px) brightness(1.06) contrast(1.06) saturate(190%);
-  -webkit-backdrop-filter: blur(1px) brightness(1.06) contrast(1.06) saturate(190%);
-  border: 0.5px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: brightness(1.06) contrast(1.04) saturate(185%);
+  -webkit-backdrop-filter: brightness(1.06) contrast(1.04) saturate(185%);
+  border: 0.5px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 12px 26px -6px rgba(24, 42, 92, 0.22),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.60),
-    inset 2px 0 4px rgba(56, 189, 248, 0.46),
-    inset -2px 0 4px rgba(244, 114, 182, 0.42);
+    0 10px 24px -6px rgba(24, 42, 92, 0.18),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.50),
+    inset 2px 0 4px rgba(56, 189, 248, 0.36),
+    inset -2px 0 4px rgba(244, 114, 182, 0.32);
   transform: translate3d(var(--lens-x, 0px), 0, 0) scale(var(--lens-sx, 1.05), 1.16);
 }
 
 .clean-seg-lens.is-dragging {
   transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.clean-seg-lens-track {
-  width: var(--inner-w, 100%);
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(var(--seg-count, 4), 1fr);
-  transform: translate3d(calc(var(--lens-x, 0px) * -1), 0, 0);
-  will-change: transform;
-  transition: transform 0.34s cubic-bezier(0.34, 1.38, 0.64, 1);
-}
-
-.clean-seg-lens.is-dragging .clean-seg-lens-track {
-  transition: none;
-}
-
-.clean-seg-lens-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: #0F172A;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: scale(1);
-  transition: transform 0.2s cubic-bezier(0.34, 1.35, 0.64, 1);
-}
-
-.clean-seg-rail--sub .clean-seg-lens-label {
-  font-size: 12px;
-}
-
-.clean-seg-lens.is-liquid .clean-seg-lens-label {
-  transform: scale(1.08);
-  font-weight: 700;
 }
 
 .glisse-sheet-textarea {
