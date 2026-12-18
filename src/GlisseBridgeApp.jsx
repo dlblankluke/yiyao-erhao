@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Sheet, Button } from "glisse";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
 
 const MAIN_TABS = [
   { value: "tab-a", label: "竞价定调" },
@@ -29,291 +31,8 @@ function triggerNativeTab(bridgeId, attrName, value) {
   if (btn) btn.click();
 }
 
-function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = "main" }) {
-  const railRef = useRef(null);
-  const flyTimerRef = useRef(null);
-  const dragMetaRef = useRef({
-    down: false,
-    dragging: false,
-    pointerId: null,
-    startX: 0,
-    startY: 0,
-    initialLensX: 0,
-    currentX: 0,
-    lastX: 0,
-    lastTime: 0,
-    velocity: 0,
-    pillW: 0,
-    innerW: 0,
-    maxX: 0,
-    tapIdx: 0,
-    suppressClickUntil: 0,
-  });
-
-  const [metrics, setMetrics] = useState({ innerW: 0, pillW: 0 });
-  const [isPressing, setIsPressing] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [isFlying, setIsFlying] = useState(false);
-  const [dragX, setDragX] = useState(0);
-  const [lensScaleX, setLensScaleX] = useState(1.05);
-  const [previewIndex, setPreviewIndex] = useState(null);
-
-  const activeIndex = Math.max(
-    0,
-    items.findIndex((it) => it.value === value)
-  );
-  const highlightedIndex = isDragging && previewIndex !== null ? previewIndex : activeIndex;
-
-  useEffect(() => {
-    const railEl = railRef.current;
-    if (!railEl) return;
-
-    const updateMetrics = () => {
-      const innerW = Math.max(0, railEl.clientWidth - 8);
-      if (innerW > 16) {
-        setMetrics({
-          innerW,
-          pillW: innerW / items.length,
-        });
-      }
-    };
-
-    updateMetrics();
-    let ro = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateMetrics);
-      ro.observe(railEl);
-    } else {
-      window.addEventListener("resize", updateMetrics);
-    }
-
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener("resize", updateMetrics);
-    };
-  }, [items.length, value]);
-
-  useEffect(() => {
-    return () => {
-      if (flyTimerRef.current) clearTimeout(flyTimerRef.current);
-    };
-  }, []);
-
-  const triggerFly = () => {
-    if (flyTimerRef.current) clearTimeout(flyTimerRef.current);
-    setIsFlying(true);
-    flyTimerRef.current = setTimeout(() => {
-      setIsFlying(false);
-      flyTimerRef.current = null;
-    }, 280);
-  };
-
-  const clampLensX = (x, innerW, pillW) => {
-    const maxX = Math.max(0, innerW - pillW);
-    return Math.max(0, Math.min(maxX, x));
-  };
-
-  const restLensX =
-    metrics.innerW > 0
-      ? clampLensX(activeIndex * metrics.pillW, metrics.innerW, metrics.pillW)
-      : 0;
-  const currentLensX = isDragging ? dragX : restLensX;
-  const isLiquid = isPressing || isDragging || isFlying;
-
-  const handlePointerDown = (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    const railEl = railRef.current;
-    if (!railEl) return;
-
-    const innerW = Math.max(0, railEl.clientWidth - 8);
-    if (innerW <= 16) return;
-    const pillW = innerW / items.length;
-    if (metrics.innerW !== innerW) {
-      setMetrics({ innerW, pillW });
-    }
-
-    const rect = railEl.getBoundingClientRect();
-    const localX = e.clientX - rect.left - railEl.clientLeft - 4;
-    const maxX = Math.max(0, innerW - pillW);
-    const currentRestX = clampLensX(activeIndex * pillW, innerW, pillW);
-    const tapIdx = Math.max(0, Math.min(items.length - 1, Math.floor(localX / pillW)));
-    const onActivePill = localX >= currentRestX && localX <= currentRestX + pillW;
-    const initialLensX = onActivePill
-      ? currentRestX
-      : Math.max(0, Math.min(maxX, localX - pillW / 2));
-
-    dragMetaRef.current = {
-      ...dragMetaRef.current,
-      down: true,
-      dragging: false,
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      initialLensX,
-      currentX: initialLensX,
-      lastX: e.clientX,
-      lastTime: performance.now(),
-      velocity: 0,
-      pillW,
-      innerW,
-      maxX,
-      tapIdx,
-    };
-
-    try {
-      railEl.setPointerCapture(e.pointerId);
-    } catch (_) {}
-
-    setIsPressing(true);
-    setLensScaleX(1.05);
-  };
-
-  const handlePointerMove = (e) => {
-    const meta = dragMetaRef.current;
-    if (!meta.down || e.pointerId !== meta.pointerId) return;
-
-    const dx = e.clientX - meta.startX;
-    if (!meta.dragging) {
-      if (Math.abs(dx) > 3) {
-        meta.dragging = true;
-        setIsDragging(true);
-      } else {
-        return;
-      }
-    }
-
-    const now = performance.now();
-    const dt = Math.max(1, now - meta.lastTime);
-    const vx = (e.clientX - meta.lastX) / dt;
-    meta.velocity = vx;
-    meta.lastX = e.clientX;
-    meta.lastTime = now;
-
-    const nextX = Math.max(0, Math.min(meta.maxX, meta.initialLensX + dx));
-    meta.currentX = nextX;
-
-    const nextIdx =
-      meta.pillW > 0
-        ? Math.max(0, Math.min(items.length - 1, Math.round(nextX / meta.pillW)))
-        : activeIndex;
-
-    setDragX(nextX);
-    setLensScaleX(Number((1.05 + Math.min(0.05, Math.abs(vx) * 0.03)).toFixed(3)));
-    setPreviewIndex(nextIdx);
-  };
-
-  const finishPointer = (e) => {
-    const meta = dragMetaRef.current;
-    if (!meta.down) return;
-    if (e && meta.pointerId !== null && e.pointerId !== meta.pointerId) return;
-
-    const wasDragging = meta.dragging;
-    const pid = meta.pointerId;
-    meta.down = false;
-    meta.dragging = false;
-    meta.pointerId = null;
-
-    const railEl = railRef.current;
-    try {
-      if (pid !== null && railEl?.hasPointerCapture?.(pid)) {
-        railEl.releasePointerCapture(pid);
-      }
-    } catch (_) {}
-
-    meta.suppressClickUntil = Date.now() + 260;
-
-    if (wasDragging && meta.pillW > 0) {
-      const projected = Math.max(0, Math.min(meta.maxX, meta.currentX + meta.velocity * 75));
-      const targetIdx = Math.max(
-        0,
-        Math.min(items.length - 1, Math.round(projected / meta.pillW))
-      );
-
-      setIsDragging(false);
-      setIsPressing(false);
-      setPreviewIndex(null);
-
-      const targetItem = items[targetIdx];
-      if (targetItem && targetItem.value !== value) {
-        triggerFly();
-        onValueChange(targetItem.value);
-      }
-      return;
-    }
-
-    setIsDragging(false);
-    setIsPressing(false);
-    setPreviewIndex(null);
-
-    const tappedItem = items[meta.tapIdx];
-    if (tappedItem && tappedItem.value !== value) {
-      triggerFly();
-      onValueChange(tappedItem.value);
-    }
-  };
-
-  return (
-    <div
-      ref={railRef}
-      role="tablist"
-      aria-label={ariaLabel}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={finishPointer}
-      onPointerCancel={finishPointer}
-      className={`clean-seg-rail ${size === "sub" ? "clean-seg-rail--sub" : "clean-seg-rail--main"}`}
-      style={{
-        "--seg-count": items.length,
-        "--pill-w":
-          metrics.pillW > 0
-            ? `${metrics.pillW}px`
-            : `calc((100% - 8px) / ${items.length})`,
-        "--lens-x": `${currentLensX.toFixed(2)}px`,
-        "--lens-sx": lensScaleX,
-      }}
-    >
-      <div className="clean-seg-base-layer">
-        {items.map((item, idx) => (
-          <button
-            key={item.value}
-            type="button"
-            role="tab"
-            aria-selected={item.value === value}
-            onClick={() => {
-              if (Date.now() < dragMetaRef.current.suppressClickUntil) return;
-              if (item.value !== value) {
-                triggerFly();
-                onValueChange(item.value);
-              }
-            }}
-            className={`clean-seg-btn ${idx === highlightedIndex ? "is-active" : ""}`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <div
-        className={`clean-seg-lens ${isLiquid ? "is-liquid" : ""} ${
-          isDragging ? "is-dragging" : ""
-        }`}
-        aria-hidden="true"
-      />
-    </div>
-  );
-}
-
-function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
+function NativeSwitchBridge({ mountId, inputId, labelText, color = "#22C55E" }) {
   const [mountNode, setMountNode] = useState(null);
-  const [isPressing, setIsPressing] = useState(false);
-  const swMetaRef = useRef({
-    down: false,
-    pointerId: null,
-    startX: 0,
-    swiped: false,
-    suppressClickUntil: 0,
-  });
-
   const [checked, setChecked] = useState(() => {
     const inp = document.getElementById(inputId);
     return Boolean(inp?.checked);
@@ -324,7 +43,7 @@ function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
     setMountNode(node);
 
     const inp = document.getElementById(inputId);
-    if (!inp) return;
+    if (!inp) return undefined;
     setChecked(Boolean(inp.checked));
 
     const onNativeChange = () => setChecked(Boolean(inp.checked));
@@ -341,75 +60,63 @@ function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
     }
   };
 
-  const onSwitchPointerDown = (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    swMetaRef.current = {
-      ...swMetaRef.current,
-      down: true,
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      swiped: false,
+  if (!mountNode) return null;
+
+  return createPortal(
+    <Switch
+      label={labelText}
+      size="sm"
+      theme="light"
+      color={color}
+      checked={checked}
+      onChange={handleCheckedChange}
+    />,
+    mountNode
+  );
+}
+
+function NativeButtonBridge({ mountId, buttonId, defaultLabel, material = "clear", className = "" }) {
+  const [mountNode, setMountNode] = useState(null);
+  const [btnState, setBtnState] = useState({ label: defaultLabel, disabled: false });
+
+  useEffect(() => {
+    const node = document.getElementById(mountId);
+    setMountNode(node);
+
+    const nativeBtn = document.getElementById(buttonId);
+    if (!nativeBtn) return undefined;
+
+    const syncBtn = () => {
+      setBtnState({
+        label: (nativeBtn.textContent || defaultLabel).trim() || defaultLabel,
+        disabled: Boolean(nativeBtn.disabled),
+      });
     };
-    setIsPressing(true);
-  };
+    syncBtn();
 
-  const onSwitchPointerMove = (e) => {
-    const meta = swMetaRef.current;
-    if (!meta.down || e.pointerId !== meta.pointerId) return;
-    const dx = e.clientX - meta.startX;
-    if (Math.abs(dx) >= 10) {
-      meta.swiped = true;
-      const desired = dx > 0;
-      if (desired !== checked) {
-        handleCheckedChange(desired);
-      }
-    }
-  };
-
-  const onSwitchPointerEnd = (e) => {
-    const meta = swMetaRef.current;
-    if (!meta.down) return;
-    if (e && meta.pointerId !== null && e.pointerId !== meta.pointerId) return;
-    if (meta.swiped) {
-      meta.suppressClickUntil = Date.now() + 240;
-    }
-    meta.down = false;
-    meta.pointerId = null;
-    meta.swiped = false;
-    setIsPressing(false);
-  };
+    const obs = new MutationObserver(syncBtn);
+    obs.observe(nativeBtn, {
+      attributes: true,
+      attributeFilter: ["disabled", "class"],
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    return () => obs.disconnect();
+  }, [mountId, buttonId, defaultLabel]);
 
   if (!mountNode) return null;
 
   return createPortal(
-    <span className="inline-flex items-center gap-1.5">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={ariaLabel}
-        onPointerDown={onSwitchPointerDown}
-        onPointerMove={onSwitchPointerMove}
-        onPointerUp={onSwitchPointerEnd}
-        onPointerCancel={onSwitchPointerEnd}
-        onPointerLeave={() => {
-          if (!swMetaRef.current.down) setIsPressing(false);
-        }}
-        onClick={() => {
-          if (Date.now() < swMetaRef.current.suppressClickUntil) return;
-          handleCheckedChange(!checked);
-        }}
-        className={`ios-switch ${checked ? "is-on" : ""} ${isPressing ? "is-pressing" : ""}`}
-      >
-        <span className="ios-switch-thumb" aria-hidden="true" />
-      </button>
-      <span
-        className="cursor-pointer select-none"
-        onClick={() => handleCheckedChange(!checked)}
-      >
-        {labelText}
-      </span>
-    </span>,
+    <GlassButton
+      material={material}
+      size="sm"
+      disabled={btnState.disabled}
+      className={className}
+      onClick={() => document.getElementById(buttonId)?.click()}
+    >
+      {btnState.label}
+    </GlassButton>,
     mountNode
   );
 }
@@ -419,13 +126,8 @@ export default function GlisseBridgeApp() {
   const [dMount, setDMount] = useState(null);
   const [sheetMount, setSheetMount] = useState(null);
 
-  const [activeMainTab, setActiveMainTab] = useState(() =>
-    readActiveTab("main-tab-native-bridge", ".main-tab-btn", "active-main-tab", "data-main-tab", "tab-a")
-  );
-  const [activeLedgerTab, setActiveLedgerTab] = useState(() =>
-    readActiveTab("d-segment-native-bridge", ".ledger-tab", "active-tab", "data-tab", "nav")
-  );
-
+  const [activeMainTab, setActiveMainTab] = useState("tab-a");
+  const [activeLedgerTab, setActiveLedgerTab] = useState("nav");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [packetText, setPacketText] = useState("");
   const [packetMsg, setPacketMsg] = useState({ visible: false, text: "", className: "" });
@@ -455,7 +157,7 @@ export default function GlisseBridgeApp() {
     };
   }, []);
 
-  // 3. 模块 D 底部 3 子视图分段条同步
+  // 2. 模块 D 底部 3 子视图分段条同步
   useEffect(() => {
     setDMount(document.getElementById("glisse-d-segment-root"));
 
@@ -480,7 +182,7 @@ export default function GlisseBridgeApp() {
     };
   }, []);
 
-  // 4. 「导入文本」Glisse Sheet 与原生隐藏表单同步
+  // 3. 「导入文本」纯白圆角抽屉与原生隐藏表单同步
   useEffect(() => {
     setSheetMount(document.getElementById("glisse-sheet-root"));
 
@@ -526,7 +228,7 @@ export default function GlisseBridgeApp() {
     };
   }, []);
 
-  // 5. 吸顶 Header 滚动浮空磨砂状态 & 盘面 Live 活力橙胶囊联动
+  // 4. 吸顶 Header 状态 & 盘面 Live 活力橘橙胶囊联动
   useEffect(() => {
     const headerEl = document.getElementById("app-header");
     const syncScroll = () => {
@@ -594,12 +296,14 @@ export default function GlisseBridgeApp() {
     <>
       {mainMount &&
         createPortal(
-          <CleanSegmentedControl
-            ariaLabel="主模块切换"
-            items={MAIN_TABS}
+          <GlassTabs
+            aria-label="主模块切换"
+            size="md"
+            options={MAIN_TABS}
             value={activeMainTab}
             onValueChange={handleMainTabChange}
-            size="main"
+            highlightClassName="bg-white shadow-sm"
+            className="lg-tabs-full bg-black/[0.055]"
           />,
           mainMount
         )}
@@ -607,49 +311,91 @@ export default function GlisseBridgeApp() {
       <NativeSwitchBridge
         mountId="glisse-switch-live-root"
         inputId="live-auto-toggle"
-        ariaLabel="盘中每10秒自动拉取腾讯实时行情"
         labelText="实时10s"
-      />
-      <NativeSwitchBridge
-        mountId="glisse-switch-sh-root"
-        inputId="toggle-sh-index"
-        ariaLabel="叠加显示上证指数"
-        labelText="上证指数"
-      />
-      <NativeSwitchBridge
-        mountId="glisse-switch-med-root"
-        inputId="toggle-med-index"
-        ariaLabel="叠加显示医疗服务指数"
-        labelText="医疗服务指数"
+        color="#22C55E"
       />
 
-      {dMount &&
+      <NativeButtonBridge
+        mountId="glisse-refresh-btn-root"
+        buttonId="refresh-btn"
+        defaultLabel="刷新"
+        material="clear"
+        className="h-7 px-3 text-xs text-[#0A0A0A] border border-black/10 bg-white/80"
+      />
+
+      {activeMainTab === "tab-c" && (
+        <NativeButtonBridge
+          mountId="glisse-import-btn-root"
+          buttonId="open-packet-modal-btn"
+          defaultLabel="导入文本"
+          material="tinted"
+          className="h-7 px-3 text-[11px] bg-[#1D63FF] text-white border-0 shadow-sm"
+        />
+      )}
+
+      {activeMainTab === "tab-d" && (
+        <>
+          <NativeSwitchBridge
+            mountId="glisse-switch-sh-root"
+            inputId="toggle-sh-index"
+            labelText="上证指数"
+            color="#1D63FF"
+          />
+          <NativeSwitchBridge
+            mountId="glisse-switch-med-root"
+            inputId="toggle-med-index"
+            labelText="医疗服务指数"
+            color="#1D63FF"
+          />
+        </>
+      )}
+
+      {activeMainTab === "tab-d" &&
+        dMount &&
         createPortal(
-          <CleanSegmentedControl
-            ariaLabel="净值明细视图切换"
-            items={D_SEGMENTS}
+          <GlassTabs
+            aria-label="净值明细视图切换"
+            size="sm"
+            options={D_SEGMENTS}
             value={activeLedgerTab}
             onValueChange={handleLedgerTabChange}
-            size="sub"
+            highlightClassName="bg-white shadow-sm"
+            className="lg-tabs-full bg-black/[0.055]"
           />,
           dMount
         )}
 
       {sheetMount &&
+        sheetOpen &&
         createPortal(
-          <Sheet
-            open={sheetOpen}
-            onOpenChange={handleSheetOpenChange}
-            title="导入 09:25 / 15:00 策略文本包"
-            handle
-            closeButton
-            dismissible
+          <div
+            className="lg-drawer-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="导入 09:25 / 15:00 策略文本包"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) handleSheetOpenChange(false);
+            }}
           >
-            <div className="space-y-3 pb-1">
-              <p className="text-[11px] text-[#64748B]">
+            <div className="lg-drawer-panel space-y-3">
+              <div className="mx-auto h-1 w-10 rounded-full bg-black/15 sm:hidden" />
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[#0A0A0A] tracking-tight">
+                  导入 09:25 / 15:00 策略文本包
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => handleSheetOpenChange(false)}
+                  className="h-7 w-7 rounded-full bg-[#F1F1F2] text-[#6E6E73] hover:text-[#0A0A0A] text-xs font-semibold flex items-center justify-center"
+                  aria-label="关闭"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="text-[11px] text-[#6E6E73]">
                 粘贴后同时刷新模块 A 状态、模块 B 持仓策略与模块 C 作战表
               </p>
-              <form onSubmit={handlePacketSubmit} className="space-y-2.5">
+              <form onSubmit={handlePacketSubmit} className="space-y-3">
                 <textarea
                   rows={8}
                   value={packetText}
@@ -660,27 +406,33 @@ export default function GlisseBridgeApp() {
                     if (nativeTa) nativeTa.value = val;
                   }}
                   placeholder="粘贴【09:25 反重力竞价更新包】或【15:00 反重力盘后全量策略包】..."
-                  className="glisse-sheet-textarea w-full rounded-xl bg-white/88 border border-slate-200/85 p-2.5 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none leading-relaxed"
+                  className="w-full rounded-2xl bg-[#FAFAFA] border border-black/10 p-3 text-xs text-[#0A0A0A] focus:border-[#1D63FF] focus:outline-none leading-relaxed tabular-nums"
                 />
                 {packetMsg.visible && (
                   <div className={packetMsg.className}>{packetMsg.text}</div>
                 )}
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <Button
+                  <GlassButton
                     type="button"
-                    variant="glass"
+                    material="clear"
                     size="md"
+                    className="text-[#0A0A0A] border border-black/10 bg-[#F1F1F2]"
                     onClick={handlePacketReset}
                   >
                     恢复云端基线数据
-                  </Button>
-                  <Button type="submit" variant="filled" size="md">
+                  </GlassButton>
+                  <GlassButton
+                    type="submit"
+                    material="tinted"
+                    size="md"
+                    className="bg-[#1D63FF] text-white border-0 shadow-sm"
+                  >
                     解析并立即生效
-                  </Button>
+                  </GlassButton>
                 </div>
               </form>
             </div>
-          </Sheet>,
+          </div>,
           sheetMount
         )}
     </>

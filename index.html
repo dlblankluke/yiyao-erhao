@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAFAFA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>医药二号 · 策略终端</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
             cream: {
-              bg: '#FBF9F4',
+              bg: '#FAFAFA',
               card: '#FFFFFF',
-              subtle: '#FAF8F3',
-              border: '#ECE7DF',
-              orange: '#E8641B'
+              subtle: '#F1F1F2',
+              border: '#E5E5E7',
+              orange: '#FF5500'
             }
           }
         }
@@ -26,13 +28,10 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v23" />
-  <link rel="stylesheet" href="assets/style.css?v=20261221v24" />
+  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v25" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v25" />
 </head>
-<body class="bg-transparent text-[#0F172A] antialiased min-h-screen selection:bg-[#3B74F6]/20">
-
-  <!-- 四色柔彩极光 + 斜向柔白高光丝带（固定全屏，彻底无隐形白底遮挡） -->
-  <div class="liquid-bg" aria-hidden="true"></div>
+<body class="bg-[#FAFAFA] text-[#0A0A0A] antialiased min-h-screen selection:bg-[#1D63FF]/15">
 
   <!-- 截图全屏灯箱 -->
   <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -61,28 +60,29 @@
   <!-- 主界面 -->
   <div id="app-shell" class="app-shell-safe max-w-7xl mx-auto px-3 sm:px-6">
 
-    <!-- 吸顶精简状态栏 + 顶部单排分段胶囊导航（默认直接悬浮极光之上，滚动画成浮空磨砂胶囊栏） -->
-    <header id="app-header" class="liquid-header sticky top-0 z-30 pt-2.5 pb-2 mb-3">
+    <!-- 吸顶极简工业风 Header + WebGL2 液态玻璃分段导航 -->
+    <header id="app-header" class="liquid-header sticky top-0 z-30 -mx-3 sm:-mx-6 px-3 sm:px-6 pt-2.5 pb-2 mb-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pb-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-[#18181B] text-white text-xs font-bold shadow-sm">医药二号</span>
-          <h1 class="text-base sm:text-lg font-bold text-[#0F172A]">哑铃策略终端</h1>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F2329] ml-0.5">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-xs font-bold">医药二号</span>
+          <h1 class="text-base sm:text-lg font-bold text-[#0A0A0A] tracking-tight">哑铃策略终端</h1>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A0A0A] ml-0.5">
             <span class="date-dot"></span>
             <span id="trading-date">--</span>
           </span>
           <span id="session-badge" class="session-pill px-2.5 py-0.5 text-[11px] font-semibold">--</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-[#86909C]">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[#6E6E73]">
           <span class="inline-flex items-center gap-1.5">
-            <span id="live-dot" class="hidden w-2 h-2 rounded-full bg-[#168A4C] animate-pulse"></span>
-            <span>刷新 <strong id="updated-at" class="text-[#4E5969]">同步最新行情...</strong></span>
+            <span id="live-dot" class="hidden w-2 h-2 rounded-full bg-[#22C55E] animate-pulse"></span>
+            <span>刷新 <strong id="updated-at" class="text-[#0A0A0A]">同步最新行情...</strong></span>
           </span>
-          <div class="inline-flex items-center gap-1.5 text-xs text-[#4E5969]" title="盘中每10秒自动拉取腾讯实时行情">
+          <div class="inline-flex items-center gap-1.5 text-xs text-[#0A0A0A]" title="盘中每10秒自动拉取腾讯实时行情">
             <input id="live-auto-toggle" type="checkbox" checked class="sr-only" />
             <span id="glisse-switch-live-root" class="inline-flex items-center"></span>
           </div>
-          <button id="refresh-btn" class="liquid-pill-btn px-3 py-1 transition font-medium">刷新</button>
+          <button id="refresh-btn" type="button" class="hidden" aria-hidden="true">刷新</button>
+          <span id="glisse-refresh-btn-root" class="inline-flex items-center"></span>
         </div>
       </div>
 
@@ -269,15 +269,16 @@
          ========================================================= -->
     <section id="panel-tab-c" class="tab-panel hidden space-y-2.5">
       <!-- 顶部极简策略总纲条 -->
-      <div class="terminal-card card-aurora-glow px-3 py-2.5 space-y-1">
+      <div class="terminal-card px-3 py-2.5 space-y-1">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="c-strategy-date" class="px-2.5 py-0.5 rounded-full bg-[#111827] text-white text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
-            <span id="c-position-meta" class="text-[11px] text-[#475569] font-medium tabular-nums truncate">--</span>
+            <span id="c-strategy-date" class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold shrink-0 whitespace-nowrap">-- 策略</span>
+            <span id="c-position-meta" class="text-[11px] text-[#6E6E73] font-medium tabular-nums truncate">--</span>
           </div>
-          <button id="open-packet-modal-btn" type="button" class="glisse-primary-pill px-3 py-1 text-[11px] font-semibold shrink-0 whitespace-nowrap">导入文本</button>
+          <button id="open-packet-modal-btn" type="button" class="hidden" aria-hidden="true">导入文本</button>
+          <span id="glisse-import-btn-root" class="inline-flex items-center shrink-0"></span>
         </div>
-        <div id="c-discipline-summary" class="text-[11px] text-[#1E40AF] font-semibold leading-snug">--</div>
+        <div id="c-discipline-summary" class="text-[11px] text-[#1D63FF] font-semibold leading-snug">--</div>
       </div>
 
       <!-- 上半区：持仓 · 买卖与做T点 -->
@@ -434,6 +435,6 @@
 
   <script src="data/bundle.js?v=20261221v16"></script>
   <script src="assets/app.js?v=20261221v16"></script>
-  <script src="assets/glisse/glisse-react.js?v=20261221v23"></script>
+  <script src="assets/glisse/glisse-react.js?v=20261221v25"></script>
 </body>
 </html>

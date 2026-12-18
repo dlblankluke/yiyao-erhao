@@ -1,40 +1,32 @@
 :root {
-  --glass-l1-bg: rgba(255, 255, 255, 0.60);
-  --glass-l1-border: 1px solid rgba(255, 255, 255, 0.18);
-  --glass-l1-shadow:
-    0 12px 32px -12px rgba(31, 45, 90, 0.08),
-    0 2px 6px -2px rgba(31, 45, 90, 0.03);
-  --glass-l2-bg: rgba(255, 255, 255, 0.44);
-  --glass-l2-border: 0.5px solid rgba(15, 23, 42, 0.055);
-  --glass-l2-shadow: 0 1px 4px -1px rgba(15, 23, 42, 0.035);
-  --glass-blur: blur(20px) saturate(155%);
-  --obsidian: #18181B;
-  --royal-blue: #3B74F6;
-  --sky-blue: #2EB6F6;
-  --live-orange: #F26D21;
-  --switch-green: #25C16F;
-  --ink-primary: #0F172A;
-  --ink-secondary: #475569;
-  --ink-muted: #64748B;
-  --lg-on: #25C16F;
-  --lg-fill: #3B74F6;
+  --bg-canvas: #FAFAFA;
+  --card-l1-bg: #F1F1F2;
+  --card-l2-bg: #FFFFFF;
+  --card-l2-border: 1px solid rgba(0, 0, 0, 0.06);
+  --card-l2-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --ink-primary: #0A0A0A;
+  --ink-secondary: #6E6E73;
+  --accent-blue: #1D63FF;
+  --live-orange: #FF5500;
+  --switch-green: #22C55E;
 }
 
-/* ==================== 一、iOS Safari 顶/底安全区防露白画布 ==================== */
+/* ==================== 一、极简工业风画布 (#FAFAFA, 零极光零露白) ==================== */
 html {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
-  background-color: #DDEEFF;
-  background-image: linear-gradient(155deg, #DDEEFF 0%, #EAEFFF 45%, #F0EAFF 72%, #FCE7E6 100%);
+  background-color: #FAFAFA;
+  background: #FAFAFA;
   min-height: 100%;
-  color: #0F172A;
+  color: #0A0A0A;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: transparent !important;
+  background-color: #FAFAFA !important;
+  background: #FAFAFA !important;
   min-height: 100dvh;
   margin: 0;
-  color: #0F172A;
+  color: #0A0A0A;
 }
 
 #glisse-react-root,
@@ -49,32 +41,65 @@ body {
   overflow-x: clip;
 }
 
-.liquid-bg {
-  position: fixed;
-  top: -120px;
-  right: -24px;
-  bottom: -220px;
-  left: -24px;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 92% 65% at 15% 18%, rgba(173, 232, 255, 0.68) 0%, transparent 72%),
-    radial-gradient(ellipse 88% 65% at 88% 22%, rgba(218, 210, 255, 0.66) 0%, transparent 72%),
-    radial-gradient(ellipse 90% 72% at 18% 82%, rgba(186, 229, 255, 0.56) 0%, transparent 74%),
-    radial-gradient(ellipse 90% 70% at 86% 86%, rgba(254, 214, 210, 0.68) 0%, transparent 72%),
-    linear-gradient(155deg, #DDEEFF 0%, #EAEFFF 45%, #F0EAFF 72%, #FCE7E6 100%);
+.app-shell-safe {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 
-.liquid-bg::after {
-  content: "";
-  position: absolute;
-  inset: -18%;
-  background: radial-gradient(ellipse 110% 24% at 55% 48%, rgba(255, 255, 255, 0.45) 0%, transparent 72%);
-  transform: rotate(-12deg);
-  pointer-events: none;
+/* ==================== 二、吸顶 Header（极简半透白 + 发丝底线） ==================== */
+.liquid-header {
+  background: rgba(250, 250, 250, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: none !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
-/* ==================== 二、奶雾高级玻璃材质（0.5px 视网膜发丝边，无硬白框） ==================== */
+.liquid-header.is-scrolled {
+  background: rgba(250, 250, 250, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: none !important;
+}
+
+.date-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #0A0A0A;
+  display: inline-block;
+}
+
+.session-pill {
+  background: #EBEBED;
+  color: #3F3F46;
+  border: none;
+  border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.session-pill.session-live {
+  background: #FF5500;
+  color: #FFFFFF;
+  border: none;
+  font-weight: 700;
+}
+
+.liquid-pill-btn {
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  color: #0A0A0A;
+}
+
+.liquid-pill-btn:hover {
+  background: #F4F4F5;
+}
+
+/* ==================== 三、一级平涂柔灰主卡 (#F1F1F2, 无描边无阴影) ==================== */
 body .terminal-card,
 body .c-card-normal,
 body .liquid-modal-card,
@@ -82,94 +107,51 @@ body #b-holdings-strip > div,
 body #b-watchlist-grid > div,
 body #tdx-cards > div {
   position: relative;
-  background: var(--glass-l1-bg) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: var(--glass-l1-border) !important;
-  border-radius: 24px !important;
-  box-shadow: var(--glass-l1-shadow) !important;
+  background: #F1F1F2 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 26px !important;
+  box-shadow: none !important;
 }
 
 body .focus-card {
   position: relative;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.70) 0%, rgba(254, 242, 242, 0.56) 100%) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 0.5px solid rgba(239, 68, 68, 0.22) !important;
-  border-radius: 24px !important;
-  box-shadow:
-    0 12px 32px -12px rgba(220, 38, 38, 0.08),
-    0 2px 6px -2px rgba(220, 38, 38, 0.03) !important;
+  background: #FDF2F2 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(220, 38, 38, 0.14) !important;
+  border-radius: 26px !important;
+  box-shadow: none !important;
 }
 
 body .c-card-triggered,
 body #b-watchlist-grid > div.border-\[\#168A4C\] {
   position: relative;
-  background: linear-gradient(155deg, rgba(236, 253, 245, 0.70) 0%, rgba(209, 250, 229, 0.54) 100%) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 0.5px solid rgba(16, 185, 129, 0.24) !important;
-  border-radius: 24px !important;
-  box-shadow:
-    0 12px 32px -12px rgba(5, 150, 105, 0.10),
-    0 2px 6px -2px rgba(5, 150, 105, 0.03) !important;
+  background: #EEF9F2 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(22, 163, 74, 0.18) !important;
+  border-radius: 26px !important;
+  box-shadow: none !important;
 }
 
-/* 顶部 Header：初始透明悬浮，滚动后呈 24px 柔雾磨砂顶栏 */
-.liquid-header {
-  position: relative;
-  background: transparent;
-  border: 0.5px solid transparent;
-  border-radius: 24px;
-  box-shadow: none;
-  transition:
-    background 0.24s ease,
-    border-color 0.24s ease,
-    box-shadow 0.24s ease,
-    padding 0.24s ease,
-    margin 0.24s ease;
-}
-
-.liquid-header.is-scrolled {
-  background: var(--glass-l1-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: var(--glass-l1-border);
-  box-shadow: var(--glass-l1-shadow);
-  padding-left: 12px;
-  padding-right: 12px;
-  margin-top: 6px;
-}
-
-.card-aurora-glow {
-  overflow: hidden;
-}
-
-.card-aurora-glow::after {
-  content: "";
-  position: absolute;
-  top: -32px;
-  right: -32px;
-  width: 170px;
-  height: 170px;
-  background: radial-gradient(circle at 75% 25%, rgba(59, 116, 246, 0.10) 0%, rgba(164, 230, 255, 0.08) 45%, transparent 72%);
-  pointer-events: none;
-}
-
-/* 二级内嵌小区块：去掉多余嵌套 backdrop-filter 与刺眼白边，克制融进一级卡 */
+/* ==================== 四、二级纯净白底内嵌块 (#FFFFFF + 1px 发丝边) ==================== */
 body .liquid-subpanel,
 body .metric-box,
 body .kpi-card,
 body #global-cards > div,
+body #market-flow-grid > div,
 body #b-holdings-strip > div > .rounded-xl.bg-white,
+body #b-holdings-strip > div .grid > div,
 body #tdx-cards .rounded-xl,
 body #core-pool-list [id^="core-detail-"],
 body #b-watchlist-grid > div > .bg-white.rounded-xl,
 body #sector-vanes-container .grid > div {
-  background: var(--glass-l2-bg) !important;
-  border: var(--glass-l2-border) !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
   border-radius: 16px !important;
-  box-shadow: var(--glass-l2-shadow) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
 }
 
 body #sector-vanes-container .grid > div {
@@ -177,13 +159,13 @@ body #sector-vanes-container .grid > div {
 }
 
 body #sector-vanes-container .grid > div.bg-\[\#FDECEC\] {
-  background: rgba(254, 242, 242, 0.56) !important;
-  border-color: rgba(239, 68, 68, 0.16) !important;
+  background: #FEF2F2 !important;
+  border-color: rgba(220, 38, 38, 0.16) !important;
 }
 
 body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
-  background: rgba(236, 253, 245, 0.56) !important;
-  border-color: rgba(16, 185, 129, 0.18) !important;
+  background: #F0FDF4 !important;
+  border-color: rgba(22, 163, 74, 0.18) !important;
 }
 
 .metric-box {
@@ -193,18 +175,19 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
 .metric-label {
   font-size: 11px;
   font-weight: 500;
-  color: #64748B;
+  color: #6E6E73;
   margin-bottom: 0.15rem;
 }
 
 .metric-value {
   font-size: 1.04rem;
   font-weight: 700;
-  color: #0F172A;
+  color: #0A0A0A;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 三、模块 D 紧凑 2×2 Bento ==================== */
+/* ==================== 五、模块 D 紧凑 2×2 Bento ==================== */
 .d-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -213,419 +196,169 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
 
 .kpi-card {
   padding: 12px;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 四、三级微元素、分割线 & 模块 C 语义微透玻璃 ==================== */
+/* ==================== 六、模块 C 买卖防 3 列内框 ==================== */
 .c-box-buy {
-  background: rgba(16, 185, 129, 0.10) !important;
-  border: 0.5px solid rgba(16, 185, 129, 0.20) !important;
-  border-radius: 12px !important;
+  background: #F0FDF4 !important;
+  border: 1px solid rgba(4, 120, 87, 0.15) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
 .c-box-sell {
-  background: rgba(239, 68, 68, 0.09) !important;
-  border: 0.5px solid rgba(239, 68, 68, 0.18) !important;
-  border-radius: 12px !important;
+  background: #FEF2F2 !important;
+  border: 1px solid rgba(220, 38, 38, 0.15) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
 .c-box-defense {
-  background: rgba(59, 130, 246, 0.09) !important;
-  border: 0.5px solid rgba(59, 130, 246, 0.18) !important;
-  border-radius: 12px !important;
+  background: #EFF6FF !important;
+  border: 1px solid rgba(29, 78, 216, 0.15) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
 .c-inner-box {
-  background: rgba(255, 255, 255, 0.44) !important;
-  border: 0.5px solid rgba(15, 23, 42, 0.055) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 1px 4px -1px rgba(15, 23, 42, 0.035) !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
 }
 
 .c-inner-box-triggered {
-  background: rgba(255, 255, 255, 0.52) !important;
-  border: 0.5px solid rgba(16, 185, 129, 0.24) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 1px 4px -1px rgba(5, 150, 105, 0.06) !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(22, 163, 74, 0.28) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.05) !important;
 }
 
 .c-inner-box-buy-hit {
-  background: rgba(16, 185, 129, 0.14) !important;
-  border: 1px solid rgba(5, 150, 105, 0.65) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.14) !important;
+  background: #F0FDF4 !important;
+  border: 1px solid rgba(4, 120, 87, 0.55) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
 .c-inner-box-sell-hit {
-  background: rgba(239, 68, 68, 0.13) !important;
-  border: 1px solid rgba(220, 38, 38, 0.65) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.14) !important;
+  background: #FEF2F2 !important;
+  border: 1px solid rgba(220, 38, 38, 0.55) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
 .c-inner-box-locked {
-  background: rgba(241, 245, 249, 0.46) !important;
-  border: 0.5px solid rgba(15, 23, 42, 0.06) !important;
-  border-radius: 12px !important;
+  background: #F4F4F5 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
-body #b-holdings-strip > div .grid > div {
-  background: rgba(255, 255, 255, 0.44) !important;
-  border-color: rgba(15, 23, 42, 0.055) !important;
-  border-radius: 12px !important;
-}
-
-.text-\[\#1F2329\],
-.text-\[\#1F2937\] {
-  color: #0F172A !important;
-}
-
-.text-\[\#4E5969\] {
-  color: #475569 !important;
-}
-
-.text-\[\#86909C\] {
-  color: #64748B !important;
-}
-
-#core-pool-list.divide-y > :not([hidden]) ~ :not([hidden]),
-.divide-\[\#F1EDE6\] > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(15, 23, 42, 0.055) !important;
+/* ==================== 七、瑞士级排版、语义色与分隔线 ==================== */
+h1, h2, h3 {
+  letter-spacing: -0.02em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 五、胶囊按钮、Live 活力橙 & 核心皇家蓝 ==================== */
-.session-pill {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 0.5px solid rgba(255, 255, 255, 0.62);
-  color: #475569;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+.text-\[\#1F2329\],
+.text-\[\#1F2937\],
+.text-\[\#0F172A\] {
+  color: #0A0A0A !important;
 }
 
-.session-pill.session-live {
-  background: #F26D21 !important;
-  border-color: rgba(255, 255, 255, 0.30) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 4px 12px -3px rgba(242, 109, 33, 0.45);
+.text-\[\#4E5969\],
+.text-\[\#86909C\],
+.text-\[\#64748B\] {
+  color: #6E6E73 !important;
 }
 
-.liquid-pill-btn {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 0.5px solid rgba(255, 255, 255, 0.62);
-  color: #0F172A;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-  cursor: pointer;
+#core-pool-list.divide-y > :not([hidden]) ~ :not([hidden]),
+.divide-\[\#F1EDE6\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(0, 0, 0, 0.06) !important;
 }
 
-.liquid-pill-btn:hover {
-  background: rgba(255, 255, 255, 0.90);
-  color: #3B74F6;
-}
-
-.glisse-primary-pill {
-  border-radius: 999px;
-  background: linear-gradient(135deg, #3B74F6 0%, #2EB6F6 100%);
-  border: 0.5px solid rgba(255, 255, 255, 0.35);
-  color: #FFFFFF !important;
-  box-shadow:
-    0 4px 12px -3px rgba(59, 116, 246, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  cursor: pointer;
-}
-
-.glisse-primary-pill:hover {
-  filter: brightness(1.05);
-}
-
-.badge-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.18rem 0.62rem;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-#events-strip > span {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.50) !important;
-  border: 0.5px solid rgba(15, 23, 42, 0.055) !important;
-}
-
-button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn),
-.liquid-pill-btn,
-.glisse-primary-pill,
-.core-row-grid {
-  transition:
-    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
-.liquid-pill-btn:active,
-.glisse-primary-pill:active,
-.core-row-grid:active {
-  transform: scale(0.97);
-}
-
-.input-dark {
-  width: 100%;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 0.5px solid rgba(15, 23, 42, 0.08);
-  padding: 0.45rem 0.6rem;
-  color: #0F172A;
-  outline: none;
-}
-
-.input-dark:focus {
-  border-color: #3B74F6;
-  background: rgba(255, 255, 255, 0.90);
-}
-
-.date-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #3B74F6;
-  box-shadow: 0 0 8px rgba(59, 116, 246, 0.55);
-}
-
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.16);
-  border-radius: 999px;
-}
-
-/* ==================== 六、移动端排版保护 & iOS Safari 底部安全区 ==================== */
-.app-shell-safe {
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: calc(132px + env(safe-area-inset-bottom));
-}
-
-.core-row-grid {
+.core-pool-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 68px minmax(0, max-content);
+  grid-template-columns: minmax(0, 1fr) 74px max-content;
   align-items: center;
   column-gap: 8px;
-  min-height: 50px;
-  padding: 6px 4px;
-  box-sizing: border-box;
-  width: 100%;
-  border-radius: 12px;
 }
 
-.core-price-col {
-  width: 68px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.core-badge-col {
-  min-width: 0;
-  max-width: 162px;
-  display: flex;
-  justify-content: flex-end;
-  box-sizing: border-box;
-}
-
-.core-status-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+.core-pool-pill {
+  white-space: nowrap !important;
   max-width: 100%;
   box-sizing: border-box;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
 }
 
-/* ==================== 七、双层光学放大液态玻璃分段条 & 水滴 Switch ==================== */
-.ios-switch {
-  width: 46px;
-  height: 26px;
-  border-radius: 999px;
-  padding: 2px;
-  flex-shrink: 0;
-  position: relative;
-  box-sizing: border-box;
-  border: 0;
-  background: rgba(15, 23, 42, 0.14);
-  cursor: pointer;
+.timeline-event-pill {
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+/* A股红绿清晰保持高对比度 */
+.text-\[\#D9383A\] { color: #DC2626 !important; }
+.text-\[\#168A4C\] { color: #047857 !important; }
+.text-\[\#137A42\] { color: #047857 !important; }
+.text-\[\#C92A2A\] { color: #DC2626 !important; }
+
+.badge {
   display: inline-flex;
   align-items: center;
-  transition: background-color 0.24s ease;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: pan-y;
-}
-
-.ios-switch.is-on {
-  background: #25C16F;
-}
-
-.ios-switch-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
-  transform: translateX(0);
-  transition:
-    transform 0.30s cubic-bezier(0.34, 1.35, 0.64, 1),
-    width 0.18s cubic-bezier(0.34, 1.35, 0.64, 1),
-    background 0.16s ease,
-    box-shadow 0.16s ease;
-  pointer-events: none;
-}
-
-.ios-switch.is-on .ios-switch-thumb {
-  transform: translateX(20px);
-}
-
-.ios-switch.is-pressing .ios-switch-thumb {
-  width: 26px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(1.5px) brightness(1.06) saturate(210%);
-  -webkit-backdrop-filter: blur(1.5px) brightness(1.06) saturate(210%);
-  box-shadow:
-    0 4px 10px -2px rgba(24, 42, 92, 0.20),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
-    inset 1.5px 0 3px rgba(96, 195, 255, 0.42),
-    inset -1.5px 0 3px rgba(255, 145, 210, 0.38);
-}
-
-.ios-switch.is-on.is-pressing .ios-switch-thumb {
-  transform: translateX(16px);
-}
-
-/* 外槽：彻底禁掉浏览器横向接管，保证手指一碰即拖 */
-.clean-seg-rail {
-  width: 100%;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.048);
-  border: 0.5px solid rgba(255, 255, 255, 0.55);
-  overflow: visible;
-  position: relative;
-  box-sizing: border-box;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.clean-seg-base-layer {
-  display: grid;
-  grid-template-columns: repeat(var(--seg-count, 4), 1fr);
-  width: 100%;
-  position: relative;
-  z-index: 2;
-}
-
-.clean-seg-btn {
-  position: relative;
-  height: 32px;
-  border-radius: 999px;
-  border: 0;
-  background: transparent;
-  color: #64748B;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-  transition: color 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.35, 0.64, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.clean-seg-btn.is-active {
-  color: #0F172A;
+  padding: 0.14rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
   font-weight: 600;
-  transform: scale(1.04);
+  white-space: nowrap;
 }
 
-.clean-seg-rail--sub .clean-seg-btn {
-  height: 30px;
-  font-size: 12px;
+.badge-strict {
+  background: #F0FDF4;
+  color: #047857;
+  border: 1px solid rgba(4, 120, 87, 0.22);
 }
 
-/* 滑块：静止态位于文字下方 (z-index: 1) 保锐利；按住/拖动/飞行掠过文字上方 (z-index: 3) 无模糊纯透亮 */
-.clean-seg-lens {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: var(--pill-w, calc((100% - 8px) / var(--seg-count, 4)));
-  border-radius: 999px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 1;
-  will-change: transform;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 3px 10px -3px rgba(30, 41, 59, 0.10);
-  transform: translate3d(var(--lens-x, 0px), 0, 0) scale(1, 1);
-  transition:
-    transform 0.34s cubic-bezier(0.34, 1.38, 0.64, 1),
-    background 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+.badge-deviate {
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 1px solid rgba(220, 38, 38, 0.22);
 }
 
-.clean-seg-lens.is-liquid {
-  z-index: 3;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.48) 0%,
-    rgba(255, 255, 255, 0.05) 48%,
-    rgba(255, 255, 255, 0.24) 100%
-  );
-  backdrop-filter: brightness(1.06) contrast(1.04) saturate(185%);
-  -webkit-backdrop-filter: brightness(1.06) contrast(1.04) saturate(185%);
-  border: 0.5px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 10px 24px -6px rgba(24, 42, 92, 0.18),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.50),
-    inset 2px 0 4px rgba(56, 189, 248, 0.36),
-    inset -2px 0 4px rgba(244, 114, 182, 0.32);
-  transform: translate3d(var(--lens-x, 0px), 0, 0) scale(var(--lens-sx, 1.05), 1.16);
+.badge-neutral {
+  background: #EBEBED;
+  color: #3F3F46;
+  border: none;
 }
 
-.clean-seg-lens.is-dragging {
-  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.glisse-sheet-textarea {
-  font-variant-numeric: tabular-nums;
-  -webkit-appearance: none;
-  border-radius: 12px;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 分红税提示胶囊 */
+.tax-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: #FFF7ED;
+  color: #C2410C;
+  border: 1px solid rgba(194, 65, 12, 0.20);
 }

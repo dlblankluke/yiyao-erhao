@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "glisse/styles.css";
+import "./liquid-glass-compat.css";
 import GlisseBridgeApp from "./GlisseBridgeApp.jsx";
 
 function mountGlisseBridge() {
