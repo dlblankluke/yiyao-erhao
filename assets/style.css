@@ -1,379 +1,389 @@
 :root {
-  --liquid-canvas: #F4F5F8;
-  --liquid-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%);
-  --liquid-glass-border: rgba(255, 255, 255, 0.75);
-  --liquid-inner-bg: rgba(255, 255, 255, 0.80);
-  --liquid-inner-border: rgba(255, 255, 255, 0.95);
-  --accent-orange: #E8641B;
-  --ink-primary: #111827;
-  --ink-body: #374151;
-  --ink-secondary: #4B5563;
+  --aurora-canvas: #F4F7FC;
+  --obsidian: #111827;
+  --cobalt: #2563EB;
+  --cyan: #0EA5E9;
+  --ink-primary: #0F172A;
+  --ink-secondary: #475569;
+  --ink-muted: #64748B;
 }
 
 html,
 body {
-  background-color: var(--liquid-canvas);
-  color: var(--ink-primary);
+  background-color: #F4F7FC;
+  color: #0F172A;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ==================== 一、全局柔雾光斑画布 ==================== */
+/* ==================== 一、电光蓝青极光底层画布 ==================== */
 .liquid-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
-  pointer-events: none;
   overflow: hidden;
-  background-color: #F4F5F8;
+  pointer-events: none;
+  background: #F4F7FC;
 }
 
-.liquid-blob {
+.aurora-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(70px);
-  -webkit-filter: blur(70px);
   transform: translateZ(0);
   will-change: transform;
   pointer-events: none;
 }
 
-.liquid-blob-blue {
-  top: -120px;
-  left: -100px;
-  width: 460px;
-  height: 460px;
-  background: radial-gradient(circle, rgba(120, 195, 255, 0.32) 0%, rgba(120, 195, 255, 0) 70%);
-}
-
-.liquid-blob-purple {
-  top: 14%;
-  right: -120px;
-  width: 480px;
-  height: 480px;
-  background: radial-gradient(circle, rgba(185, 155, 255, 0.26) 0%, rgba(185, 155, 255, 0) 70%);
-}
-
-.liquid-blob-peach {
-  bottom: 12%;
+/* 光斑 1：核心电光钴蓝 · 左侧中下部 */
+.aurora-cobalt {
+  width: 420px;
+  height: 420px;
   left: -110px;
-  width: 460px;
-  height: 460px;
-  background: radial-gradient(circle, rgba(255, 190, 160, 0.28) 0%, rgba(255, 190, 160, 0) 70%);
+  bottom: 14%;
+  background: radial-gradient(circle, rgba(24, 96, 255, 0.56) 0%, rgba(59, 130, 246, 0.24) 48%, transparent 74%);
+  filter: blur(55px);
+  -webkit-filter: blur(55px);
 }
 
-.liquid-blob-mint {
-  bottom: -120px;
-  right: -80px;
+/* 光斑 2：通透冰川青 · 右侧中上部 */
+.aurora-cyan {
   width: 440px;
   height: 440px;
-  background: radial-gradient(circle, rgba(130, 230, 200, 0.22) 0%, rgba(130, 230, 200, 0) 70%);
+  right: -110px;
+  top: 8%;
+  background: radial-gradient(circle, rgba(45, 212, 238, 0.46) 0%, rgba(125, 211, 252, 0.20) 50%, transparent 74%);
+  filter: blur(60px);
+  -webkit-filter: blur(60px);
 }
 
-/* ==================== 二、液态磨砂玻璃核心材质（iOS Safari 兼容） ==================== */
+/* 光斑 3：柔雾浅靛蓝 · 右下角补充过渡 */
+.aurora-indigo {
+  width: 360px;
+  height: 360px;
+  right: -80px;
+  bottom: -100px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 72%);
+  filter: blur(65px);
+  -webkit-filter: blur(65px);
+}
+
+/* ==================== 二、两层 Bento 玻璃材质（兼容 iOS Safari） ==================== */
+/* Layer 1：一级大卡片 */
 .terminal-card,
 .c-card-normal,
 .liquid-modal-card,
 #b-holdings-strip > div,
 #b-watchlist-grid > div,
 #tdx-cards > div {
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
   backdrop-filter: blur(22px) saturate(185%);
   -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 24px;
   box-shadow:
-    0 10px 30px -8px rgba(31, 41, 55, 0.08),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.35);
+    0 12px 34px -12px rgba(15, 35, 95, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
 }
 
 .focus-card {
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 245, 245, 0.48) 100%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(254, 242, 242, 0.52) 100%);
   backdrop-filter: blur(22px) saturate(185%);
   -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1.5px solid rgba(217, 56, 58, 0.42);
+  border: 1.5px solid rgba(220, 38, 38, 0.36);
+  border-radius: 24px;
   box-shadow:
-    0 10px 30px -8px rgba(217, 56, 58, 0.12),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.35);
+    0 12px 34px -12px rgba(220, 38, 38, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
 }
 
 .c-card-triggered,
 #b-watchlist-grid > div.border-\[\#168A4C\] {
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.50) 100%);
+  background: linear-gradient(145deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.54) 100%);
   backdrop-filter: blur(22px) saturate(185%);
   -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(22, 138, 76, 0.55);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 24px;
   box-shadow:
-    0 10px 30px -8px rgba(22, 138, 76, 0.14),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.4);
+    0 12px 34px -12px rgba(5, 150, 105, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
 }
 
 .liquid-header {
-  background: linear-gradient(180deg, rgba(244, 245, 248, 0.80) 0%, rgba(255, 255, 255, 0.52) 100%);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow:
-    0 8px 24px -12px rgba(31, 41, 55, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, rgba(244, 247, 252, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 8px 24px -12px rgba(15, 35, 95, 0.10);
 }
 
-/* 次级玻璃嵌入面板（总资产指标、红线进度条、图表外框、外围卡片等） */
+/* 重点卡右上角蓝青极光微光 */
+.card-aurora-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-aurora-glow::before {
+  content: "";
+  position: absolute;
+  top: -32px;
+  right: -32px;
+  width: 170px;
+  height: 170px;
+  background: radial-gradient(circle at 75% 25%, rgba(14, 165, 233, 0.18) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+/* Layer 2：嵌套 Bento 小卡 */
 .liquid-subpanel,
 .metric-box,
 .kpi-card,
 #global-cards > div,
-#b-holdings-strip > div > .rounded-xl.bg-white {
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+#b-holdings-strip > div > .rounded-xl.bg-white,
+#tdx-cards .rounded-xl {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(226, 232, 240, 0.75);
   border-radius: 16px;
-  box-shadow:
-    0 2px 10px -4px rgba(31, 41, 55, 0.05),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.05);
 }
 
 .metric-box {
   padding: 0.65rem 0.8rem;
 }
 
-.kpi-card {
-  padding: 0.9rem 1rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .metric-label {
-  font-size: 0.72rem;
+  font-size: 11px;
   font-weight: 500;
-  color: #4B5563;
+  color: #64748B;
   margin-bottom: 0.15rem;
 }
 
 .metric-value {
   font-size: 1.04rem;
   font-weight: 700;
-  color: #111827;
+  color: #0F172A;
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 三、盯盘高对比度保护 ==================== */
-.c-inner-box {
-  background: rgba(255, 255, 255, 0.80);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+/* ==================== 三、模块 D 紧凑 2×2 Bento & 单行分段条 ==================== */
+.d-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.kpi-card {
+  padding: 12px 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.d-segment-rail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+}
+
+/* ==================== 四、模块 C 轻透语义玻璃三列内框 ==================== */
+.c-box-buy {
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.22);
   border-radius: 14px;
-  box-shadow:
-    0 2px 8px -2px rgba(31, 41, 55, 0.05),
-    inset 0 1px 2px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.c-box-sell {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.20);
+  border-radius: 14px;
+}
+
+.c-box-defense {
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 14px;
+}
+
+.c-inner-box {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(226, 232, 240, 0.78);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.05);
 }
 
 .c-inner-box-triggered {
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(16, 185, 129, 0.35);
   border-radius: 14px;
-  box-shadow:
-    0 2px 8px -2px rgba(22, 138, 76, 0.07),
-    inset 0 1px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 2px rgba(22, 138, 76, 0.05);
+  box-shadow: 0 2px 8px -4px rgba(5, 150, 105, 0.08);
 }
 
 .c-inner-box-buy-hit {
-  background: rgba(255, 255, 255, 0.90);
-  border: 1.5px solid #168A4C;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1.5px solid #059669;
   border-radius: 14px;
-  box-shadow:
-    0 3px 10px -2px rgba(22, 138, 76, 0.16),
-    inset 0 1px 2px rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.18);
 }
 
 .c-inner-box-sell-hit {
-  background: rgba(255, 255, 255, 0.90);
-  border: 1.5px solid #D9383A;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1.5px solid #DC2626;
   border-radius: 14px;
-  box-shadow:
-    0 3px 10px -2px rgba(217, 56, 58, 0.16),
-    inset 0 1px 2px rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.18);
 }
 
 .c-inner-box-locked {
-  background: rgba(243, 244, 246, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: rgba(241, 245, 249, 0.82);
+  border: 1px solid rgba(203, 213, 225, 0.75);
   border-radius: 14px;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 #b-watchlist-grid > div > .bg-white.rounded-xl,
 #b-holdings-strip > div .grid > div {
-  background: rgba(255, 255, 255, 0.80);
-  border-color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(226, 232, 240, 0.78);
   border-radius: 14px;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(15, 23, 42, 0.04);
 }
 
 #sector-vanes-container .grid > div {
   border-radius: 14px;
   backdrop-filter: blur(12px) saturate(160%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 2px 6px -3px rgba(31, 41, 55, 0.06);
 }
 
 #sector-vanes-container .grid > div.bg-\[\#FAF8F3\] {
-  background: rgba(255, 255, 255, 0.68);
-  border-color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(226, 232, 240, 0.75);
 }
 
-/* 磨砂底上的高对比字体与表格分隔线 */
-.text-\[\#1F2329\] {
-  color: #111827 !important;
+/* 统一深炭黑/石板灰高对比文本与分隔线 */
+.text-\[\#1F2329\],
+.text-\[\#1F2937\] {
+  color: #0F172A !important;
 }
 
 .text-\[\#4E5969\] {
-  color: #374151 !important;
+  color: #475569 !important;
 }
 
 .text-\[\#86909C\] {
-  color: #4B5563 !important;
+  color: #64748B !important;
 }
 
 #core-pool-list.divide-y > :not([hidden]) ~ :not([hidden]),
 .divide-\[\#F1EDE6\] > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(17, 24, 39, 0.07);
+  border-color: rgba(15, 23, 42, 0.06);
 }
 
-/* ==================== 四、液态胶囊按钮、状态灯与透镜微交互 ==================== */
+/* ==================== 五、黑曜石激活胶囊 & 电光钴蓝点缀 ==================== */
 .liquid-tab-rail {
   padding: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.44);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow:
-    inset 0 1px 3px rgba(31, 41, 55, 0.06),
-    0 2px 8px -4px rgba(31, 41, 55, 0.06);
-}
-
-.main-tab-btn,
-.ledger-tab,
-.bmode-tab,
-.liquid-pill-btn {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.54);
   border: 1px solid rgba(255, 255, 255, 0.88);
-  color: #374151;
   box-shadow:
-    0 2px 8px -3px rgba(31, 41, 55, 0.06),
-    inset 0 1px 1px rgba(255, 255, 255, 0.92);
-  transition:
-    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-  cursor: pointer;
+    inset 0 1px 2px rgba(15, 23, 42, 0.05),
+    0 2px 10px -4px rgba(15, 35, 95, 0.06);
 }
 
 .main-tab-btn {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0.42rem 0.45rem;
+  padding: 0.46rem 0.3rem;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.main-tab-btn:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.main-tab-btn .tab-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ledger-tab,
 .bmode-tab {
-  padding: 0.35rem 0.85rem;
-}
-
-.main-tab-btn:hover,
-.ledger-tab:hover,
-.bmode-tab:hover,
-.liquid-pill-btn:hover {
-  background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(232, 100, 27, 0.35);
-  color: #D9531E;
-}
-
-.main-tab-btn .tab-code {
-  font-size: 0.63rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #4B5563;
-}
-
-.main-tab-btn .tab-title {
-  font-size: 0.78rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #475569;
+  font-size: 0.75rem;
   font-weight: 600;
-  margin-top: 0.02rem;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  text-align: center;
+  cursor: pointer;
 }
 
-/* 激活态「凸起透镜」效果 */
+.ledger-tab:hover,
+.bmode-tab:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* 黑曜石深黑激活态 (#111827 + 纯白文字) */
 .main-tab-btn.active-main-tab,
 .ledger-tab.active-tab,
 .bmode-tab.active-tab {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.84) 100%);
-  border: 1px solid rgba(255, 255, 255, 1);
-  color: #D9531E;
+  background: #111827;
+  border-color: #111827;
+  color: #FFFFFF;
   font-weight: 700;
   box-shadow:
-    0 8px 20px -6px rgba(31, 41, 55, 0.16),
-    0 0 0 1px rgba(232, 100, 27, 0.24),
-    inset 0 2px 1.5px rgba(255, 255, 255, 1),
-    inset 0 -1.5px 3px rgba(31, 41, 55, 0.06);
-}
-
-.main-tab-btn.active-main-tab .tab-code {
-  color: #E8641B;
+    0 6px 16px -4px rgba(17, 24, 39, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .main-tab-btn.active-main-tab .tab-title {
-  color: #111827;
-  font-weight: 700;
+  color: #FFFFFF;
 }
 
-/* 胶囊状状态灯与事件标签 */
+.liquid-pill-btn {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  color: #334155;
+  box-shadow:
+    0 2px 8px -3px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+}
+
+.liquid-pill-btn:hover {
+  background: #FFFFFF;
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #1D4ED8;
+}
+
 .badge-pill {
   display: inline-flex;
   align-items: center;
   padding: 0.18rem 0.62rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.88),
-    0 2px 6px -3px rgba(31, 41, 55, 0.08);
 }
 
 #events-strip > span {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.9),
-    0 2px 6px -3px rgba(31, 41, 55, 0.06);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(226, 232, 240, 0.85);
 }
 
-#c-holdings-list .rounded-full.border,
-#c-watchlist-list .rounded-full.border {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.85),
-    0 2px 6px -3px rgba(31, 41, 55, 0.08);
-}
-
-/* 轻柔按压弹性反馈 */
 button,
 .main-tab-btn,
 .ledger-tab,
@@ -383,7 +393,8 @@ button,
   transition:
     transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 button:active,
@@ -395,51 +406,30 @@ button:active,
   transform: scale(0.97);
 }
 
-.upload-dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 1.15rem 0.75rem;
-  border-radius: 18px;
-  border: 1.5px dashed rgba(232, 100, 27, 0.45);
-  background: rgba(255, 255, 255, 0.58);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.upload-dropzone:hover,
-.upload-dropzone.drag-over {
-  border-color: #E8641B;
-  background: rgba(255, 255, 255, 0.82);
-}
-
 .input-dark {
   width: 100%;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(203, 213, 225, 0.85);
   padding: 0.45rem 0.6rem;
-  color: #111827;
+  color: #0F172A;
   outline: none;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 .input-dark:focus {
-  border-color: #E8641B;
-  background: rgba(255, 255, 255, 0.95);
+  border-color: #2563EB;
+  background: #FFFFFF;
 }
 
-/* iOS Liquid Glass pill switch */
+/* 实时10s & 指数开关：电光钴蓝渐变激活态 */
 .orange-switch {
   appearance: none;
   -webkit-appearance: none;
-  width: 2.35rem;
-  height: 1.3rem;
+  width: 2.3rem;
+  height: 1.28rem;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(148, 163, 184, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.82);
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
   position: relative;
   cursor: pointer;
@@ -452,23 +442,22 @@ button:active,
   position: absolute;
   top: 1.5px;
   left: 2px;
-  width: 1.02rem;
-  height: 1.02rem;
+  width: 1rem;
+  height: 1rem;
   border-radius: 999px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.22),
-    inset 0 1px 1px rgba(255, 255, 255, 1);
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.24);
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .orange-switch:checked {
-  background: linear-gradient(135deg, #F0762E 0%, #E8641B 100%);
-  border-color: rgba(255, 255, 255, 0.65);
+  background: linear-gradient(135deg, #2563EB, #0EA5E9);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 2px 8px -2px rgba(37, 99, 235, 0.45);
 }
 
 .orange-switch:checked::after {
-  transform: translateX(1.02rem);
+  transform: translateX(1rem);
 }
 
 .date-dot {
@@ -476,8 +465,8 @@ button:active,
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #E8641B;
-  box-shadow: 0 0 8px rgba(232, 100, 27, 0.45);
+  background: #2563EB;
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.55);
 }
 
 ::-webkit-scrollbar {
@@ -485,24 +474,24 @@ button:active,
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(244, 245, 248, 0.6);
+  background: rgba(244, 247, 252, 0.7);
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.45);
   border-radius: 999px;
 }
 
-/* ==================== 移动端排版保护（严格 3 列 Grid + 安全底部留白） ==================== */
+/* ==================== 六、移动端排版保护 & 底部安全区防遮挡 ==================== */
 .app-shell-safe {
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
 
 .core-row-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px minmax(112px, 136px);
+  grid-template-columns: minmax(0, 1fr) 68px minmax(0, max-content);
   align-items: center;
   column-gap: 8px;
-  min-height: 52px;
+  min-height: 50px;
   padding: 6px 4px;
   box-sizing: border-box;
   width: 100%;
@@ -510,7 +499,7 @@ button:active,
 }
 
 .core-price-col {
-  width: 72px;
+  width: 68px;
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -518,6 +507,7 @@ button:active,
 
 .core-badge-col {
   min-width: 0;
+  max-width: 162px;
   display: flex;
   justify-content: flex-end;
   box-sizing: border-box;
@@ -532,16 +522,12 @@ button:active,
   box-sizing: border-box;
   font-size: 11px;
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  white-space: normal;
-  line-height: 1.25;
-  word-break: break-word;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.85),
-    0 2px 6px -3px rgba(31, 41, 55, 0.08);
+  white-space: nowrap;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 640px) {

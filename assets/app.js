@@ -2,16 +2,16 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-21-v14";
+  const APP_CACHE_VERSION = "2026-12-21-v16";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
   const LS_TDX_SHOTS_KEY = "yiyao2_tdx_screenshots_v1";
-  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v14";
-  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v14";
-  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v14";
-  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v14";
+  const LS_TDX_OVERRIDES_KEY = "yiyao2_tdx_overrides_v16";
+  const LS_LOCAL_SIM_KEY = "yiyao2_local_sim_ledger_v16";
+  const LS_PACKET_OVERRIDE_KEY = "yiyao2_packet_override_v16";
+  const LS_FUNDFLOW_CACHE_KEY = "yiyao2_fundflow_cache_v16";
 
   let navChart = null;
   let cachedState = null;
@@ -1371,8 +1371,8 @@
     document.getElementById("events-strip").innerHTML = events
       .map(
         (ev) => `
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F3] border border-[#ECE7DF] px-2.5 py-0.5 text-[11px] text-[#4E5969]">
-          <span class="px-1.5 rounded-full bg-[#FEF1E4] text-[#C76222] font-semibold">${escapeHtml(ev.status || ev.date)}</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-slate-200/80 px-2.5 py-0.5 text-[11px] text-[#475569]">
+          <span class="px-1.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] font-semibold">${escapeHtml(ev.status || ev.date)}</span>
           <strong class="text-[#1F2329]">${escapeHtml(ev.title)}</strong>
           ${ev.detail ? `<span class="text-[#86909C] hidden sm:inline">(${escapeHtml(ev.detail)})</span>` : ""}
         </span>`
@@ -1444,7 +1444,7 @@
 
         return `
           <div>
-            <div class="core-row core-row-grid cursor-pointer hover:bg-[#FAF8F3] transition rounded-lg" data-code="${escapeHtml(code)}">
+            <div class="core-row core-row-grid cursor-pointer hover:bg-white/60 transition rounded-lg" data-code="${escapeHtml(code)}">
               <div class="min-w-0 pr-1">
                 <div class="text-[14px] font-bold text-[#1F2329] whitespace-nowrap truncate">${escapeHtml(meta.name || r.name)}</div>
                 <div class="text-[11px] text-[#86909C] whitespace-nowrap truncate">${escapeHtml(code)} · ${escapeHtml(shortRole)}</div>
@@ -1458,7 +1458,7 @@
               </div>
             </div>
 
-            <div id="core-detail-${escapeHtml(code)}" class="hidden bg-[#FAF8F3] rounded-xl px-3 py-2.5 mb-2 border border-[#ECE7DF] text-xs space-y-1.5">
+            <div id="core-detail-${escapeHtml(code)}" class="hidden bg-white/80 rounded-2xl px-3 py-2.5 mb-2 border border-slate-200/80 text-xs space-y-1.5">
               <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#86909C]">
                 <span>支撑 <strong class="text-[#168A4C]">${escapeHtml(r.support_zone)}</strong></span>
                 ${r.resist_zone && r.resist_zone !== "-" ? `<span>压力 <strong class="text-[#D9383A]">${escapeHtml(r.resist_zone)}</strong></span>` : ""}
@@ -1575,7 +1575,7 @@
     bar.style.width = `${Math.min(100, Math.max(0, snap.position_ratio_pct))}%`;
     const statusEl = document.getElementById("redline-status");
     if (snap.is_over_limit) {
-      bar.className = "h-full rounded-full transition-all duration-500 bg-[#D9383A]";
+      bar.className = "h-full rounded-full transition-all duration-500 bg-[#DC2626]";
       statusEl.textContent = `突破 ${snap.max_ratio_pct}% 红线 · 优先降仓`;
       statusEl.className = "badge-pill bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
     } else if (snap.is_over_warn) {
@@ -1583,7 +1583,7 @@
       statusEl.textContent = `接近 ${snap.warn_ratio_pct}% 警戒`;
       statusEl.className = "badge-pill bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]";
     } else {
-      bar.className = "h-full rounded-full transition-all duration-500 bg-[#E8641B]";
+      bar.className = "h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]";
       statusEl.textContent = `${snap.max_ratio_pct}%红线内合规`;
       statusEl.className = "badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
     }
@@ -1932,7 +1932,7 @@
               const buyMain = bLow > 0 && bHigh > 0 ? `${bLow.toFixed(2)}-${bHigh.toFixed(2)}` : (st.buy_label || "禁补");
               const buySub = st.buy_short || st.buy_t_cond || "";
               const isBuyBlocked = /禁加仓|禁补|严禁补仓|不加仓|不再低吸|暂不追高|暂不加仓|不买/.test(buyMain);
-              const buyPriceCls = isBuyBlocked ? "text-[#D97706]" : "text-[#168A4C]";
+              const buyPriceCls = isBuyBlocked ? "text-[#D97706]" : "text-[#047857]";
               const sellMain = sLow > 0 && sHigh > 0 ? `${sLow.toFixed(2)}-${sHigh.toFixed(2)}` : (st.sell_label || "锁仓持有");
               const sellSub = st.sell_short || st.sell_t_cond || "";
               const keyMain = st.key_primary || compactDefBreak(st);
@@ -1942,35 +1942,35 @@
                 <div class="c-card-normal px-2.5 py-2 space-y-1.5">
                   <div class="space-y-0.5">
                     <div class="flex items-center justify-between gap-2">
-                      <strong class="text-[14px] font-bold text-[#1F2329] whitespace-nowrap">${escapeHtml(h.name)}</strong>
+                      <strong class="text-[14px] font-bold text-[#0F172A] whitespace-nowrap">${escapeHtml(h.name)}</strong>
                       <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
                         <span class="text-[13px] font-bold ${chgCls}">${fmtNum(h.price, 2)}</span>
                         <span class="text-[11px] font-semibold ${chgCls}">${fmtSignedPct(h.chg_pct)}</span>
-                        <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold leading-none ${chip.cls}">${escapeHtml(chip.label)}</span>
+                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold leading-none ${chip.cls}">${escapeHtml(chip.label)}</span>
                       </div>
                     </div>
-                    <div class="text-xs text-[#86909C] leading-[1.4] tabular-nums">
+                    <div class="text-xs text-[#64748B] leading-[1.4] tabular-nums">
                       ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)}${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
                     </div>
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
-                    <div class="px-2 py-1.5 min-w-0 ${buyHit ? "c-inner-box-buy-hit" : "c-inner-box"}">
-                      <div class="text-[10px] ${buyHit ? "text-[#137A42] font-bold" : "text-[#86909C]"} whitespace-nowrap">${buyHit ? "⚡买 / 正T" : "买 / 正T"}</div>
+                    <div class="px-2 py-1.5 min-w-0 ${buyHit ? "c-inner-box-buy-hit" : "c-box-buy"}">
+                      <div class="text-[10px] ${buyHit ? "text-[#047857] font-bold" : "text-[#059669]"} whitespace-nowrap">${buyHit ? "⚡买 / 正T" : "买 / 正T"}</div>
                       <div class="font-bold ${buyPriceCls} tabular-nums mt-0.5">${escapeHtml(buyMain)}</div>
-                      ${buySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(buySub)}</div>` : ""}
+                      ${buySub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(buySub)}</div>` : ""}
                     </div>
-                    <div class="px-2 py-1.5 min-w-0 ${sellLocked ? "c-inner-box-locked" : sellHit ? "c-inner-box-sell-hit" : "c-inner-box"}">
-                      <div class="text-[10px] ${sellLocked ? "text-[#9CA3AF]" : sellHit ? "text-[#C92A2A] font-bold" : "text-[#86909C]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
+                    <div class="px-2 py-1.5 min-w-0 ${sellLocked ? "c-inner-box-locked" : sellHit ? "c-inner-box-sell-hit" : "c-box-sell"}">
+                      <div class="text-[10px] ${sellLocked ? "text-[#94A3B8]" : sellHit ? "text-[#DC2626] font-bold" : "text-[#EF4444]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
                       ${
                         sellLocked
                           ? `<div class="font-bold text-[#9CA3AF] tabular-nums mt-0.5">T+1锁仓${sLow > 0 && sHigh > 0 ? ` · ${escapeHtml(sellMain)}` : ""}</div><div class="text-[10px] text-[#6B7280] leading-snug mt-0.5">${sellSub ? escapeHtml(sellSub) : "当日新买不可卖"}</div>`
-                          : `<div class="font-bold text-[#D9383A] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
+                          : `<div class="font-bold text-[#DC2626] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
                       }
                     </div>
-                    <div class="c-inner-box px-2 py-1.5 min-w-0">
-                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">防守 / 突破</div>
-                      <div class="font-bold text-[#1F2937] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
-                      ${keySub ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(keySub)}</div>` : ""}
+                    <div class="c-box-defense px-2 py-1.5 min-w-0">
+                      <div class="text-[10px] text-[#2563EB] whitespace-nowrap">防守 / 突破</div>
+                      <div class="font-bold text-[#1D4ED8] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
+                      ${keySub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(keySub)}</div>` : ""}
                     </div>
                   </div>
                 </div>`;
@@ -2035,8 +2035,8 @@
                 <div class="${inZone ? "c-card-triggered" : "c-card-normal"} px-2.5 py-2 space-y-1.5">
                   <div class="flex items-center justify-between gap-1.5 leading-tight">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <strong class="text-[13px] text-[#1F2329] whitespace-nowrap">${escapeHtml(w.name)}</strong>
-                      <span class="px-1.5 py-0.2 rounded-full bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold whitespace-nowrap">${escapeHtml(shortTag)}</span>
+                      <strong class="text-[13px] text-[#0F172A] whitespace-nowrap">${escapeHtml(w.name)}</strong>
+                      <span class="px-1.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-blue-200/70 text-[10px] font-semibold whitespace-nowrap">${escapeHtml(shortTag)}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
                       <span class="text-[12px] font-bold ${chgCls}">${price > 0 ? fmtNum(price, 2) : "--"}</span>
@@ -2111,7 +2111,7 @@
                 <strong class="text-sm text-[#1F2329]">${escapeHtml(meta.name)}</strong>
                 <span class="text-[#86909C] ml-1">${escapeHtml(code)}</span>
                 <span class="text-[10px] text-[#86909C] ml-1">${tdxOverrides[code] ? "本地已微调" : escapeHtml(t.updated_at || "--")}</span>
-                ${String(t.feilong_note || "").includes("主升启动") ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-[#FEF1E4] text-[#C76222] text-[10px] font-semibold">主升启动</span>' : ""}
+                ${String(t.feilong_note || "").includes("主升启动") ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-semibold">主升启动</span>' : ""}
               </div>
               <span class="badge-pill ${trafficLightClass(a.light)}">${escapeHtml(a.light_badge)} (${a.resonance_score}分)</span>
             </div>
@@ -2127,7 +2127,7 @@
               </div>
               <div class="rounded-xl bg-[#FAF8F3] p-2 border border-[#ECE7DF] space-y-0.5">
                 <div class="text-[10px] text-[#86909C]">主力控盘 (程/度)</div>
-                <div class="font-bold tabular-nums ${kp.is_loose ? "text-[#D9383A]" : "text-[#C76222]"}">
+                <div class="font-bold tabular-nums ${kp.is_loose ? "text-[#DC2626]" : "text-[#2563EB]"}">
                   ${t.kongpan_level ?? "--"} / ${t.kongpan_degree ?? "--"}
                 </div>
                 <div class="text-[10px] text-[#86909C] truncate">${escapeHtml(kp.status || "--")} · ${trendArrow}</div>
@@ -2147,7 +2147,7 @@
             ${t.ma_snapshot ? `<div class="text-[10px] text-[#86909C] truncate">${escapeHtml(t.ma_snapshot)}</div>` : ""}
 
             <div class="flex items-center justify-between pt-1 border-t border-[#F1EDE6]">
-              <button data-edit-tdx="${escapeHtml(code)}" class="text-[11px] font-semibold text-[#E8641B] hover:text-[#D45512]">快速录入/微调数值 ▾</button>
+              <button data-edit-tdx="${escapeHtml(code)}" class="text-[11px] font-semibold text-[#2563EB] hover:text-[#1D4ED8]">快速录入/微调数值 ▾</button>
               ${tdxOverrides[code] ? `<button data-reset-tdx="${escapeHtml(code)}" class="text-[11px] text-[#86909C] hover:text-[#D9383A]">重置为云端值</button>` : ""}
             </div>
 
@@ -2165,7 +2165,7 @@
               <input name="zhuoyao_hot" type="number" step="0.01" placeholder="游资" value="${t.zhuoyao_hot ?? ""}" class="input-dark" />
               <input name="zhuoyao_retail" type="number" step="0.01" placeholder="散户" value="${t.zhuoyao_retail ?? ""}" class="input-dark" />
               <input name="main_cost" type="number" step="0.01" placeholder="阶段成本" value="${t.main_cost ?? ""}" class="input-dark" />
-              <button type="submit" class="col-span-3 py-1.5 rounded-full bg-[#E8641B] hover:bg-[#D45512] text-white font-semibold">重算三色信号并本地保存</button>
+              <button type="submit" class="col-span-3 py-1.5 rounded-full bg-[#111827] hover:bg-[#1E293B] text-white font-semibold">重算三色信号并本地保存</button>
             </form>
           </div>`;
       })
@@ -2219,35 +2219,35 @@
 
     const cumRetEl = document.getElementById("kpi-cum-ret");
     cumRetEl.textContent = fmtSignedPct(m.cum_return_pct ?? 0);
-    cumRetEl.className = `text-2xl font-bold mt-1 ${aShareColor(m.cum_return_pct ?? 0)}`;
-    document.getElementById("kpi-cum-pnl").textContent = `实盘净盈亏：${fmtSignedRmb(m.cum_pnl_rmb ?? 0)}`;
+    cumRetEl.className = `text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums ${aShareColor(m.cum_return_pct ?? 0)}`;
+    document.getElementById("kpi-cum-pnl").textContent = `净盈亏 ${fmtSignedRmb(m.cum_pnl_rmb ?? 0)}`;
 
     const strictRet = m.strict_cum_return_pct ?? m.cum_return_pct ?? 0;
     const strictPnl = m.strict_cum_pnl_rmb ?? m.cum_pnl_rmb ?? 0;
     const strictEl = document.getElementById("kpi-strict-ret");
     strictEl.textContent = fmtSignedPct(strictRet);
-    strictEl.className = `text-2xl font-bold mt-1 ${aShareColor(strictRet)}`;
-    document.getElementById("kpi-strict-pnl").textContent = `严纪净盈亏：${fmtSignedRmb(strictPnl)}`;
+    strictEl.className = `text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums ${aShareColor(strictRet)}`;
+    document.getElementById("kpi-strict-pnl").textContent = `净盈亏 ${fmtSignedRmb(strictPnl)}`;
 
     const gapRmb = m.discipline_gap_rmb ?? 0;
     const gapPct = m.discipline_gap_pct ?? 0;
     const gapEl = document.getElementById("kpi-gap");
     gapEl.textContent = fmtSignedRmb(gapRmb);
-    gapEl.className = `text-2xl font-bold mt-1 ${aShareColor(gapRmb)}`;
-    document.getElementById("kpi-discipline").textContent = `偏差 ${fmtSignedPct(gapPct)} · 纪律执行率 ${fmtNum(m.discipline_score_pct ?? 100, 1)}%`;
+    gapEl.className = `text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums ${aShareColor(gapRmb)}`;
+    document.getElementById("kpi-discipline").textContent = `${fmtSignedPct(gapPct)} · 执行率 ${fmtNum(m.discipline_score_pct ?? 100, 1)}%`;
 
     const alphaEl = document.getElementById("kpi-alpha");
     alphaEl.textContent = fmtSignedPct(m.alpha_pct ?? 0);
-    alphaEl.className = `text-2xl font-bold mt-1 ${aShareColor(m.alpha_pct ?? 0)}`;
+    alphaEl.className = `text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tabular-nums ${aShareColor(m.alpha_pct ?? 0)}`;
     const realizedPart =
       m.realized_swing_pnl !== null && m.realized_swing_pnl !== undefined && Number(m.realized_swing_pnl) !== 0
-        ? ` · 已兑现 ${fmtSignedRmb(m.realized_swing_pnl)}`
+        ? ` · 落袋 ${fmtSignedRmb(m.realized_swing_pnl)}`
         : "";
     const winPart =
       m.win_rate_pct !== null && m.win_rate_pct !== undefined
         ? ` · 胜率 ${fmtNum(m.win_rate_pct, 0)}%`
         : "";
-    document.getElementById("kpi-breakdown").textContent = `最大回撤 ${fmtNum(m.max_drawdown_pct ?? 0)}%${realizedPart}${winPart} · 正T ${fmtNum(m.t_profit_total ?? 0)}元`;
+    document.getElementById("kpi-breakdown").textContent = `回撤 ${fmtNum(m.max_drawdown_pct ?? 0)}%${realizedPart}${winPart}`;
 
     renderNavChart(navHistory.records || []);
 
@@ -2300,8 +2300,15 @@
           .join("")
       : '<tr><td colspan="8" class="py-4 text-center text-[#86909C]">自 2026-12-14 起尚未录入新交易（可通过文本包或 log_trade.py 记账）</td></tr>';
 
+    const latestRev = ledger.latest_review || {};
+    const revTitleEl = document.getElementById("latest-review-title");
+    const revListEl = document.getElementById("latest-review-list");
+    if (revTitleEl && revListEl) {
+      revTitleEl.textContent = latestRev.title || "最新交易日实战复盘";
+      revListEl.innerHTML = (latestRev.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("");
+    }
     const ref = ledger.reference_sample || {};
-    document.getElementById("sample-title").textContent = ref.title || "12-11 实战样本复盘";
+    document.getElementById("sample-title").textContent = `历史存档：${ref.title || "12-11 实战样本复盘"}`;
     document.getElementById("sample-list").innerHTML = (ref.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("");
   }
 
@@ -2323,14 +2330,14 @@
         name: "我的实盘收益率",
         type: "line",
         data: actualSeries,
-        smooth: 0.2,
+        smooth: 0.25,
         symbolSize: 8,
-        lineStyle: { width: 3, color: "#E8641B" },
-        itemStyle: { color: "#E8641B" },
+        lineStyle: { width: 3, color: "#2563EB" },
+        itemStyle: { color: "#2563EB" },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "rgba(232, 100, 27, 0.20)" },
-            { offset: 1, color: "rgba(232, 100, 27, 0.0)" },
+            { offset: 0, color: "rgba(37, 99, 235, 0.22)" },
+            { offset: 1, color: "rgba(14, 165, 233, 0.0)" },
           ]),
         },
       },
@@ -2338,10 +2345,10 @@
         name: "严格执行纪律收益率",
         type: "line",
         data: strictSeries,
-        smooth: 0.2,
+        smooth: 0.25,
         symbolSize: 7,
-        lineStyle: { width: 2.5, type: "dashed", color: "#2A72D6" },
-        itemStyle: { color: "#2A72D6" },
+        lineStyle: { width: 2.2, type: "dashed", color: "#0EA5E9" },
+        itemStyle: { color: "#0EA5E9" },
       },
     ];
 
@@ -2372,9 +2379,9 @@
       {
         tooltip: {
           trigger: "axis",
-          backgroundColor: "#FFFFFF",
-          borderColor: "#E5DFD5",
-          textStyle: { color: "#1F2329", fontSize: 12 },
+          backgroundColor: "rgba(255, 255, 255, 0.96)",
+          borderColor: "#E2E8F0",
+          textStyle: { color: "#0F172A", fontSize: 12 },
           formatter: function (params) {
             if (!params || !params.length) return "";
             const rec = records[params[0].dataIndex];
@@ -2383,18 +2390,18 @@
             const sAss = rec.strict_total_assets ?? rec.total_assets;
             const gRmb = rec.discipline_gap_rmb ?? 0;
             return [
-              `<div style="font-weight:700;margin-bottom:4px;color:#1F2329;">${escapeHtml(rec.date)}</div>`,
+              `<div style="font-weight:700;margin-bottom:4px;color:#0F172A;">${escapeHtml(rec.date)}</div>`,
               `我的实盘：<b>${fmtNum(rec.total_assets)} 元</b> (${fmtSignedPct(rec.cum_return_pct)})<br/>`,
               `严格纪律：<b>${fmtNum(sAss)} 元</b> (${fmtSignedPct(sRet)})<br/>`,
               `纪律偏差：<b>${fmtSignedRmb(gRmb)}</b> | Alpha：<b>${fmtSignedPct(rec.alpha_pct)}</b><br/>`,
-              `<span style="color:#86909C;">摘要：${escapeHtml(rec.summary || "")}</span>`,
+              `<span style="color:#64748B;">摘要：${escapeHtml(rec.summary || "")}</span>`,
             ].join("");
           },
         },
-        legend: { top: 4, textStyle: { color: "#4E5969", fontSize: 12 } },
-        grid: { left: 48, right: 20, top: 42, bottom: 30 },
-        xAxis: { type: "category", data: dates, axisLine: { lineStyle: { color: "#E5DFD5" } }, axisLabel: { color: "#86909C", fontSize: 11 } },
-        yAxis: { type: "value", axisLabel: { color: "#86909C", formatter: "{value}%" }, splitLine: { lineStyle: { color: "#F0ECE4" } } },
+        legend: { top: 2, textStyle: { color: "#475569", fontSize: 11 } },
+        grid: { left: 42, right: 16, top: 34, bottom: 26 },
+        xAxis: { type: "category", data: dates, axisLine: { lineStyle: { color: "#E2E8F0" } }, axisLabel: { color: "#64748B", fontSize: 10 } },
+        yAxis: { type: "value", axisLabel: { color: "#64748B", fontSize: 10, formatter: "{value}%" }, splitLine: { lineStyle: { color: "rgba(15, 23, 42, 0.06)" } } },
         series,
       },
       true
@@ -2699,6 +2706,14 @@
       "yiyao2_tdx_overrides_v13",
       "yiyao2_local_sim_ledger_v13",
       "yiyao2_fundflow_cache_v13",
+      "yiyao2_packet_override_v14",
+      "yiyao2_tdx_overrides_v14",
+      "yiyao2_local_sim_ledger_v14",
+      "yiyao2_fundflow_cache_v14",
+      "yiyao2_packet_override_v15",
+      "yiyao2_tdx_overrides_v15",
+      "yiyao2_local_sim_ledger_v15",
+      "yiyao2_fundflow_cache_v15",
     ].forEach((k) => {
       try { localStorage.removeItem(k); } catch (_) {}
     });
