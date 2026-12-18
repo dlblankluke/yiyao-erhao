@@ -52,7 +52,7 @@ function getBjtClock() {
   }
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 5500) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 2800) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -84,7 +84,7 @@ async function fetchFromUlist() {
   const res = await fetchWithTimeout(
     url,
     { headers: { "User-Agent": "Mozilla/5.0", Referer: "https://data.eastmoney.com/" } },
-    5500
+    2800
   );
   if (!res.ok) throw new Error(`EM flow ulist HTTP ${res.status}`);
   const data = await res.json();
@@ -127,7 +127,7 @@ async function fetchFromKline(baseUrl, klt, isIntraday, sourceTag) {
     const res = await fetchWithTimeout(
       url,
       { headers: { "User-Agent": "Mozilla/5.0", Referer: "https://data.eastmoney.com/" } },
-      5500
+      2800
     );
     if (!res.ok) throw new Error(`${sourceTag} HTTP ${res.status}`);
     const payload = await res.json();

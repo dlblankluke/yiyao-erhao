@@ -195,6 +195,15 @@ def generate_daily_strategy(
     jz_sellable = int(jz_hold.get("sellable_shares", 0))
     t_shares = min(int(jz_meta.get("t_shares", 300)), jz_sellable)
 
+    jz_sup_low = float(jz_meta.get("support_low", 15.95))
+    jz_sup_high = float(jz_meta.get("support_high", 16.05))
+    jz_res_low = float(jz_meta.get("resist_low", 16.41))
+    jz_res_high = float(jz_meta.get("resist_high", 16.80))
+    jz_sup_break = round(jz_sup_low - 0.02, 2)
+    jz_main_cost = float(jz_tdx.get("main_cost") or jz_res_low)
+    jz_ma20_ref = float(jz_ma.get("ma20") or jz_sup_high)
+    jz_ma60_ref = float(jz_ma.get("ma60") or jz_res_high)
+
     pharma_actions: List[str] = []
     if jz_eval["light"] == "red":
         pharma_status = "🔴 红灯 · 纪律禁买/高抛观察"
@@ -204,7 +213,9 @@ def generate_daily_strategy(
     elif jz_total == 0:
         pharma_status = "空仓观察"
         pharma_tone = "neutral"
-        pharma_actions.append("当前未持仓，若10:00后缩量回踩 15.35-15.52 元企稳，可按底仓计划低吸。")
+        pharma_actions.append(
+            f"当前未持仓，若10:00后缩量回踩 {jz_sup_low:.2f}-{jz_sup_high:.2f} 元企稳，可按底仓计划低吸。"
+        )
     else:
         bias_txt = (
             f"成本乖离 {jz_eval['zhuoyao']['cost_bias_pct']:+.2f}%（{jz_eval['zhuoyao']['cushion_label']}）"
@@ -215,26 +226,26 @@ def generate_daily_strategy(
             pharma_status = "T+1锁定中"
             pharma_tone = "warning"
             pharma_actions.append(f"当前持有 {jz_total} 股但可用老仓为 {jz_sellable} 股（T+1锁定），今日严禁卖出或做T。")
-        elif jz_price >= float(jz_meta["resist_low"]):
+        elif jz_price >= jz_res_low:
             pharma_status = "冲刺压力区·盯换手"
             pharma_tone = "positive"
             pharma_actions.append(
-                f"现价 {jz_price:.2f} 元逼近/站上 15.85-15.87 核心阻力（主力成本 {jz_tdx.get('main_cost', 15.85)} + MA60 {jz_ma.get('ma60') or 15.87}），{bias_txt}。"
+                f"现价 {jz_price:.2f} 元逼近/站上 {jz_res_low:.2f}-{jz_res_high:.2f} 核心阻力（主力成本 {jz_main_cost:.2f} + MA60 {jz_ma60_ref:.2f}），{bias_txt}。"
             )
             pharma_actions.append(
-                f"核心判断：若盘中放量（换手 >= {jz_meta['breakout_turnover_min']}%）有效站稳 15.87，则 {jz_sellable} 股锁仓吃主升；若缩量冲高滞涨，可提前挂 15.85-15.95 元卖 {t_shares} 股老仓高抛做差价。"
+                f"核心判断：若盘中放量（换手 >= {jz_meta['breakout_turnover_min']}%）有效站稳 {jz_res_low:.2f}，则 {jz_sellable} 股锁仓吃主升；若缩量冲高滞涨，可提前挂 {jz_res_low:.2f}-{jz_res_high:.2f} 元卖 {t_shares} 股老仓高抛做差价。"
             )
-        elif jz_price <= float(jz_meta["support_high"]) + 0.05:
+        elif jz_price <= jz_sup_high + 0.05:
             pharma_status = "踩支撑·准备日内正T"
             pharma_tone = "positive"
             can_t_shares = _calc_lots(safe_budget, jz_price, t_shares)
             if can_t_shares >= 100:
-                target_sell = round(max(jz_price + 0.25, 15.65), 2)
+                target_sell = round(max(jz_price + 0.25, jz_sup_high + 0.15), 2)
                 pharma_actions.append(
-                    f"竞价/现价 {jz_price:.2f} 元（{jz_chg:+.2f}%）回落至 15.35-15.52 强支撑带（MA20={jz_ma.get('ma20') or 15.52}），{bias_txt}。"
+                    f"竞价/现价 {jz_price:.2f} 元（{jz_chg:+.2f}%）回落至 {jz_sup_low:.2f}-{jz_sup_high:.2f} 强支撑带（MA20={jz_ma20_ref:.2f}），{bias_txt}。"
                 )
                 pharma_actions.append(
-                    f"执行剧本：09:30-10:00 管住手只看承接；10:00 后缩量止跌未放量破位 15.33，可用 {can_t_shares} 股机动正T（预算约 {can_t_shares*jz_price:.0f} 元）。买入成交后立即提前挂卖 {can_t_shares} 股老仓于 {target_sell:.2f}-15.85 元抢占时间优先队列！"
+                    f"执行剧本：09:30-10:00 管住手只看承接；10:00 后缩量止跌未放量破位 {jz_sup_break:.2f}，可用 {can_t_shares} 股机动正T（预算约 {can_t_shares*jz_price:.0f} 元）。买入成交后立即提前挂卖 {can_t_shares} 股老仓于 {target_sell:.2f}-{jz_res_low:.2f} 元抢占时间优先队列！"
                 )
             else:
                 pharma_actions.append(f"现价踩支撑但距{int(snap['max_position_pct'])}%红线预算仅 {safe_budget:.0f} 元，不足以买入100股正T，持仓 {jz_total} 股不动。")
@@ -242,10 +253,10 @@ def generate_daily_strategy(
             pharma_status = "中枢震荡·耐心盯盘"
             pharma_tone = "neutral"
             pharma_actions.append(
-                f"现价 {jz_price:.2f} 元位于 15.52-15.85 箱体中枢（飞龙 {jz_eval['feilong']['zone']} · {jz_eval['kongpan']['status']} · {bias_txt}）。"
+                f"现价 {jz_price:.2f} 元位于 {jz_sup_high:.2f}-{jz_res_low:.2f} 箱体中枢（飞龙 {jz_eval['feilong']['zone']} · {jz_eval['kongpan']['status']} · {bias_txt}）。"
             )
             pharma_actions.append(
-                f"双向预案：急杀回踩 15.40-15.52 且 10:00 后缩量止跌，复刻 {t_shares} 股正T；无坑则持 {jz_total} 股老仓锁仓，拉升至 15.85+ 盯换手。"
+                f"双向预案：急杀回踩 {jz_sup_low:.2f}-{jz_sup_high:.2f} 且 10:00 后缩量止跌，复刻 {t_shares} 股正T；无坑则持 {jz_total} 股老仓锁仓，拉升至 {jz_res_low:.2f}+ 盯换手。"
             )
 
     # 2. Dividend Defense Pair (严格二选一: 601939 vs 600901)

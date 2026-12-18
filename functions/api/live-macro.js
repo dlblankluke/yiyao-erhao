@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: /api/live-macro
-// Proxies 6 global indices + SH/SZ combined capital flows with automatic fallback.
+// Proxies 6 global indices + BK0520 social security theme index with fast fallback.
 
 const GLOBAL_META = {
   gb_ixic: { key: "gb_ixic", emCode: "IXIC", short_name: "纳斯达克", name: "纳斯达克" },
@@ -113,7 +113,7 @@ function classifyGlobalSentiment(items) {
   };
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 5500) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 2800) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -245,144 +245,6 @@ async function fetchGlobal6() {
   };
 }
 
-function buildFlowPayload(dateStr, updatedAt, isIntraday, superLargeYuan, mainYuan, largeYuan, retailYuan, source) {
-  const toYi = (v) => round2(v / 1e8);
-  return {
-    date: dateStr,
-    updated_at: updatedAt,
-    is_intraday: Boolean(isIntraday),
-    super_large_yi: toYi(superLargeYuan),
-    main_yi: toYi(mainYuan),
-    large_yi: toYi(largeYuan),
-    retail_yi: toYi(retailYuan),
-    source,
-  };
-}
-
-async function fetchMarketFlowFromUlist() {
-  const url =
-    "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f12,f14,f62,f66,f72,f78,f84&secids=1.000001,0.399001";
-  const res = await fetchWithTimeout(url, {
-    headers: { "User-Agent": "Mozilla/5.0", Referer: "https://data.eastmoney.com/" },
-  });
-  if (!res.ok) throw new Error(`EM flow ulist HTTP ${res.status}`);
-  const data = await res.json();
-  const rows = data?.data?.diff || [];
-  if (rows.length < 2) throw new Error("EM flow ulist incomplete");
-  let superLarge = 0;
-  let mainFlow = 0;
-  let largeFlow = 0;
-  let retailFlow = 0;
-  for (const r of rows) {
-    if (r.f62 === "-" || r.f66 === "-" || r.f72 === "-" || r.f78 === "-" || r.f84 === "-") {
-      throw new Error("EM flow ulist empty fields");
-    }
-    mainFlow += toNum(r.f62, 0);
-    superLarge += toNum(r.f66, 0);
-    largeFlow += toNum(r.f72, 0);
-    retailFlow += toNum(r.f78, 0) + toNum(r.f84, 0);
-  }
-  if (superLarge === 0 && mainFlow === 0 && largeFlow === 0 && retailFlow === 0) {
-    throw new Error("EM flow ulist all zero");
-  }
-  const nowStr = nowBJTString();
-  return buildFlowPayload(nowStr.slice(0, 10), nowStr.slice(11, 16), true, superLarge, mainFlow, largeFlow, retailFlow, "eastmoney_ulist");
-}
-
-async function fetchMarketFlowFromKline(baseUrl, klt, isIntraday, sourceTag) {
-  const fetchOne = async (secid) => {
-    const url = `${baseUrl}?lmt=1&klt=${klt}&secid=${secid}&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56`;
-    const res = await fetchWithTimeout(url, {
-      headers: { "User-Agent": "Mozilla/5.0", Referer: "https://data.eastmoney.com/" },
-    });
-    if (!res.ok) throw new Error(`${sourceTag} HTTP ${res.status}`);
-    const payload = await res.json();
-    const klines = payload?.data?.klines || [];
-    if (!klines.length) throw new Error(`${sourceTag} empty klines`);
-    return String(klines[klines.length - 1]).split(",");
-  };
-
-  const [sh, sz] = await Promise.all([fetchOne("1.000001"), fetchOne("0.399001")]);
-  // f51:time/date, f52:main, f53:small, f54:medium, f55:large, f56:super_large
-  const ts = String(sh[0] || "");
-  const dateStr = ts.slice(0, 10);
-  const timePart = ts.length > 10 ? ts.slice(11, 16) : "15:00";
-  const mainFlow = toNum(sh[1]) + toNum(sz[1]);
-  const retailFlow = toNum(sh[2]) + toNum(sh[3]) + toNum(sz[2]) + toNum(sz[3]);
-  const largeFlow = toNum(sh[4]) + toNum(sz[4]);
-  const superLarge = toNum(sh[5]) + toNum(sz[5]);
-  return buildFlowPayload(dateStr, timePart, isIntraday, superLarge, mainFlow, largeFlow, retailFlow, sourceTag);
-}
-
-function isBjtTradingNow() {
-  try {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Shanghai",
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).formatToParts(new Date());
-    const map = {};
-    for (const p of parts) map[p.type] = p.value;
-    const isWeekday = map.weekday !== "Sat" && map.weekday !== "Sun";
-    const h = Number(map.hour === "24" ? 0 : map.hour);
-    const m = Number(map.minute);
-    const mins = h * 60 + m;
-    return isWeekday && ((mins >= 570 && mins <= 690) || (mins >= 780 && mins <= 900));
-  } catch (_) {
-    return false;
-  }
-}
-
-async function fetchMarketFlow() {
-  const trading = isBjtTradingNow();
-  const attempts = trading
-    ? [
-        () => fetchMarketFlowFromUlist(),
-        () =>
-          fetchMarketFlowFromKline(
-            "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
-            1,
-            true,
-            "eastmoney_fflow"
-          ),
-        () =>
-          fetchMarketFlowFromKline(
-            "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
-            101,
-            false,
-            "eastmoney_daykline"
-          ),
-      ]
-    : [
-        () =>
-          fetchMarketFlowFromKline(
-            "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
-            101,
-            false,
-            "eastmoney_daykline"
-          ),
-        () => fetchMarketFlowFromUlist(),
-        () =>
-          fetchMarketFlowFromKline(
-            "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
-            1,
-            false,
-            "eastmoney_fflow"
-          ),
-      ];
-  let lastErr = null;
-  for (const fn of attempts) {
-    try {
-      return await fn();
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr || new Error("market flow unavailable");
-}
-
 async function fetchSocialSecurityBK0520() {
   const nowStr = nowBJTString();
   let price = null;
@@ -500,22 +362,20 @@ export async function onRequestGet() {
     "Cache-Control": "no-store",
     "Access-Control-Allow-Origin": "*",
   };
-  const [globalRes, flowRes, ssRes] = await Promise.allSettled([
+  const [globalRes, ssRes] = await Promise.allSettled([
     fetchGlobal6(),
-    fetchMarketFlow(),
     fetchSocialSecurityBK0520(),
   ]);
 
   const body = {
-    ok: globalRes.status === "fulfilled" || flowRes.status === "fulfilled" || ssRes.status === "fulfilled",
+    ok: globalRes.status === "fulfilled" || ssRes.status === "fulfilled",
     fetched_at: nowBJTString(),
     global: globalRes.status === "fulfilled" ? globalRes.value : null,
-    market_flow: flowRes.status === "fulfilled" ? flowRes.value : null,
+    market_flow: null,
     social_security: ssRes.status === "fulfilled" ? ssRes.value : null,
     errors: [],
   };
   if (globalRes.status === "rejected") body.errors.push(`global: ${globalRes.reason?.message || globalRes.reason}`);
-  if (flowRes.status === "rejected") body.errors.push(`flow: ${flowRes.reason?.message || flowRes.reason}`);
   if (ssRes.status === "rejected") body.errors.push(`social_security: ${ssRes.reason?.message || ssRes.reason}`);
 
   return new Response(JSON.stringify(body), {

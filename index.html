@@ -28,8 +28,8 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v26" />
-  <link rel="stylesheet" href="assets/style.css?v=20261221v26" />
+  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v27" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v27" />
 </head>
 <body class="bg-[#FAFAFA] text-[#0A0A0A] antialiased min-h-screen selection:bg-[#1D63FF]/15">
 
@@ -60,15 +60,14 @@
   <!-- 固定蓝图顶栏（与下方 #app-shell 共享 .blueprint-frame 竖线对齐） -->
   <header id="app-header" class="liquid-header fixed top-0 left-0 right-0 z-40">
     <div class="blueprint-frame blueprint-header-inner">
-      <!-- 行 1：品牌轻重字重排版 + 单色线性工具按钮 -->
-      <div class="flex items-center justify-between gap-2 pt-2 pb-1">
-        <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-          <span class="px-2 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold shrink-0">医药二号</span>
-          <h1 class="text-[15px] sm:text-base leading-none whitespace-nowrap">
+      <!-- 行 1：严格单行，左侧品牌+精简日期，右侧刷新+导入 -->
+      <div class="flex items-center justify-between gap-2 pt-2 pb-1 flex-nowrap">
+        <div class="flex items-center gap-1.5 min-w-0 flex-nowrap">
+          <span class="px-2 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold shrink-0 whitespace-nowrap">医药二号</span>
+          <h1 class="text-[15px] sm:text-base leading-none whitespace-nowrap shrink-0">
             <span class="font-light tracking-tight text-[#18181B]">哑铃</span><span class="font-bold tracking-tight text-[#0A0A0A]">策略终端</span>
           </h1>
-          <span id="trading-date" class="text-[11px] font-normal text-[#71717A] tabular-nums font-mono ml-0.5">--</span>
-          <span id="session-badge" class="session-pill px-2 py-0.5 text-[10px] font-semibold">--</span>
+          <span id="trading-date" class="text-[11px] font-normal text-[#71717A] tabular-nums font-mono ml-0.5 whitespace-nowrap shrink-0">--</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="refresh-btn" type="button" class="hidden" aria-hidden="true">刷新</button>
@@ -77,12 +76,14 @@
         </div>
       </div>
 
-      <!-- 副行：紧凑刷新时间戳 + 信号图标 + 实时10s 开关 -->
+      <!-- 副行：左侧状态胶囊 + 刷新时间，右侧信号图标 + 实时10s 开关 -->
       <div class="flex items-center justify-between gap-2 pb-1.5 text-[11px] text-[#71717A]">
-        <span class="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums min-w-0 truncate">
+        <div class="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums min-w-0 truncate">
+          <span id="session-badge" class="session-pill px-2 py-0.5 text-[10px] font-semibold shrink-0">--</span>
+          <span class="text-[#C8C8CE] shrink-0" aria-hidden="true">·</span>
           <span id="live-dot" class="hidden w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse shrink-0"></span>
-          <span>刷新 <strong id="updated-at" class="font-medium text-[#3F3F46]">同步最新行情...</strong></span>
-        </span>
+          <span class="truncate">刷新 <strong id="updated-at" class="font-medium text-[#3F3F46]">同步最新行情...</strong></span>
+        </div>
         <div class="header-switch-wrap inline-flex items-center gap-1.5 shrink-0" title="盘中每10秒自动拉取腾讯实时行情">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
             <path d="M2 12h3l2.5-6 4 12 3-8 2 2h5.5" />
@@ -549,8 +550,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261221v16"></script>
-  <script src="assets/app.js?v=20261221v16"></script>
-  <script src="assets/glisse/glisse-react.js?v=20261221v26"></script>
+  <script src="data/bundle.js?v=20261221v27"></script>
+  <script src="assets/app.js?v=20261221v27"></script>
+  <script src="assets/glisse/glisse-react.js?v=20261221v27"></script>
 </body>
 </html>

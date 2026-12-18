@@ -189,7 +189,7 @@ function NativeRefreshButtonBridge({ mountId, buttonId }) {
       disabled={btnState.disabled}
       icon={refreshIcon}
       iconPosition="start"
-      className="refresh-glass-btn h-7 px-2.5 text-[11px] text-[#3F3F46] border border-black/10 bg-white/90"
+      className="refresh-glass-btn h-7 px-2.5 text-[11px] text-[#3F3F46] border border-black/10 bg-white !shadow-none"
       onClick={() => {
         setRotatePulse(true);
         document.getElementById(buttonId)?.click();

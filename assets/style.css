@@ -197,6 +197,14 @@ body {
   to { transform: rotate(360deg); }
 }
 
+.refresh-glass-btn {
+  height: 28px !important;
+  min-height: 28px !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  border: 1px solid rgba(0, 0, 0, 0.10) !important;
+}
+
 .refresh-svg-icon {
   transition: transform 0.36s cubic-bezier(0.34, 1.35, 0.64, 1);
 }
@@ -317,6 +325,11 @@ body #sector-vanes-container .grid > div {
   border-radius: 14px !important;
 }
 
+body #market-flow-grid > div {
+  padding: 6px 8px;
+  border-radius: 10px !important;
+}
+
 body #sector-vanes-container .grid > div.bg-\[\#FDECEC\] {
   background: #FEF2F2 !important;
   border-color: rgba(220, 38, 38, 0.16) !important;
@@ -349,9 +362,9 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
 /* ==================== 六、核心作战池三列横排 + 全站圆角状态胶囊 ==================== */
 .core-row-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px minmax(92px, max-content);
+  grid-template-columns: minmax(0, 1fr) 62px minmax(0, max-content);
   align-items: center;
-  column-gap: 8px;
+  column-gap: 6px;
   padding: 10px 4px;
 }
 
@@ -409,6 +422,14 @@ body #sector-vanes-container .grid > div.bg-\[\#E6F7ED\] {
 #tab-trades table td {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+#tab-nav table td:last-child,
+#tab-trades table td:nth-child(7) {
+  white-space: normal;
+  min-width: 170px;
+  max-width: 240px;
+  line-height: 1.4;
 }
 
 /* ==================== 八、模块 C 买卖防 3 列内框 ==================== */
