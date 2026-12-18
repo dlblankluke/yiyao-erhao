@@ -23,8 +23,8 @@
 /* ==================== 一、iOS Safari 顶/底安全区防露白画布 ==================== */
 html {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
-  background-color: #E6F0FB;
-  background-image: linear-gradient(155deg, #D9EEFF 0%, #EAE7FF 52%, #FCE3E6 100%);
+  background-color: #DDEEFF;
+  background-image: linear-gradient(155deg, #DDEEFF 0%, #EAEFFF 45%, #F0EAFF 72%, #FCE7E6 100%);
   min-height: 100%;
   color: #0F172A;
   -webkit-tap-highlight-color: transparent;
@@ -58,11 +58,11 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 72% 50% at 14% 12%, rgba(173, 232, 255, 0.90) 0%, transparent 66%),
-    radial-gradient(ellipse 68% 50% at 88% 20%, rgba(220, 212, 255, 0.84) 0%, transparent 64%),
-    radial-gradient(ellipse 70% 56% at 14% 84%, rgba(186, 229, 255, 0.86) 0%, transparent 66%),
-    radial-gradient(ellipse 70% 54% at 88% 88%, rgba(254, 214, 210, 0.86) 0%, transparent 64%),
-    linear-gradient(150deg, #DCF1FF 0%, #EAEFFF 42%, #EFE9FF 70%, #FCE5E4 100%);
+    radial-gradient(ellipse 92% 65% at 15% 18%, rgba(173, 232, 255, 0.68) 0%, transparent 72%),
+    radial-gradient(ellipse 88% 65% at 88% 22%, rgba(218, 210, 255, 0.66) 0%, transparent 72%),
+    radial-gradient(ellipse 90% 72% at 18% 82%, rgba(186, 229, 255, 0.56) 0%, transparent 74%),
+    radial-gradient(ellipse 90% 70% at 86% 86%, rgba(254, 214, 210, 0.68) 0%, transparent 72%),
+    linear-gradient(155deg, #DDEEFF 0%, #EAEFFF 45%, #F0EAFF 72%, #FCE7E6 100%);
 }
 
 .liquid-bg::after {
