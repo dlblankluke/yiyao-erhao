@@ -1,8 +1,9 @@
 :root {
-  --aurora-canvas: #F4F7FC;
+  --aurora-canvas: #E6F1FC;
   --obsidian: #111827;
   --cobalt: #2563EB;
-  --cyan: #0EA5E9;
+  --blue-accent: #3B82F6;
+  --amber-accent: #F97316;
   --ink-primary: #0F172A;
   --ink-secondary: #475569;
   --ink-muted: #64748B;
@@ -12,113 +13,78 @@
 
 html,
 body {
-  background-color: #F4F7FC;
+  background-color: #E6F1FC;
   color: #0F172A;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ==================== 一、电光蓝青极光底层画布 ==================== */
+/* ==================== 一、全屏 4 点柔彩渐变底 ==================== */
 .liquid-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: #F4F7FC;
+  background-color: #E6F1FC;
+  background-image:
+    radial-gradient(at 12% 10%, rgba(162, 224, 255, 0.92) 0%, transparent 56%),
+    radial-gradient(at 88% 18%, rgba(206, 198, 255, 0.85) 0%, transparent 58%),
+    radial-gradient(at 18% 85%, rgba(186, 226, 255, 0.78) 0%, transparent 55%),
+    radial-gradient(at 86% 86%, rgba(252, 206, 198, 0.85) 0%, transparent 56%);
 }
 
-.aurora-blob {
-  position: absolute;
-  border-radius: 9999px;
-  transform: translateZ(0);
-  will-change: transform;
-  pointer-events: none;
-}
-
-/* 光斑 1：核心电光钴蓝 · 左侧中下部 */
-.aurora-cobalt {
-  width: 420px;
-  height: 420px;
-  left: -110px;
-  bottom: 14%;
-  background: radial-gradient(circle, rgba(24, 96, 255, 0.56) 0%, rgba(59, 130, 246, 0.24) 48%, transparent 74%);
-  filter: blur(55px);
-  -webkit-filter: blur(55px);
-}
-
-/* 光斑 2：通透冰川青 · 右侧中上部 */
-.aurora-cyan {
-  width: 440px;
-  height: 440px;
-  right: -110px;
-  top: 8%;
-  background: radial-gradient(circle, rgba(45, 212, 238, 0.46) 0%, rgba(125, 211, 252, 0.20) 50%, transparent 74%);
-  filter: blur(60px);
-  -webkit-filter: blur(60px);
-}
-
-/* 光斑 3：柔雾浅靛蓝 · 右下角补充过渡 */
-.aurora-indigo {
-  width: 360px;
-  height: 360px;
-  right: -80px;
-  bottom: -100px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 72%);
-  filter: blur(65px);
-  -webkit-filter: blur(65px);
-}
-
-/* ==================== 二、两层 Bento 玻璃材质（兼容 iOS Safari） ==================== */
-/* Layer 1：一级大卡片 */
+/* ==================== 二、清浅磨砂玻璃与同心圆角层级（兼容 iOS Safari） ==================== */
+/* 一级主卡片：border-radius 22px · blur(18px) · 62% 透白 */
 .terminal-card,
 .c-card-normal,
 .liquid-modal-card,
 #b-holdings-strip > div,
 #b-watchlist-grid > div,
 #tdx-cards > div {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 22px;
   box-shadow:
-    0 12px 34px -12px rgba(15, 35, 95, 0.12),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+    0 10px 30px -10px rgba(31, 45, 90, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .focus-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(254, 242, 242, 0.52) 100%);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1.5px solid rgba(220, 38, 38, 0.36);
-  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.66) 0%, rgba(254, 242, 242, 0.50) 100%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1.5px solid rgba(220, 38, 38, 0.34);
+  border-radius: 22px;
   box-shadow:
-    0 12px 34px -12px rgba(220, 38, 38, 0.12),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+    0 10px 30px -10px rgba(220, 38, 38, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .c-card-triggered,
 #b-watchlist-grid > div.border-\[\#168A4C\] {
-  background: linear-gradient(145deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.54) 100%);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(236, 253, 245, 0.72) 0%, rgba(209, 250, 229, 0.52) 100%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  border-radius: 22px;
   box-shadow:
-    0 12px 34px -12px rgba(5, 150, 105, 0.14),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+    0 10px 30px -10px rgba(5, 150, 105, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
+/* 吸顶 Header：极轻通栏磨砂，无白色方块底 */
 .liquid-header {
-  background: linear-gradient(180deg, rgba(244, 247, 252, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.86);
-  box-shadow: 0 8px 24px -12px rgba(15, 35, 95, 0.10);
+  background: rgba(235, 244, 255, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: none;
 }
 
-/* 重点卡右上角蓝青极光微光 */
+/* 重点卡右上角清浅微光 */
 .card-aurora-glow {
   position: relative;
   overflow: hidden;
@@ -131,25 +97,25 @@ body {
   right: -32px;
   width: 170px;
   height: 170px;
-  background: radial-gradient(circle at 75% 25%, rgba(14, 165, 233, 0.18) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 72%);
+  background: radial-gradient(circle at 75% 25%, rgba(59, 130, 246, 0.14) 0%, rgba(162, 224, 255, 0.08) 45%, transparent 72%);
   pointer-events: none;
 }
 
-/* Layer 2：嵌套 Bento 小卡 */
+/* 二级内嵌小卡片：border-radius 14px · padding 12px · 56% 透白 */
 .liquid-subpanel,
 .metric-box,
 .kpi-card,
 #global-cards > div,
 #b-holdings-strip > div > .rounded-xl.bg-white,
 #tdx-cards .rounded-xl {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(226, 232, 240, 0.75);
-  border-radius: 16px;
-  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.05);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px -3px rgba(31, 45, 90, 0.05);
 }
 
 .metric-box {
-  padding: 0.65rem 0.8rem;
+  padding: 12px;
 }
 
 .metric-label {
@@ -166,7 +132,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 三、模块 D 紧凑 2×2 Bento & 单行分段条 ==================== */
+/* ==================== 三、模块 D 紧凑 2×2 Bento ==================== */
 .d-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -174,89 +140,81 @@ body {
 }
 
 .kpi-card {
-  padding: 12px 14px;
+  padding: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-.d-segment-rail {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-}
-
-/* ==================== 四、模块 C 轻透语义玻璃三列内框 ==================== */
+/* ==================== 四、三级小信息块（border-radius 12px） ==================== */
 .c-box-buy {
-  background: rgba(16, 185, 129, 0.09);
+  background: rgba(16, 185, 129, 0.10);
   border: 1px solid rgba(16, 185, 129, 0.22);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .c-box-sell {
-  background: rgba(239, 68, 68, 0.08);
+  background: rgba(239, 68, 68, 0.09);
   border: 1px solid rgba(239, 68, 68, 0.20);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .c-box-defense {
-  background: rgba(37, 99, 235, 0.08);
-  border: 1px solid rgba(37, 99, 235, 0.22);
-  border-radius: 14px;
+  background: rgba(59, 130, 246, 0.09);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-radius: 12px;
 }
 
 .c-inner-box {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(226, 232, 240, 0.78);
-  border-radius: 14px;
-  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.05);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px -4px rgba(31, 45, 90, 0.05);
 }
 
 .c-inner-box-triggered {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(16, 185, 129, 0.35);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 2px 8px -4px rgba(5, 150, 105, 0.08);
 }
 
 .c-inner-box-buy-hit {
   background: rgba(16, 185, 129, 0.16);
   border: 1.5px solid #059669;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.18);
 }
 
 .c-inner-box-sell-hit {
   background: rgba(239, 68, 68, 0.15);
   border: 1.5px solid #DC2626;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.18);
 }
 
 .c-inner-box-locked {
-  background: rgba(241, 245, 249, 0.82);
+  background: rgba(241, 245, 249, 0.72);
   border: 1px solid rgba(203, 213, 225, 0.75);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 #b-watchlist-grid > div > .bg-white.rounded-xl,
 #b-holdings-strip > div .grid > div {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(226, 232, 240, 0.78);
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.66);
+  border-color: rgba(255, 255, 255, 0.82);
+  border-radius: 12px;
 }
 
 #sector-vanes-container .grid > div {
-  border-radius: 14px;
-  backdrop-filter: blur(12px) saturate(160%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
 }
 
 #sector-vanes-container .grid > div.bg-\[\#FAF8F3\] {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(226, 232, 240, 0.75);
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.78);
 }
 
 /* 统一深炭黑/石板灰高对比文本与分隔线 */
@@ -354,19 +312,19 @@ body {
 
 .liquid-pill-btn {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(226, 232, 240, 0.85);
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   color: #334155;
   box-shadow:
-    0 2px 8px -3px rgba(15, 23, 42, 0.06),
+    0 2px 8px -3px rgba(31, 45, 90, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
   cursor: pointer;
 }
 
 .liquid-pill-btn:hover {
-  background: #FFFFFF;
-  border-color: rgba(37, 99, 235, 0.45);
-  color: #1D4ED8;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(59, 130, 246, 0.45);
+  color: #3B82F6;
 }
 
 .badge-pill {
@@ -381,12 +339,12 @@ body {
 }
 
 #events-strip > span {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.85);
 }
 
-button:not([class*="lg-"]),
+button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn),
 .main-tab-btn,
 .ledger-tab,
 .bmode-tab,
@@ -399,7 +357,7 @@ button:not([class*="lg-"]),
     color 0.2s ease;
 }
 
-button:not([class*="lg-"]):active,
+button:not([class*="lg-"]):not(.ios-switch):not(.clean-seg-btn):active,
 .main-tab-btn:active,
 .ledger-tab:active,
 .bmode-tab:active,
@@ -497,7 +455,7 @@ button:not([class*="lg-"]):active,
   padding: 6px 4px;
   box-sizing: border-box;
   width: 100%;
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .core-price-col {
@@ -532,26 +490,104 @@ button:not([class*="lg-"]):active,
   text-overflow: ellipsis;
 }
 
-@media (max-width: 640px) {
-  .terminal-card,
-  .focus-card,
-  .c-card-normal,
-  .c-card-triggered {
-    border-radius: 22px;
-  }
+/* ==================== 七、无穿帮标准 iOS Switch & 分段胶囊 & Sheet 适配 ==================== */
+.ios-switch {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  padding: 2px;
+  flex-shrink: 0;
+  position: relative;
+  box-sizing: border-box;
+  border: 0;
+  background: rgba(148, 163, 184, 0.35);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 0.24s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* ==================== 七、Glisse React 官方组件局部适配 ==================== */
-.glisse-compact-switch .lg-switch {
-  --lg-scale: calc(22 / 67);
+.ios-switch.is-on {
+  background: #2563EB;
+}
+
+.ios-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  transform: translateX(0);
+  transition: transform 0.26s cubic-bezier(0.34, 1.35, 0.64, 1);
+  pointer-events: none;
+}
+
+.ios-switch.is-on .ios-switch-thumb {
+  transform: translateX(20px);
+}
+
+.clean-seg-rail {
+  width: 100%;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count, 4), 1fr);
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.clean-seg-indicator {
+  position: absolute;
+  inset-block: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--seg-count, 4));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 10px -2px rgba(15, 35, 95, 0.12), inset 0 1px 0 #FFFFFF;
+  transform: translate3d(calc(var(--seg-idx, 0) * 100%), 0, 0);
+  transition: transform 0.28s cubic-bezier(0.32, 1.12, 0.46, 1);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.clean-seg-btn {
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clean-seg-rail--sub .clean-seg-btn {
+  height: 30px;
+  font-size: 12px;
+}
+
+.clean-seg-btn.is-active {
+  color: #0F172A;
+  font-weight: 600;
 }
 
 .glisse-sheet-textarea {
   font-variant-numeric: tabular-nums;
   -webkit-appearance: none;
-}
-
-#glisse-main-tabbar-root .lg-tab-bar,
-#glisse-d-segment-root .lg-segmented {
-  max-width: 100%;
+  border-radius: 12px;
 }

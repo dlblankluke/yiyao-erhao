@@ -24,17 +24,13 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
-  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v18" />
-  <link rel="stylesheet" href="assets/style.css?v=20261221v18" />
+  <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v19" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221v19" />
 </head>
-<body class="bg-[#F4F7FC] text-[#0F172A] antialiased min-h-screen selection:bg-[#2563EB]/20">
+<body class="bg-[#E6F1FC] text-[#0F172A] antialiased min-h-screen selection:bg-[#3B82F6]/20">
 
-  <!-- Navos 电光蓝青极光层（标记 data-glisse-backdrop，供 Glisse 跨浏览器折射采样） -->
-  <div class="liquid-bg" data-glisse-backdrop="" aria-hidden="true">
-    <div class="aurora-blob aurora-cobalt"></div>
-    <div class="aurora-blob aurora-cyan"></div>
-    <div class="aurora-blob aurora-indigo"></div>
-  </div>
+  <!-- 4 点柔彩网格渐变底层画布（标记 data-glisse-backdrop，撑起 62% blur 18px 浅透磨砂） -->
+  <div class="liquid-bg" data-glisse-backdrop="" aria-hidden="true"></div>
 
   <!-- 截图全屏灯箱 -->
   <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -63,8 +59,8 @@
   <!-- 主界面 -->
   <div id="app-shell" class="app-shell-safe max-w-7xl mx-auto px-3 sm:px-6">
 
-    <!-- 吸顶精简状态栏 + 顶部单排胶囊 Tab 导航 -->
-    <header class="liquid-header sticky top-0 z-30 pt-2 pb-2 mb-3.5">
+    <!-- 吸顶精简状态栏 + 顶部单排分段胶囊导航（无白色方块底，通栏悬浮） -->
+    <header class="liquid-header sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 pt-2 pb-2 mb-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pb-1.5">
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-0.5 rounded-full bg-[#111827] text-white text-xs font-bold shadow-sm">医药二号</span>
@@ -365,7 +361,7 @@
 
         <!-- 每日对比与流水明细（单行药丸分段条） -->
         <div class="liquid-subpanel overflow-hidden">
-          <div class="px-3 py-2 border-b border-white/70 bg-white/45">
+          <div class="px-3 py-2 border-b border-white/60 bg-transparent">
             <div id="d-segment-native-bridge" class="hidden" aria-hidden="true">
               <button data-tab="nav" class="ledger-tab active-tab">每日对比</button>
               <button data-tab="trades" class="ledger-tab">交易打卡</button>
@@ -436,6 +432,6 @@
 
   <script src="data/bundle.js?v=20261221v16"></script>
   <script src="assets/app.js?v=20261221v16"></script>
-  <script src="assets/glisse/glisse-react.js?v=20261221v18"></script>
+  <script src="assets/glisse/glisse-react.js?v=20261221v19"></script>
 </body>
 </html>

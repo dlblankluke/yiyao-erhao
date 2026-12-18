@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { TabBar, SegmentedControl, Switch, Sheet, Button } from "glisse";
+import { Sheet, Button } from "glisse";
 
 const MAIN_TABS = [
   { value: "tab-a", label: "竞价定调" },
@@ -27,6 +27,42 @@ function triggerNativeTab(bridgeId, attrName, value) {
   if (!bridge) return;
   const btn = bridge.querySelector(`[${attrName}="${value}"]`);
   if (btn) btn.click();
+}
+
+function CleanSegmentedControl({ items, value, onValueChange, ariaLabel, size = "main" }) {
+  const activeIndex = Math.max(
+    0,
+    items.findIndex((it) => it.value === value)
+  );
+
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className={`clean-seg-rail ${size === "sub" ? "clean-seg-rail--sub" : "clean-seg-rail--main"}`}
+      style={{
+        "--seg-count": items.length,
+        "--seg-idx": activeIndex,
+      }}
+    >
+      <span className="clean-seg-indicator" aria-hidden="true" />
+      {items.map((item) => {
+        const isActive = item.value === value;
+        return (
+          <button
+            key={item.value}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onValueChange(item.value)}
+            className={`clean-seg-btn ${isActive ? "is-active" : ""}`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
@@ -61,12 +97,17 @@ function NativeSwitchBridge({ mountId, inputId, ariaLabel, labelText }) {
   if (!mountNode) return null;
 
   return createPortal(
-    <span className="inline-flex items-center gap-1.5 glisse-compact-switch">
-      <Switch
+    <span className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
         aria-label={ariaLabel}
-        checked={checked}
-        onCheckedChange={handleCheckedChange}
-      />
+        onClick={() => handleCheckedChange(!checked)}
+        className={`ios-switch ${checked ? "is-on" : ""}`}
+      >
+        <span className="ios-switch-thumb" aria-hidden="true" />
+      </button>
       <span
         className="cursor-pointer select-none"
         onClick={() => handleCheckedChange(!checked)}
@@ -86,21 +127,17 @@ export default function GlisseBridgeApp() {
   const [activeMainTab, setActiveMainTab] = useState(() =>
     readActiveTab("main-tab-native-bridge", ".main-tab-btn", "active-main-tab", "data-main-tab", "tab-a")
   );
-  const [mainTabWidth, setMainTabWidth] = useState(84);
-
   const [activeLedgerTab, setActiveLedgerTab] = useState(() =>
     readActiveTab("d-segment-native-bridge", ".ledger-tab", "active-tab", "data-tab", "nav")
   );
-  const [segTabWidth, setSegTabWidth] = useState(96);
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [packetText, setPacketText] = useState("");
   const [packetMsg, setPacketMsg] = useState({ visible: false, text: "", className: "" });
 
-  // 1. 顶部 4 模块 TabBar 与原生隐藏桥双向同步
+  // 1. 顶部 4 模块分段导航与原生隐藏桥双向同步
   useEffect(() => {
-    const mount = document.getElementById("glisse-main-tabbar-root");
-    setMainMount(mount);
+    setMainMount(document.getElementById("glisse-main-tabbar-root"));
 
     const bridge = document.getElementById("main-tab-native-bridge");
     const syncMain = () => {
@@ -118,49 +155,22 @@ export default function GlisseBridgeApp() {
       });
     }
 
-    let ro = null;
-    const updateWidth = () => {
-      if (!mount) return;
-      const w = mount.clientWidth;
-      if (w > 0) {
-        setMainTabWidth(Math.max(72, Math.min(136, Math.floor((w - 10) / 4))));
-      }
-    };
-    updateWidth();
-    if (mount && typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateWidth);
-      ro.observe(mount);
-    }
-
     return () => {
       obs?.disconnect();
-      ro?.disconnect();
     };
   }, []);
 
-  // 3. 模块 D 底部 3 子视图 SegmentedControl 同步
+  // 3. 模块 D 底部 3 子视图分段条同步
   useEffect(() => {
-    const mount = document.getElementById("glisse-d-segment-root");
-    setDMount(mount);
+    setDMount(document.getElementById("glisse-d-segment-root"));
 
     const bridge = document.getElementById("d-segment-native-bridge");
-    const panelD = document.getElementById("panel-tab-d");
-
     const syncLedger = () => {
       setActiveLedgerTab(
         readActiveTab("d-segment-native-bridge", ".ledger-tab", "active-tab", "data-tab", "nav")
       );
     };
     syncLedger();
-
-    const updateWidth = () => {
-      if (!mount) return;
-      const w = mount.clientWidth;
-      if (w > 0) {
-        setSegTabWidth(Math.max(82, Math.min(156, Math.floor((w - 4) / 3))));
-      }
-    };
-    updateWidth();
 
     let btnObs = null;
     if (bridge) {
@@ -170,26 +180,8 @@ export default function GlisseBridgeApp() {
       });
     }
 
-    let panelObs = null;
-    if (panelD) {
-      panelObs = new MutationObserver(() => {
-        if (!panelD.classList.contains("hidden")) {
-          requestAnimationFrame(updateWidth);
-        }
-      });
-      panelObs.observe(panelD, { attributes: true, attributeFilter: ["class"] });
-    }
-
-    let ro = null;
-    if (mount && typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateWidth);
-      ro.observe(mount);
-    }
-
     return () => {
       btnObs?.disconnect();
-      panelObs?.disconnect();
-      ro?.disconnect();
     };
   }, []);
 
@@ -222,14 +214,10 @@ export default function GlisseBridgeApp() {
     syncOpen();
     syncMsg();
 
-    const modalObs = modal
-      ? new MutationObserver(syncOpen)
-      : null;
+    const modalObs = modal ? new MutationObserver(syncOpen) : null;
     modalObs?.observe(modal, { attributes: true, attributeFilter: ["class"] });
 
-    const msgObs = msgEl
-      ? new MutationObserver(syncMsg)
-      : null;
+    const msgObs = msgEl ? new MutationObserver(syncMsg) : null;
     msgObs?.observe(msgEl, {
       attributes: true,
       childList: true,
@@ -279,15 +267,12 @@ export default function GlisseBridgeApp() {
     <>
       {mainMount &&
         createPortal(
-          <TabBar
-            aria-label="主模块切换"
+          <CleanSegmentedControl
+            ariaLabel="主模块切换"
             items={MAIN_TABS}
             value={activeMainTab}
             onValueChange={handleMainTabChange}
-            style={{
-              "--lg-tab-width": `${mainTabWidth}px`,
-              "--lg-tab-height": "34px",
-            }}
+            size="main"
           />,
           mainMount
         )}
@@ -313,15 +298,12 @@ export default function GlisseBridgeApp() {
 
       {dMount &&
         createPortal(
-          <SegmentedControl
-            aria-label="净值明细视图切换"
+          <CleanSegmentedControl
+            ariaLabel="净值明细视图切换"
             items={D_SEGMENTS}
             value={activeLedgerTab}
             onValueChange={handleLedgerTabChange}
-            size="md"
-            style={{
-              "--lg-tab-width": `${segTabWidth}px`,
-            }}
+            size="sub"
           />,
           dMount
         )}
