@@ -38,7 +38,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(10, 10, 10, 0.36);
+  background: rgba(24, 29, 37, 0.36);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -58,7 +58,7 @@
   background: #ffffff;
   border-top-left-radius: 26px;
   border-top-right-radius: 26px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(195, 206, 215, 0.65);
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
   padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
 }

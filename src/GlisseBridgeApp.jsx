@@ -31,7 +31,7 @@ function triggerNativeTab(bridgeId, attrName, value) {
   if (btn) btn.click();
 }
 
-function NativeSwitchBridge({ mountId, inputId, labelText, color = "#22C55E" }) {
+function NativeSwitchBridge({ mountId, inputId, labelText, color = "#3765F6" }) {
   const [mountNode, setMountNode] = useState(null);
   const [checked, setChecked] = useState(() => {
     const inp = document.getElementById(inputId);
@@ -189,7 +189,7 @@ function NativeRefreshButtonBridge({ mountId, buttonId }) {
       disabled={btnState.disabled}
       icon={refreshIcon}
       iconPosition="start"
-      className="refresh-glass-btn h-7 px-2.5 text-[11px] text-[#3F3F46] border border-black/10 bg-white !shadow-none"
+      className="refresh-glass-btn h-7 px-2.5 text-[11px] text-[#181D25] border border-[#C3CED7] bg-white !shadow-none"
       onClick={() => {
         setRotatePulse(true);
         document.getElementById(buttonId)?.click();
@@ -403,7 +403,7 @@ export default function GlisseBridgeApp() {
             value={activeMainTab}
             onValueChange={handleMainTabChange}
             highlightClassName="bg-white shadow-sm"
-            className="lg-tabs-full bg-black/[0.055]"
+            className="lg-tabs-full bg-[#F2F3F6]"
           />,
           mainMount
         )}
@@ -412,7 +412,7 @@ export default function GlisseBridgeApp() {
         mountId="glisse-switch-live-root"
         inputId="live-auto-toggle"
         labelText="实时10s"
-        color="#22C55E"
+        color="#3765F6"
       />
 
       <NativeRefreshButtonBridge
@@ -427,7 +427,7 @@ export default function GlisseBridgeApp() {
             title="导入策略文本包"
             aria-label="导入策略文本包"
             onClick={() => document.getElementById("open-packet-modal-btn")?.click()}
-            className="w-7 h-7 rounded-[8px] border border-black/[0.12] bg-white text-[#3F3F46] hover:bg-[#F4F4F5] active:scale-95 transition inline-flex items-center justify-center shrink-0 cursor-pointer"
+            className="w-7 h-7 rounded-[8px] border border-[#C3CED7] bg-white text-[#181D25] hover:bg-[#F2F3F6] active:scale-95 transition inline-flex items-center justify-center shrink-0 cursor-pointer"
           >
             <svg
               width="16"
@@ -454,7 +454,7 @@ export default function GlisseBridgeApp() {
           buttonId="open-packet-modal-btn"
           defaultLabel="导入文本"
           material="tinted"
-          className="h-7 px-3 text-[11px] bg-[#1D63FF] text-white border-0 shadow-sm"
+          className="lg-primary-btn h-7 px-3 text-[11px] bg-[#3765F6] active:bg-[#2849C8] text-white border-0 shadow-sm"
         />
       )}
 
@@ -464,13 +464,13 @@ export default function GlisseBridgeApp() {
             mountId="glisse-switch-sh-root"
             inputId="toggle-sh-index"
             labelText="上证指数"
-            color="#1D63FF"
+            color="#3765F6"
           />
           <NativeSwitchBridge
             mountId="glisse-switch-med-root"
             inputId="toggle-med-index"
             labelText="医疗服务指数"
-            color="#1D63FF"
+            color="#3765F6"
           />
         </>
       )}
@@ -485,7 +485,7 @@ export default function GlisseBridgeApp() {
             value={activeLedgerTab}
             onValueChange={handleLedgerTabChange}
             highlightClassName="bg-white shadow-sm"
-            className="lg-tabs-full bg-black/[0.055]"
+            className="lg-tabs-full bg-[#F2F3F6]"
           />,
           dMount
         )}
@@ -503,21 +503,21 @@ export default function GlisseBridgeApp() {
             }}
           >
             <div className="lg-drawer-panel space-y-3">
-              <div className="mx-auto h-1 w-10 rounded-full bg-black/15 sm:hidden" />
+              <div className="mx-auto h-1 w-10 rounded-full bg-[#C3CED7] sm:hidden" />
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#0A0A0A] tracking-tight">
+                <h3 className="text-sm font-bold text-[#181D25] tracking-tight">
                   导入 09:25 / 15:00 策略文本包
                 </h3>
                 <button
                   type="button"
                   onClick={() => handleSheetOpenChange(false)}
-                  className="h-7 w-7 rounded-full bg-[#F1F1F2] text-[#6E6E73] hover:text-[#0A0A0A] text-xs font-semibold flex items-center justify-center"
+                  className="h-7 w-7 rounded-full bg-[#F2F3F6] text-[#606E80] hover:text-[#181D25] text-xs font-semibold flex items-center justify-center"
                   aria-label="关闭"
                 >
                   ✕
                 </button>
               </div>
-              <p className="text-[11px] text-[#6E6E73]">
+              <p className="text-[11px] text-[#606E80]">
                 粘贴后同时刷新模块 A 状态、模块 B 持仓策略与模块 C 作战表
               </p>
               <form onSubmit={handlePacketSubmit} className="space-y-3">
@@ -531,7 +531,7 @@ export default function GlisseBridgeApp() {
                     if (nativeTa) nativeTa.value = val;
                   }}
                   placeholder="粘贴【09:25 反重力竞价更新包】或【15:00 反重力盘后全量策略包】..."
-                  className="w-full rounded-2xl bg-[#FAFAFA] border border-black/10 p-3 text-xs text-[#0A0A0A] focus:border-[#1D63FF] focus:outline-none leading-relaxed tabular-nums"
+                  className="w-full rounded-2xl bg-[#F2F3F6] border border-[#C3CED7] p-3 text-xs text-[#181D25] focus:border-[#3765F6] focus:outline-none leading-relaxed tabular-nums"
                 />
                 {packetMsg.visible && (
                   <div className={packetMsg.className}>{packetMsg.text}</div>
@@ -541,7 +541,7 @@ export default function GlisseBridgeApp() {
                     type="button"
                     material="clear"
                     size="md"
-                    className="text-[#0A0A0A] border border-black/10 bg-[#F1F1F2]"
+                    className="text-[#181D25] border border-[#C3CED7] bg-[#F2F3F6]"
                     onClick={handlePacketReset}
                   >
                     恢复云端基线数据
@@ -550,7 +550,7 @@ export default function GlisseBridgeApp() {
                     type="submit"
                     material="tinted"
                     size="md"
-                    className="bg-[#1D63FF] text-white border-0 shadow-sm"
+                    className="lg-primary-btn bg-[#3765F6] active:bg-[#2849C8] text-white border-0 shadow-sm"
                   >
                     解析并立即生效
                   </GlassButton>

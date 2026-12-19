@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-21-v17";
+  const APP_CACHE_VERSION = "2026-12-21-v18";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -57,41 +57,41 @@
 
   function aShareColor(v) {
     const n = Math.abs(Number(v || 0)) < 0.005 ? 0 : Number(v || 0);
-    if (n > 0) return "text-[#D9383A]";
-    if (n < 0) return "text-[#168A4C]";
-    return "text-[#6B7280]";
+    if (n > 0) return "text-[#D92D3E]";
+    if (n < 0) return "text-[#176B39]";
+    return "text-[#606E80]";
   }
 
   function aSharePill(v, text) {
     const n = Math.abs(Number(v || 0)) < 0.005 ? 0 : Number(v || 0);
     const cls =
       n > 0
-        ? "bg-[#FDECEC] text-[#D9383A]"
+        ? "bg-[#FFF5F6] text-[#D92D3E]"
         : n < 0
-        ? "bg-[#E6F7ED] text-[#168A4C]"
-        : "bg-[#F3F4F6] text-[#6B7280]";
+        ? "bg-[#EEF9F2] text-[#176B39]"
+        : "bg-[#F2F3F6] text-[#606E80]";
     return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums ${cls}">${escapeHtml(text)}</span>`;
   }
 
   function trafficLightClass(light) {
-    if (light === "green") return "bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
-    if (light === "red") return "bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
-    if (light === "neutral" || light === "white") return "bg-[#F3F4F6] text-[#4E5969] border border-[#E5E7EB]";
-    return "bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]";
+    if (light === "green") return "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
+    if (light === "red") return "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
+    if (light === "neutral" || light === "white") return "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
+    return "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60";
   }
 
   function toneBadgeClass(tone) {
     switch (tone) {
       case "positive":
-        return "bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
+        return "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
       case "danger":
-        return "bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
+        return "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
       case "warning":
-        return "bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]";
+        return "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60";
       case "muted":
-        return "bg-[#F3F4F6] text-[#6B7280] border border-[#E5E7EB]";
+        return "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
       default:
-        return "bg-[#E8F3FF] text-[#2A72D6] border border-[#C7DFFE]";
+        return "bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF]";
     }
   }
 
@@ -1181,10 +1181,10 @@
             const isSurge = price > 0 && chgPct >= 3.0;
             const isDrop = price > 0 && chgPct <= -2.0;
             const tileCls = isSurge
-              ? "bg-[#FDECEC] border-[#F5BDBD]"
+              ? "bg-[#FFF5F6] border-[#FF6572]/35"
               : isDrop
-              ? "bg-[#E6F7ED] border-[#BCE8CE]"
-              : "bg-[#F6F6F7] border-black/[0.06]";
+              ? "bg-[#EEF9F2] border-[#176B39]/25"
+              : "bg-[#F2F3F6] border-[#C3CED7]/55";
 
             return `
               <div class="h-[46px] px-2.5 rounded-xl border ${tileCls} flex items-center justify-between gap-1.5 min-w-0">
@@ -1223,22 +1223,22 @@
     if (techAvg !== null && divAvg !== null) {
       if (techAvg >= 0.8 && divAvg <= -0.2) {
         verdict = "科技反抽 · 红利承压";
-        vCls = "text-[#D9383A]";
+        vCls = "text-[#D92D3E]";
       } else if (divAvg >= 0.2 && techAvg <= -0.8) {
         verdict = "红利护盘 · 题材退潮";
-        vCls = "text-[#2A72D6]";
+        vCls = "text-[#2849C8]";
       } else if (techAvg >= 0.5 && divAvg >= 0.2) {
         verdict = "科技红利共振走强";
-        vCls = "text-[#D9383A]";
+        vCls = "text-[#D92D3E]";
       } else if (techAvg <= -0.8 && divAvg <= -0.3) {
         verdict = "普跌避险 · 现金为王";
-        vCls = "text-[#168A4C]";
+        vCls = "text-[#176B39]";
       } else if (techAvg - divAvg >= 1.0) {
         verdict = "偏向科技成长 · 红利偏弱";
-        vCls = "text-[#FF5500]";
+        vCls = "text-[#9A5B00]";
       } else if (divAvg - techAvg >= 1.0) {
         verdict = "偏向红利防守 · 题材降温";
-        vCls = "text-[#2A72D6]";
+        vCls = "text-[#2849C8]";
       }
     }
 
@@ -1269,18 +1269,18 @@
       const mainYi = q.main_yi !== null && q.main_yi !== undefined ? Number(q.main_yi) : null;
       const chgBadge = q.chg_pct !== null && q.chg_pct !== undefined
         ? aSharePill(chg, `BK0520 ${fmtSignedPct(chg)}`)
-        : '<span class="px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#86909C] text-[11px]">BK0520 --</span>';
+        : '<span class="px-2 py-0.5 rounded-md bg-[#F2F3F6] text-[#86909C] text-[11px]">BK0520 --</span>';
       const flowTxt = mainYi !== null
         ? `<span class="font-semibold ${aShareColor(mainYi)}">主力 ${mainYi >= 0 ? "+" : ""}${fmtNum(mainYi, 2)}亿</span>`
         : '<span class="text-[#86909C]">主力 --</span>';
       quoteEl.innerHTML = `${chgBadge}${flowTxt}`;
     } else {
-      quoteEl.innerHTML = '<span class="px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#86909C] text-[11px]">BK0520 待抓</span>';
+      quoteEl.innerHTML = '<span class="px-2 py-0.5 rounded-md bg-[#F2F3F6] text-[#86909C] text-[11px]">BK0520 待抓</span>';
     }
 
     if (baseRowEl) {
       baseRowEl.innerHTML = `
-        <span class="px-2 py-0.5 rounded-md bg-[#E8F3FF] text-[#2A72D6] font-semibold whitespace-nowrap">${escapeHtml(ss.base_label || "大型银行")}</span>
+        <span class="px-2 py-0.5 rounded-md bg-[#F0F4FF] text-[#2849C8] font-semibold whitespace-nowrap">${escapeHtml(ss.base_label || "大型银行")}</span>
         ${ss.base_detail ? `<span class="text-[#4E5969] whitespace-nowrap">(${escapeHtml(ss.base_detail)})</span>` : ""}
       `;
     }
@@ -1288,7 +1288,7 @@
       const list = ss.add_sectors || [];
       addRowEl.innerHTML = list
         .map(
-          (sec) => `<span class="px-2 py-0.5 rounded-md bg-[#F6F6F7] border border-black/[0.06] text-[#1F2329] font-medium whitespace-nowrap">${escapeHtml(sec)}</span>`
+          (sec) => `<span class="px-2 py-0.5 rounded-md bg-[#F2F3F6] border border-[#C3CED7]/55 text-[#1F2329] font-medium whitespace-nowrap">${escapeHtml(sec)}</span>`
         )
         .join("");
     }
@@ -1324,10 +1324,10 @@
       const statusText = it.status || (hasPrice ? "已收盘" : "");
       const isLive = statusText === "交易中";
       const statusCls = isLive
-        ? "bg-[#E6F7ED] text-[#168A4C]"
-        : "bg-[#F1EDE6] text-[#86909C]";
+        ? "bg-[#EEF9F2] text-[#176B39]"
+        : "bg-[#F2F3F6] text-[#86909C]";
       return `
-        <div class="rounded-lg bg-[#F6F6F7] border border-black/[0.06] px-2 py-1.5 text-center min-w-0">
+        <div class="rounded-lg bg-[#F2F3F6] border border-[#C3CED7]/55 px-2 py-1.5 text-center min-w-0">
           <div class="flex items-center justify-between gap-0.5 text-[11px] text-[#86909C] leading-tight">
             <span class="truncate font-medium">${escapeHtml(it.short_name || spec.short_name)}</span>
             ${statusText ? `<span class="text-[9px] px-1 leading-[13px] rounded ${statusCls} shrink-0 whitespace-nowrap">${escapeHtml(statusText)}</span>` : ""}
@@ -1390,7 +1390,7 @@
       .map(
         (ev) => `
         <span class="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-slate-200/80 px-2.5 py-0.5 text-[11px] text-[#475569]">
-          <span class="px-1.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] font-semibold">${escapeHtml(ev.status || ev.date)}</span>
+          <span class="px-1.5 rounded-full bg-[#F0F4FF] text-[#2849C8] font-semibold">${escapeHtml(ev.status || ev.date)}</span>
           <strong class="text-[#1F2329]">${escapeHtml(ev.title)}</strong>
           ${ev.detail ? `<span class="text-[#86909C] hidden sm:inline">(${escapeHtml(ev.detail)})</span>` : ""}
         </span>`
@@ -1478,15 +1478,15 @@
 
             <div id="core-detail-${escapeHtml(code)}" class="hidden bg-white/80 rounded-2xl px-3 py-2.5 mb-2 border border-slate-200/80 text-xs space-y-1.5">
               <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#86909C]">
-                <span>支撑 <strong class="text-[#168A4C]">${escapeHtml(r.support_zone)}</strong></span>
-                ${r.resist_zone && r.resist_zone !== "-" ? `<span>压力 <strong class="text-[#D9383A]">${escapeHtml(r.resist_zone)}</strong></span>` : ""}
+                <span>支撑 <strong class="text-[#176B39]">${escapeHtml(r.support_zone)}</strong></span>
+                ${r.resist_zone && r.resist_zone !== "-" ? `<span>压力 <strong class="text-[#D92D3E]">${escapeHtml(r.resist_zone)}</strong></span>` : ""}
                 ${liveBias !== null && liveBias !== undefined ? `<span>成本乖离 <strong class="text-[#1F2329]">${fmtSignedPct(liveBias)}</strong></span>` : ""}
                 <span>成交额 <strong class="text-[#1F2329]">${fmtNum(r.amount_wan, 0)}万</strong></span>
                 <span>换手 <strong class="text-[#1F2329]">${fmtNum(r.turnover_pct)}%</strong></span>
               </div>
               ${maText ? `<div class="text-[11px] text-[#86909C]">${escapeHtml(maText)}</div>` : ""}
               ${a ? `<div class="text-[#4E5969]">通达信共振：<strong class="text-[#1F2329]">${escapeHtml(a.light_badge)}</strong> (${a.resonance_score}分) · 飞龙 ${a.feilong?.zone} · ${a.kongpan?.status} · ${a.zhuoyao?.cushion_label}</div>` : ""}
-              ${a?.red_triggers?.length ? `<div class="text-[#C92A2A] font-medium">红灯触发：${escapeHtml(a.red_triggers.join("；"))}</div>` : ""}
+              ${a?.red_triggers?.length ? `<div class="text-[#D92D3E] font-medium">红灯触发：${escapeHtml(a.red_triggers.join("；"))}</div>` : ""}
               ${dir?.headline ? `<div class="text-[#1F2329] font-semibold">策略定调：${escapeHtml(dir.headline)}</div>` : ""}
               ${meta?.custom_playbook && !(dir?.details || []).some((d) => d.includes(meta.custom_playbook.slice(0, 12))) ? `<div class="text-[#4E5969] leading-relaxed">• ${escapeHtml(meta.custom_playbook)}</div>` : ""}
               ${(dir?.details || []).map((line) => `<div class="text-[#4E5969] leading-relaxed">• ${escapeHtml(line)}</div>`).join("")}
@@ -1511,9 +1511,9 @@
       ? news
           .map(
             (n) => `
-          <div class="pb-2 border-b border-[#F1EDE6] last:border-0">
+          <div class="pb-2 border-b border-[#C3CED7]/45 last:border-0">
             <span class="text-[#86909C] mr-1.5">[${escapeHtml(String(n.time).slice(11, 16) || "--:--")}]</span>
-            ${n.is_priority ? '<span class="px-1.5 py-0.5 rounded bg-[#E8F3FF] text-[#2A72D6] font-semibold text-[10px] mr-1.5">重点</span>' : ""}
+            ${n.is_priority ? '<span class="px-1.5 py-0.5 rounded bg-[#F0F4FF] text-[#2849C8] font-semibold text-[10px] mr-1.5">重点</span>' : ""}
             <span class="text-[#4E5969]">${escapeHtml(n.text)}</span>
           </div>`
           )
@@ -1525,8 +1525,8 @@
       ? anns
           .map(
             (a) => `
-          <div class="pb-2 border-b border-[#F1EDE6] last:border-0">
-            <span class="px-1.5 py-0.5 rounded bg-[#FFF3EB] text-[#FF5500] font-semibold text-[11px]">${escapeHtml(a.name)}</span>
+          <div class="pb-2 border-b border-[#C3CED7]/45 last:border-0">
+            <span class="px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 font-semibold text-[11px]">${escapeHtml(a.name)}</span>
             <span class="text-[#86909C] text-[11px] mx-1">${escapeHtml(a.date)}</span>
             <span class="text-[#4E5969]">${escapeHtml(a.title)}</span>
           </div>`
@@ -1578,7 +1578,7 @@
     const safeWrap = document.getElementById("b-safe-budget-wrap");
     if (safeWrap) {
       if (snap.over_limit_rmb > 0) {
-        safeWrap.innerHTML = `· <span class="text-[#D9383A] font-bold">超${snap.max_ratio_pct}%红线 ${fmtNum(snap.over_limit_rmb)} 元</span>`;
+        safeWrap.innerHTML = `· <span class="text-[#D92D3E] font-bold">超${snap.max_ratio_pct}%红线 ${fmtNum(snap.over_limit_rmb)} 元</span>`;
       } else {
         safeWrap.innerHTML = `· 距${snap.max_ratio_pct}%线余 <span id="b-safe-budget">${fmtNum(snap.safe_buy_budget)}</span> 元`;
       }
@@ -1593,17 +1593,17 @@
     bar.style.width = `${Math.min(100, Math.max(0, snap.position_ratio_pct))}%`;
     const statusEl = document.getElementById("redline-status");
     if (snap.is_over_limit) {
-      bar.className = "h-full rounded-full transition-all duration-500 bg-[#DC2626]";
+      bar.className = "h-full rounded-full transition-all duration-500 bg-[#D92D3E]";
       statusEl.textContent = `突破 ${snap.max_ratio_pct}% 红线 · 优先降仓`;
-      statusEl.className = "badge-pill bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
+      statusEl.className = "badge-pill bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
     } else if (snap.is_over_warn) {
       bar.className = "h-full rounded-full transition-all duration-500 bg-[#F59E0B]";
       statusEl.textContent = `接近 ${snap.warn_ratio_pct}% 警戒`;
-      statusEl.className = "badge-pill bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]";
+      statusEl.className = "badge-pill bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60";
     } else {
-      bar.className = "h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]";
+      bar.className = "h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#3765F6] to-[#7192FF]";
       statusEl.textContent = `${snap.max_ratio_pct}%红线内合规`;
-      statusEl.className = "badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
+      statusEl.className = "badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
     }
 
     const holdingStrategies = ledger.holding_strategies || daily?.holding_strategies || {};
@@ -1630,16 +1630,16 @@
             const tTone = sellLocked ? "muted" : tLabel.includes("可") ? "positive" : "warning";
 
             return `
-          <div class="rounded-2xl bg-[#F6F6F7] border ${buyTouched || sellTouched ? "border-[#1D63FF] ring-1 ring-[#1D63FF]/20" : "border-black/[0.06]"} p-3.5 space-y-2.5">
+          <div class="rounded-2xl bg-[#F2F3F6] border ${buyTouched || sellTouched ? "border-[#3765F6] ring-1 ring-[#3765F6]/20" : "border-[#C3CED7]/55"} p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="text-sm text-[#1F2329]">${escapeHtml(h.name)}</strong>
                 <span class="text-[#86909C]">${escapeHtml(h.code)}</span>
                 <span class="text-[#4E5969] font-semibold">${h.total_shares} 股</span>
-                <span class="px-1.5 py-0.5 rounded ${sellLocked ? "bg-[#F3F4F6] text-[#6B7280]" : "bg-[#E8F3FF] text-[#2A72D6]"} text-[10px] font-semibold">
+                <span class="px-1.5 py-0.5 rounded ${sellLocked ? "bg-[#F2F3F6] text-[#606E80]" : "bg-[#F0F4FF] text-[#2849C8]"} text-[10px] font-semibold">
                   可卖老仓 ${h.sellable_shares} 股${h.t1_preview_unlocked ? "(今日已解锁)" : ""}
                 </span>
-                <span class="px-1.5 py-0.5 rounded ${h.weight_pct > 35 ? "bg-[#FEF4E4] text-[#B85D14]" : "bg-[#F6F6F7] text-[#86909C] border border-black/[0.06]"} text-[10px] font-semibold tabular-nums">
+                <span class="px-1.5 py-0.5 rounded ${h.weight_pct > 35 ? "bg-[#FFFBEB] text-[#9A5B00]" : "bg-[#F2F3F6] text-[#86909C] border border-[#C3CED7]/55"} text-[10px] font-semibold tabular-nums">
                   占${fmtNum(h.weight_pct)}%${h.weight_pct > 35 ? "·超35%过夜建议" : ""}
                 </span>
               </div>
@@ -1650,7 +1650,7 @@
             </div>
 
             <!-- 内嵌 5 字段次日/当日交易策略区 -->
-            <div class="rounded-xl bg-white border border-black/[0.06] p-2.5 space-y-2">
+            <div class="rounded-xl bg-white border border-[#C3CED7]/55 p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-[10px] text-[#86909C]">① 定调</span>
@@ -1663,24 +1663,24 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
-                <div class="rounded-lg p-2 border ${buyTouched ? "bg-[#E6F7ED] border-[#168A4C]" : "bg-[#F6F6F7] border-black/[0.06]"}">
+                <div class="rounded-lg p-2 border ${buyTouched ? "bg-[#EEF9F2] border-[#176B39]" : "bg-[#F2F3F6] border-[#C3CED7]/55"}">
                   <div class="flex items-center justify-between gap-1 font-semibold">
-                    <span class="text-[#137A42]">② 买入/正T：${st.buy_t_low > 0 ? `${fmtNum(st.buy_t_low)}–${fmtNum(st.buy_t_high)}` : escapeHtml(st.buy_label || "暂不开仓")}</span>
-                    ${buyTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#168A4C] text-white text-[10px]">⚡已触达</span>' : ""}
+                    <span class="text-[#176B39]">② 买入/正T：${st.buy_t_low > 0 ? `${fmtNum(st.buy_t_low)}–${fmtNum(st.buy_t_high)}` : escapeHtml(st.buy_label || "暂不开仓")}</span>
+                    ${buyTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#176B39] text-white text-[10px]">⚡已触达</span>' : ""}
                   </div>
                   <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(st.buy_t_cond)}</div>
                 </div>
 
-                <div class="rounded-lg p-2 border ${sellLocked ? "bg-[#F5F5F4] border-[#E5E7EB] opacity-60" : sellTouched ? "bg-[#FDECEC] border-[#D9383A]" : "bg-[#F6F6F7] border-black/[0.06]"}">
+                <div class="rounded-lg p-2 border ${sellLocked ? "bg-[#F2F3F6] border-[#C3CED7]/60 opacity-60" : sellTouched ? "bg-[#FFF5F6] border-[#D92D3E]" : "bg-[#F2F3F6] border-[#C3CED7]/55"}">
                   <div class="flex items-center justify-between gap-1 font-semibold">
-                    <span class="${sellLocked ? "text-[#6B7280]" : "text-[#D9383A]"}">③ 卖出/反T：${st.sell_t_low > 0 ? `${fmtNum(st.sell_t_low)}–${fmtNum(st.sell_t_high)}` : escapeHtml(st.sell_label || "锁仓持有")}</span>
-                    ${sellLocked ? '<span class="px-1.5 py-0.2 rounded bg-[#E5E7EB] text-[#6B7280] text-[10px]">T+1锁仓</span>' : sellTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#D9383A] text-white text-[10px]">⚡已触达</span>' : ""}
+                    <span class="${sellLocked ? "text-[#606E80]" : "text-[#D92D3E]"}">③ 卖出/反T：${st.sell_t_low > 0 ? `${fmtNum(st.sell_t_low)}–${fmtNum(st.sell_t_high)}` : escapeHtml(st.sell_label || "锁仓持有")}</span>
+                    ${sellLocked ? '<span class="px-1.5 py-0.2 rounded bg-[#E5E7EB] text-[#606E80] text-[10px]">T+1锁仓</span>' : sellTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#D92D3E] text-white text-[10px]">⚡已触达</span>' : ""}
                   </div>
                   <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(sellLocked ? "今日新买入筹码 T+1 锁定，严禁当日卖出/反T" : st.sell_t_cond)}</div>
                 </div>
               </div>
 
-              <div class="text-[11px] text-[#4E5969] pt-0.5 border-t border-[#F1EDE6]">
+              <div class="text-[11px] text-[#4E5969] pt-0.5 border-t border-[#C3CED7]/45">
                 <span class="text-[#86909C] mr-1">⑤ 关键防守/突破位：</span><strong class="text-[#1F2329]">${escapeHtml(st.key_levels)}</strong>
               </div>
             </div>
@@ -1763,13 +1763,13 @@
         const maxLots = estUnitPx > 0 ? Math.floor(snap.safe_buy_budget / (estUnitPx * 100)) * 100 : 0;
 
         return `
-          <div class="rounded-2xl p-3.5 border ${inZone ? "bg-[#F3FBF6] border-[#168A4C]" : "bg-[#F6F6F7] border-black/[0.06]"} text-xs space-y-2">
+          <div class="rounded-2xl p-3.5 border ${inZone ? "bg-[#F3FBF6] border-[#176B39]" : "bg-[#F2F3F6] border-[#C3CED7]/55"} text-xs space-y-2">
             <!-- ① 头部 -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="text-sm text-[#1F2329]">${escapeHtml(w.name)}</strong>
                 <span class="text-[#86909C]">${escapeHtml(w.code)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#FFF3EB] text-[#FF5500] text-[10px] font-semibold">${escapeHtml(w.role_tag)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 text-[10px] font-semibold">${escapeHtml(w.role_tag)}</span>
               </div>
               <div class="flex items-center gap-1.5 tabular-nums">
                 <strong class="text-sm ${aShareColor(chgPct)}">${fmtNum(price)}</strong>
@@ -1778,24 +1778,24 @@
             </div>
 
             <!-- ② 核心参数行 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-black/[0.06]">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#C3CED7]/55">
               <div>
                 <span class="text-[#86909C]">目标买点：</span>
-                <strong class="text-[#168A4C] tabular-nums">${fmtNum(buyLow)}–${fmtNum(buyHigh)} 元</strong>
+                <strong class="text-[#176B39] tabular-nums">${fmtNum(buyLow)}–${fmtNum(buyHigh)} 元</strong>
               </div>
               <div>
                 ${
                   devPct === null
-                    ? '<span class="badge-pill bg-[#F3F4F6] text-[#6B7280]">待开盘定价</span>'
+                    ? '<span class="badge-pill bg-[#F2F3F6] text-[#606E80]">待开盘定价</span>'
                     : inZone
-                    ? `<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">🟢 进入伏击区 (${fmtSignedPct(devPct)})</span>`
-                    : `<span class="badge-pill bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]">偏高等待 (${fmtSignedPct(devPct)})</span>`
+                    ? `<span class="badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25">🟢 进入伏击区 (${fmtSignedPct(devPct)})</span>`
+                    : `<span class="badge-pill bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60">偏高等待 (${fmtSignedPct(devPct)})</span>`
                 }
               </div>
             </div>
 
             <!-- ③ 预算与红线联动 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-black/[0.06]">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#C3CED7]/55">
               <div class="tabular-nums">
                 <span class="text-[#86909C]">计划：</span>
                 <strong class="text-[#1F2329]">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares} 股 (约 ${fmtNum(estAmt, 0)} 元)`}</strong>
@@ -1803,10 +1803,10 @@
               <div>
                 ${
                   w.budget_green
-                    ? `<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ ${escapeHtml(w.budget_note || `符合${snap.max_ratio_pct}%红线`)}</span>`
+                    ? `<span class="badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25">✅ ${escapeHtml(w.budget_note || `符合${snap.max_ratio_pct}%红线`)}</span>`
                     : withinRedline
-                    ? `<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ 符合${snap.max_ratio_pct}%红线</span>`
-                    : `<span class="badge-pill bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]">⚠️ 超红线需减股数 (最多 ${maxLots} 股)</span>`
+                    ? `<span class="badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25">✅ 符合${snap.max_ratio_pct}%红线</span>`
+                    : `<span class="badge-pill bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35">⚠️ 超红线需减股数 (最多 ${maxLots} 股)</span>`
                 }
               </div>
             </div>
@@ -1841,11 +1841,11 @@
     const opp = String(st.t_opportunity || "");
     const stance = String(st.stance || "");
     if (/^[🟢🟡🔴]/.test(stance)) return { label: stance, cls: toneBadgeClass(st.stance_tone || "neutral") };
-    if (opp.includes("正T") && sellable > 0) return { label: "🟢可正T", cls: "bg-[#E6F7ED] text-[#137A42] border-[#BCE8CE]" };
-    if (opp.includes("反T") && sellable > 0) return { label: "🟡可反T", cls: "bg-[#FEF4E4] text-[#B85D14] border-[#F8D8A8]" };
-    if (stance.includes("禁追")) return { label: "🔴禁追高", cls: "bg-[#FDECEC] text-[#C92A2A] border-[#F5BDBD]" };
-    if (stance.includes("锁仓")) return { label: "🟢锁仓", cls: "bg-[#E6F7ED] text-[#137A42] border-[#BCE8CE]" };
-    if (stance.includes("只守")) return { label: "🟡只守不补", cls: "bg-[#FEF4E4] text-[#B85D14] border-[#F8D8A8]" };
+    if (opp.includes("正T") && sellable > 0) return { label: "🟢可正T", cls: "bg-[#EEF9F2] text-[#176B39] border-[#176B39]/25" };
+    if (opp.includes("反T") && sellable > 0) return { label: "🟡可反T", cls: "bg-[#FFFBEB] text-[#9A5B00] border-[#FFC955]/60" };
+    if (stance.includes("禁追")) return { label: "🔴禁追高", cls: "bg-[#FFF5F6] text-[#D92D3E] border-[#FF6572]/35" };
+    if (stance.includes("锁仓")) return { label: "🟢锁仓", cls: "bg-[#EEF9F2] text-[#176B39] border-[#176B39]/25" };
+    if (stance.includes("只守")) return { label: "🟡只守不补", cls: "bg-[#FFFBEB] text-[#9A5B00] border-[#FFC955]/60" };
     const firstWord = stance.split(/[\/\s]+/)[0] || "观察";
     return { label: firstWord.slice(0, 5), cls: toneBadgeClass(st.stance_tone || "neutral") };
   }
@@ -1905,9 +1905,9 @@
           : `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 距${snap.max_ratio_pct}%线余${fmtNum(snap.safe_buy_budget, 0)}元`;
       posMetaEl.className = `text-[11px] tabular-nums truncate ${
         snap.is_over_limit
-          ? "text-[#D9383A] font-bold"
+          ? "text-[#D92D3E] font-bold"
           : snap.is_over_warn
-          ? "text-[#FF5500] font-semibold"
+          ? "text-[#9A5B00] font-semibold"
           : "text-[#4E5969] font-medium"
       }`;
     }
@@ -1978,16 +1978,16 @@
                       ${buySub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(buySub)}</div>` : ""}
                     </div>
                     <div class="px-2 py-1.5 min-w-0 ${sellLocked ? "c-inner-box-locked" : sellHit ? "c-inner-box-sell-hit" : "c-box-sell"}">
-                      <div class="text-[10px] ${sellLocked ? "text-[#94A3B8]" : sellHit ? "text-[#DC2626] font-bold" : "text-[#EF4444]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
+                      <div class="text-[10px] ${sellLocked ? "text-[#94A3B8]" : sellHit ? "text-[#D92D3E] font-bold" : "text-[#EF4444]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
                       ${
                         sellLocked
-                          ? `<div class="font-bold text-[#9CA3AF] tabular-nums mt-0.5">T+1锁仓${sLow > 0 && sHigh > 0 ? ` · ${escapeHtml(sellMain)}` : ""}</div><div class="text-[10px] text-[#6B7280] leading-snug mt-0.5">${sellSub ? escapeHtml(sellSub) : "当日新买不可卖"}</div>`
-                          : `<div class="font-bold text-[#DC2626] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
+                          ? `<div class="font-bold text-[#9CA3AF] tabular-nums mt-0.5">T+1锁仓${sLow > 0 && sHigh > 0 ? ` · ${escapeHtml(sellMain)}` : ""}</div><div class="text-[10px] text-[#606E80] leading-snug mt-0.5">${sellSub ? escapeHtml(sellSub) : "当日新买不可卖"}</div>`
+                          : `<div class="font-bold text-[#D92D3E] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
                       }
                     </div>
                     <div class="c-box-defense px-2 py-1.5 min-w-0">
-                      <div class="text-[10px] text-[#2563EB] whitespace-nowrap">防守 / 突破</div>
-                      <div class="font-bold text-[#1D4ED8] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
+                      <div class="text-[10px] text-[#3765F6] whitespace-nowrap">防守 / 突破</div>
+                      <div class="font-bold text-[#2849C8] tabular-nums mt-0.5">${escapeHtml(keyMain)}</div>
                       ${keySub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(keySub)}</div>` : ""}
                     </div>
                   </div>
@@ -2043,10 +2043,10 @@
 
               const devPill =
                 devPct === null
-                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#86909C] text-[10px]">--</span>'
+                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#86909C] text-[10px]">--</span>'
                   : inZone
-                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE] text-[10px] font-bold">⚡进伏击区</span>'
-                  : `<span class="px-1.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
+                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px] font-bold">⚡进伏击区</span>'
+                  : `<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#606E80] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
 
               const innerBoxCls = inZone ? "c-inner-box-triggered" : "c-inner-box";
               return `
@@ -2054,7 +2054,7 @@
                   <div class="flex items-center justify-between gap-1.5 leading-tight">
                     <div class="flex items-center gap-1.5 min-w-0">
                       <strong class="text-[13px] text-[#0F172A] whitespace-nowrap">${escapeHtml(w.name)}</strong>
-                      <span class="px-1.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-blue-200/70 text-[10px] font-semibold whitespace-nowrap">${escapeHtml(shortTag)}</span>
+                      <span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[10px] font-semibold whitespace-nowrap">${escapeHtml(shortTag)}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
                       <span class="text-[12px] font-bold ${chgCls}">${price > 0 ? fmtNum(price, 2) : "--"}</span>
@@ -2070,7 +2070,7 @@
                     </div>
                     <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">建议仓位</div>
-                      <div class="font-bold tabular-nums mt-0.5 ${isGreenBudget ? "text-[#168A4C]" : "text-[#D9383A]"}">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares}股 / 约${estAmt}元`}</div>
+                      <div class="font-bold tabular-nums mt-0.5 ${isGreenBudget ? "text-[#176B39]" : "text-[#D92D3E]"}">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares}股 / 约${estAmt}元`}</div>
                       ${w.budget_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.budget_note)}</div>` : ""}
                     </div>
                     <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
@@ -2129,47 +2129,47 @@
                 <strong class="text-sm text-[#1F2329]">${escapeHtml(meta.name)}</strong>
                 <span class="text-[#86909C] ml-1">${escapeHtml(code)}</span>
                 <span class="text-[10px] text-[#86909C] ml-1">${tdxOverrides[code] ? "本地已微调" : escapeHtml(t.updated_at || "--")}</span>
-                ${String(t.feilong_note || "").includes("主升启动") ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-semibold">主升启动</span>' : ""}
+                ${String(t.feilong_note || "").includes("主升启动") ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-[#F0F4FF] text-[#2849C8] text-[10px] font-semibold">主升启动</span>' : ""}
               </div>
               <span class="badge-pill ${trafficLightClass(a.light)}">${escapeHtml(a.light_badge)} (${a.resonance_score}分)</span>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="rounded-xl bg-[#F6F6F7] p-2 border border-black/[0.06] space-y-0.5">
+              <div class="rounded-xl bg-[#F2F3F6] p-2 border border-[#C3CED7]/55 space-y-0.5">
                 <div class="text-[10px] text-[#86909C]">飞龙在天S (波/段)</div>
-                <div class="font-bold tabular-nums ${fl.veto_new_buy ? "text-[#D9383A]" : "text-[#2A72D6]"}">
+                <div class="font-bold tabular-nums ${fl.veto_new_buy ? "text-[#D92D3E]" : "text-[#2849C8]"}">
                   ${t.feilong_bo ?? "--"} / ${t.feilong_duan ?? "--"}
-                  ${t.feilong_s_signal ? '<span class="ml-1 px-1 rounded bg-[#FDECEC] text-[#D9383A] text-[10px]">S</span>' : ""}
+                  ${t.feilong_s_signal ? '<span class="ml-1 px-1 rounded bg-[#FFF5F6] text-[#D92D3E] text-[10px]">S</span>' : ""}
                 </div>
                 <div class="text-[10px] text-[#86909C] truncate">${escapeHtml(fl.zone || "--")}</div>
               </div>
-              <div class="rounded-xl bg-[#F6F6F7] p-2 border border-black/[0.06] space-y-0.5">
+              <div class="rounded-xl bg-[#F2F3F6] p-2 border border-[#C3CED7]/55 space-y-0.5">
                 <div class="text-[10px] text-[#86909C]">主力控盘 (程/度)</div>
-                <div class="font-bold tabular-nums ${kp.is_loose ? "text-[#DC2626]" : "text-[#2563EB]"}">
+                <div class="font-bold tabular-nums ${kp.is_loose ? "text-[#D92D3E]" : "text-[#3765F6]"}">
                   ${t.kongpan_level ?? "--"} / ${t.kongpan_degree ?? "--"}
                 </div>
                 <div class="text-[10px] text-[#86909C] truncate">${escapeHtml(kp.status || "--")} · ${trendArrow}</div>
               </div>
-              <div class="rounded-xl bg-[#F6F6F7] p-2 border border-black/[0.06] space-y-0.5">
+              <div class="rounded-xl bg-[#F2F3F6] p-2 border border-[#C3CED7]/55 space-y-0.5">
                 <div class="text-[10px] text-[#86909C]">捉妖(游资/成本)</div>
                 <div class="font-bold tabular-nums text-[#1F2329]">
                   ${t.zhuoyao_hot ?? "--"} / ${t.main_cost ?? "--"}
                 </div>
-                <div class="text-[10px] ${zy.cost_veto ? "text-[#D9383A] font-semibold" : "text-[#86909C]"} truncate">
+                <div class="text-[10px] ${zy.cost_veto ? "text-[#D92D3E] font-semibold" : "text-[#86909C]"} truncate">
                   ${bias !== null && bias !== undefined ? `乖离 ${fmtSignedPct(bias)} · ${escapeHtml(zy.cushion_label)}` : escapeHtml(zy.cushion_label || "--")}
                 </div>
               </div>
             </div>
 
-            ${triggers.length ? `<div class="rounded-lg bg-[#FDECEC] border border-[#F5BDBD] px-2.5 py-1.5 text-[11px] text-[#C92A2A]">红灯：${escapeHtml(triggers.join("；"))}</div>` : `<div class="text-[11px] text-[#4E5969] truncate">${escapeHtml(zy.cap_status || "")} · ${escapeHtml(kp.label || "")}</div>`}
+            ${triggers.length ? `<div class="rounded-lg bg-[#FFF5F6] border border-[#FF6572]/35 px-2.5 py-1.5 text-[11px] text-[#D92D3E]">红灯：${escapeHtml(triggers.join("；"))}</div>` : `<div class="text-[11px] text-[#4E5969] truncate">${escapeHtml(zy.cap_status || "")} · ${escapeHtml(kp.label || "")}</div>`}
             ${t.ma_snapshot ? `<div class="text-[10px] text-[#86909C] truncate">${escapeHtml(t.ma_snapshot)}</div>` : ""}
 
-            <div class="flex items-center justify-between pt-1 border-t border-[#F1EDE6]">
-              <button data-edit-tdx="${escapeHtml(code)}" class="text-[11px] font-semibold text-[#2563EB] hover:text-[#1D4ED8]">快速录入/微调数值 ▾</button>
-              ${tdxOverrides[code] ? `<button data-reset-tdx="${escapeHtml(code)}" class="text-[11px] text-[#86909C] hover:text-[#D9383A]">重置为云端值</button>` : ""}
+            <div class="flex items-center justify-between pt-1 border-t border-[#C3CED7]/45">
+              <button data-edit-tdx="${escapeHtml(code)}" class="text-[11px] font-semibold text-[#3765F6] hover:text-[#2849C8]">快速录入/微调数值 ▾</button>
+              ${tdxOverrides[code] ? `<button data-reset-tdx="${escapeHtml(code)}" class="text-[11px] text-[#86909C] hover:text-[#D92D3E]">重置为云端值</button>` : ""}
             </div>
 
-            <form id="tdx-edit-form-${escapeHtml(code)}" class="hidden pt-2 border-t border-black/[0.06] grid grid-cols-3 gap-1.5 text-[11px]" data-tdx-form="${escapeHtml(code)}">
+            <form id="tdx-edit-form-${escapeHtml(code)}" class="hidden pt-2 border-t border-[#C3CED7]/55 grid grid-cols-3 gap-1.5 text-[11px]" data-tdx-form="${escapeHtml(code)}">
               <input name="feilong_bo" type="number" step="0.01" placeholder="飞龙波" value="${t.feilong_bo ?? ""}" class="input-dark" />
               <input name="feilong_duan" type="number" step="0.01" placeholder="飞龙段" value="${t.feilong_duan ?? ""}" class="input-dark" />
               <label class="flex items-center gap-1 px-1 text-[#4E5969]"><input name="feilong_s_signal" type="checkbox" ${t.feilong_s_signal ? "checked" : ""} /> 红色S</label>
@@ -2273,11 +2273,11 @@
         const sRet = r.strict_cum_return_pct ?? r.cum_return_pct;
         const gRmb = r.discipline_gap_rmb ?? 0;
         return `
-        <tr class="hover:bg-[#F4F4F5]">
-          <td class="py-2 px-2 font-semibold text-[#1F2329]">${escapeHtml(r.date)}${r.is_anchor ? '<span class="ml-1 text-[10px] text-[#FF5500]">(T=0)</span>' : ""}</td>
+        <tr class="hover:bg-[#F2F3F6]">
+          <td class="py-2 px-2 font-semibold text-[#1F2329]">${escapeHtml(r.date)}${r.is_anchor ? '<span class="ml-1 text-[10px] text-[#9A5B00]">(T=0)</span>' : ""}</td>
           <td class="py-2 px-2 text-right tabular-nums text-[#1F2329]">${fmtNum(r.total_assets)}</td>
           <td class="py-2 px-2 text-right">${aSharePill(r.cum_return_pct, fmtSignedPct(r.cum_return_pct))}</td>
-          <td class="py-2 px-2 text-right tabular-nums text-[#2A72D6] font-medium">${fmtNum(sAssets)}</td>
+          <td class="py-2 px-2 text-right tabular-nums text-[#2849C8] font-medium">${fmtNum(sAssets)}</td>
           <td class="py-2 px-2 text-right tabular-nums font-medium ${aShareColor(sRet)}">${fmtSignedPct(sRet)}</td>
           <td class="py-2 px-2 text-right tabular-nums ${aShareColor(gRmb)}">${fmtSignedRmb(gRmb)}</td>
           <td class="py-2 px-2 text-right tabular-nums ${aShareColor(r.sh_cum_return_pct)}">${fmtSignedPct(r.sh_cum_return_pct)}</td>
@@ -2294,10 +2294,10 @@
           .map((t) => {
             const qtyInfo = t.shares ? `${fmtNum(t.price, 2)} × ${t.shares}` : "--";
             const badge = t.strict_discipline
-              ? '<span class="badge-pill bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]">✅ 严格执行</span>'
-              : '<span class="badge-pill bg-[#FEF4E4] text-[#B85D14] border border-[#F8D8A8]">⚠️ 偏离纪律</span>';
+              ? '<span class="badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25">✅ 严格执行</span>'
+              : '<span class="badge-pill bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60">⚠️ 偏离纪律</span>';
             return `
-              <tr class="hover:bg-[#F4F4F5]">
+              <tr class="hover:bg-[#F2F3F6]">
                 <td class="py-2 px-2 text-[#1F2329] font-medium">${escapeHtml(t.date)}</td>
                 <td class="py-2 px-2 text-[#4E5969]">${escapeHtml(t.type_label)}</td>
                 <td class="py-2 px-2 text-[#1F2329]">${escapeHtml(t.name)} <span class="text-[#86909C]">${escapeHtml(t.code)}</span></td>
@@ -2355,12 +2355,12 @@
         data: actualSeries,
         smooth: 0.25,
         symbolSize: 8,
-        lineStyle: { width: 3, color: "#2563EB" },
-        itemStyle: { color: "#2563EB" },
+        lineStyle: { width: 3, color: "#3765F6" },
+        itemStyle: { color: "#3765F6" },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "rgba(37, 99, 235, 0.22)" },
-            { offset: 1, color: "rgba(14, 165, 233, 0.0)" },
+            { offset: 0, color: "rgba(55, 101, 246, 0.18)" },
+            { offset: 1, color: "rgba(55, 101, 246, 0.0)" },
           ]),
         },
       },
@@ -2370,8 +2370,8 @@
         data: strictSeries,
         smooth: 0.25,
         symbolSize: 7,
-        lineStyle: { width: 2.2, type: "dashed", color: "#0EA5E9" },
-        itemStyle: { color: "#0EA5E9" },
+        lineStyle: { width: 2.2, type: "dashed", color: "#7192FF" },
+        itemStyle: { color: "#7192FF" },
       },
     ];
 
@@ -2382,8 +2382,8 @@
         data: shSeries,
         smooth: 0.2,
         symbolSize: 5,
-        lineStyle: { width: 1.8, type: "dotted", color: "#86909C" },
-        itemStyle: { color: "#86909C" },
+        lineStyle: { width: 1.8, type: "dotted", color: "#606E80" },
+        itemStyle: { color: "#606E80" },
       });
     }
     if (showMed) {
@@ -2393,8 +2393,8 @@
         data: medSeries,
         smooth: 0.2,
         symbolSize: 5,
-        lineStyle: { width: 1.8, type: "dotted", color: "#168A4C" },
-        itemStyle: { color: "#168A4C" },
+        lineStyle: { width: 1.8, type: "dotted", color: "#176B39" },
+        itemStyle: { color: "#176B39" },
       });
     }
 
@@ -2403,8 +2403,8 @@
         tooltip: {
           trigger: "axis",
           backgroundColor: "rgba(255, 255, 255, 0.96)",
-          borderColor: "#E2E8F0",
-          textStyle: { color: "#0F172A", fontSize: 12 },
+          borderColor: "#C3CED7",
+          textStyle: { color: "#181D25", fontSize: 12 },
           formatter: function (params) {
             if (!params || !params.length) return "";
             const rec = records[params[0].dataIndex];
@@ -2413,18 +2413,18 @@
             const sAss = rec.strict_total_assets ?? rec.total_assets;
             const gRmb = rec.discipline_gap_rmb ?? 0;
             return [
-              `<div style="font-weight:700;margin-bottom:4px;color:#0F172A;">${escapeHtml(rec.date)}</div>`,
+              `<div style="font-weight:700;margin-bottom:4px;color:#181D25;">${escapeHtml(rec.date)}</div>`,
               `我的实盘：<b>${fmtNum(rec.total_assets)} 元</b> (${fmtSignedPct(rec.cum_return_pct)})<br/>`,
               `严格纪律：<b>${fmtNum(sAss)} 元</b> (${fmtSignedPct(sRet)})<br/>`,
               `纪律偏差：<b>${fmtSignedRmb(gRmb)}</b> | Alpha：<b>${fmtSignedPct(rec.alpha_pct)}</b><br/>`,
-              `<span style="color:#64748B;">摘要：${escapeHtml(rec.summary || "")}</span>`,
+              `<span style="color:#606E80;">摘要：${escapeHtml(rec.summary || "")}</span>`,
             ].join("");
           },
         },
-        legend: { top: 2, textStyle: { color: "#475569", fontSize: 11 } },
+        legend: { top: 2, textStyle: { color: "#606E80", fontSize: 11 } },
         grid: { left: 42, right: 16, top: 34, bottom: 26 },
-        xAxis: { type: "category", data: dates, axisLine: { lineStyle: { color: "#E2E8F0" } }, axisLabel: { color: "#64748B", fontSize: 10 } },
-        yAxis: { type: "value", axisLabel: { color: "#64748B", fontSize: 10, formatter: "{value}%" }, splitLine: { lineStyle: { color: "rgba(15, 23, 42, 0.06)" } } },
+        xAxis: { type: "category", data: dates, axisLine: { lineStyle: { color: "#C3CED7" } }, axisLabel: { color: "#606E80", fontSize: 10 } },
+        yAxis: { type: "value", axisLabel: { color: "#606E80", fontSize: 10, formatter: "{value}%" }, splitLine: { lineStyle: { color: "rgba(195, 206, 215, 0.35)" } } },
         series,
       },
       true
@@ -2485,11 +2485,11 @@
     el.innerHTML = list
       .map(
         (item, idx) => `
-        <div class="group relative rounded-xl overflow-hidden border border-black/[0.06] bg-[#F6F6F7]">
+        <div class="group relative rounded-xl overflow-hidden border border-[#C3CED7]/55 bg-[#F2F3F6]">
           <img src="${item.dataUrl}" alt="${escapeHtml(item.tag)}" class="w-full h-24 object-cover cursor-pointer" data-preview-idx="${idx}" data-preview-key="${escapeHtml(storageKey)}" />
           <div class="px-2 py-1 flex items-center justify-between text-[10px] text-[#4E5969]">
-            <span class="truncate text-[#FF5500] font-medium">${escapeHtml(item.tag)}</span>
-            <button data-del-shot="${idx}" data-del-key="${escapeHtml(storageKey)}" class="text-[#86909C] hover:text-[#D9383A] ml-1">删</button>
+            <span class="truncate text-[#9A5B00] font-medium">${escapeHtml(item.tag)}</span>
+            <button data-del-shot="${idx}" data-del-key="${escapeHtml(storageKey)}" class="text-[#86909C] hover:text-[#D92D3E] ml-1">删</button>
           </div>
         </div>`
       )
@@ -2617,7 +2617,7 @@
       localStorage.removeItem(LS_PACKET_OVERRIDE_KEY);
       if (packetMsg) {
         packetMsg.textContent = "已清除本地导入，恢复云端基线数据";
-        packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#F6F6F7] text-[#4E5969] border border-black/[0.06]";
+        packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#F2F3F6] text-[#4E5969] border border-[#C3CED7]/55";
       }
       if (cachedState) renderAll(cachedState);
     });
@@ -2629,14 +2629,14 @@
         const res = parseAndSavePacketClient(txt, cachedState.ledger);
         if (packetMsg) {
           packetMsg.textContent = `已生效 (${res.packetDate})：持仓策略 ${res.cntStrategies} 条 · 观察股 ${res.cntWatch} 只 · 指标 ${res.cntTdx} 条 · 事件 ${res.cntEvents} 条`;
-          packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#E6F7ED] text-[#137A42] border border-[#BCE8CE]";
+          packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
         }
         renderAll(cachedState);
         setTimeout(() => packetModal?.classList.add("hidden"), 650);
       } catch (err) {
         if (packetMsg) {
           packetMsg.textContent = err.message;
-          packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#FDECEC] text-[#C92A2A] border border-[#F5BDBD]";
+          packetMsg.className = "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
         }
       }
     });
