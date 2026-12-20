@@ -17,6 +17,13 @@
   --semantic-warning: #FFC955;  /* 警告色（配深琥珀字 #9A5B00） */
   --semantic-error: #FF6572;    /* 错误/A股红图形边 */
   --semantic-error-text: #D92D3E; /* A股红/卖点/危险小字（满足 WCAG AA） */
+  --shadow-card:
+    0 1px 2px rgba(24, 29, 37, 0.04),
+    0 4px 12px rgba(24, 29, 37, 0.05),
+    0 10px 24px rgba(24, 29, 37, 0.04);
+  --shadow-drawer:
+    0 4px 12px rgba(24, 29, 37, 0.08),
+    0 16px 40px rgba(24, 29, 37, 0.14);
   --app-header-h: 118px;
 }
 
@@ -261,7 +268,7 @@ body {
   font-weight: 500 !important;
 }
 
-/* ==================== 四、一级 Ghost Grey 主卡 & 模块 B 三层白灰层级 ==================== */
+/* ==================== 四、一级 Ghost Grey 主卡 (18px) & 模块 B 三层白灰层级 ==================== */
 body .terminal-card,
 body .c-card-normal,
 body .liquid-modal-card,
@@ -271,7 +278,7 @@ body #tdx-cards > div {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: none !important;
-  border-radius: 24px !important;
+  border-radius: 18px !important;
   box-shadow: none !important;
 }
 
@@ -281,7 +288,7 @@ body .focus-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(255, 101, 114, 0.32) !important;
-  border-radius: 24px !important;
+  border-radius: 18px !important;
   box-shadow: none !important;
 }
 
@@ -291,11 +298,11 @@ body .c-card-triggered {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(23, 107, 57, 0.25) !important;
-  border-radius: 24px !important;
+  border-radius: 18px !important;
   box-shadow: none !important;
 }
 
-/* 模块 B Tier 2：持仓与观察卡片纯白底 + Cool Mist 细边 */
+/* 模块 B Tier 2：持仓与观察卡片纯白底 (10px + 三层柔影) */
 body #b-holdings-strip > div,
 body #b-watchlist-grid > div {
   position: relative;
@@ -303,8 +310,8 @@ body #b-watchlist-grid > div {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(195, 206, 215, 0.55) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 1px 2px rgba(24, 29, 37, 0.03) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-card) !important;
 }
 
 body #b-watchlist-grid > div.border-\[\#168A4C\],
@@ -313,19 +320,19 @@ body #b-watchlist-grid > div.border-\[\#176B39\] {
   border: 1px solid rgba(23, 107, 57, 0.28) !important;
 }
 
-/* 模块 B Tier 3：白卡内嵌策略子框回落 Ghost Grey */
+/* 模块 B Tier 3：白卡内嵌策略子框 (8px) */
 body #b-holdings-strip > div > .rounded-xl.bg-white,
 body #b-watchlist-grid > div > .bg-white.rounded-xl {
   background: var(--neutral-ghost) !important;
   border: 1px solid rgba(195, 206, 215, 0.45) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
 body #b-holdings-strip > div .grid > div {
   background: var(--neutral-white) !important;
   border: 1px solid rgba(195, 206, 215, 0.45) !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
@@ -344,28 +351,37 @@ body #b-holdings-strip > div .grid > div.bg-\[\#F2F3F6\] {
   border-color: rgba(195, 206, 215, 0.45) !important;
 }
 
-/* ==================== 五、二级纯净白底内嵌块 (#FFFFFF + Cool Mist 细边) ==================== */
+/* ==================== 五、二级纯净白底内嵌块 (10px + 三层柔影) ==================== */
 body .liquid-subpanel,
-body .metric-box,
-body .kpi-card,
 body #global-cards > div,
-body #market-flow-grid > div,
 body #tdx-cards .rounded-xl,
 body #core-pool-list [id^="core-detail-"],
 body #sector-vanes-container .grid > div {
   background: var(--neutral-white) !important;
   border: 1px solid rgba(195, 206, 215, 0.55) !important;
-  border-radius: 16px !important;
+  border-radius: 10px !important;
   box-shadow: 0 1px 2px rgba(24, 29, 37, 0.03) !important;
 }
 
-body #sector-vanes-container .grid > div {
-  border-radius: 14px !important;
+body .metric-box,
+body .kpi-card,
+body .d-mobile-card {
+  background: var(--neutral-white) !important;
+  border: 1px solid rgba(195, 206, 215, 0.55) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+body .d-mobile-card {
+  padding: 10px 11px;
 }
 
 body #market-flow-grid > div {
+  background: var(--neutral-white) !important;
+  border: 1px solid rgba(195, 206, 215, 0.55) !important;
   padding: 6px 8px;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(24, 29, 37, 0.03) !important;
 }
 
 body #sector-vanes-container .grid > div.bg-\[\#FFF5F6\] {
@@ -379,22 +395,34 @@ body #sector-vanes-container .grid > div.bg-\[\#EEF9F2\] {
 }
 
 .metric-box {
-  padding: 12px;
+  padding: 8px 10px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .metric-label {
   font-size: 11px;
   font-weight: 500;
   color: var(--neutral-slate);
-  margin-bottom: 0.15rem;
+  margin-bottom: 0;
+  line-height: 1.2;
 }
 
 .metric-value {
-  font-size: 1.04rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--neutral-obsidian);
   letter-spacing: -0.02em;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
+}
+
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* ==================== 六、核心作战池三列横排 + 全站圆角状态胶囊 ==================== */
@@ -470,60 +498,60 @@ body #sector-vanes-container .grid > div.bg-\[\#EEF9F2\] {
   line-height: 1.4;
 }
 
-/* ==================== 八、模块 C 买卖防 3 列内框 ==================== */
+/* ==================== 八、模块 C 买卖防 3 列内框 (8px) ==================== */
 .c-box-buy {
   background: #F0FDF4 !important;
   border: 1px solid rgba(23, 107, 57, 0.22) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
 .c-box-sell {
   background: #FFF5F6 !important;
   border: 1px solid rgba(255, 101, 114, 0.32) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
 .c-box-defense {
   background: var(--color-primary-50) !important;
   border: 1px solid var(--color-primary-200) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
 .c-inner-box {
   background: var(--neutral-white) !important;
   border: 1px solid rgba(195, 206, 215, 0.55) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: 0 1px 2px rgba(24, 29, 37, 0.03) !important;
 }
 
 .c-inner-box-triggered {
   background: var(--neutral-white) !important;
   border: 1px solid rgba(23, 107, 57, 0.30) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: 0 1px 2px rgba(23, 107, 57, 0.05) !important;
 }
 
 .c-inner-box-buy-hit {
   background: #EEF9F2 !important;
   border: 1px solid rgba(23, 107, 57, 0.55) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
 .c-inner-box-sell-hit {
   background: #FFF5F6 !important;
   border: 1px solid var(--semantic-error) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
 .c-inner-box-locked {
   background: var(--neutral-ghost) !important;
   border: 1px solid rgba(195, 206, 215, 0.45) !important;
-  border-radius: 14px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 

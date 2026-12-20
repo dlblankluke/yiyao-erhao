@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-21-v18";
+  const APP_CACHE_VERSION = "2026-12-21-v19";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -1558,21 +1558,27 @@
 
     const pnlEl = document.getElementById("b-today-pnl");
     pnlEl.textContent = fmtSignedRmb(todayPnlRmb);
-    pnlEl.className = `metric-value ${aShareColor(todayPnlRmb)}`;
-    document.getElementById("b-today-pnl-pct").innerHTML = aSharePill(todayPnlPct, fmtSignedPct(todayPnlPct));
+    pnlEl.className = `metric-value whitespace-nowrap ${aShareColor(todayPnlRmb)}`;
+    const pctZero = Math.abs(Number(todayPnlPct || 0)) < 0.005;
+    document.getElementById("b-today-pnl-pct").innerHTML = pctZero
+      ? '<span class="text-[10px] font-semibold text-[#606E80] tabular-nums whitespace-nowrap">0.00%</span>'
+      : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums whitespace-nowrap ${
+          todayPnlPct > 0 ? "bg-[#FFF5F6] text-[#D92D3E]" : "bg-[#EEF9F2] text-[#176B39]"
+        }">${escapeHtml(fmtSignedPct(todayPnlPct))}</span>`;
 
     document.getElementById("b-cash").textContent = `${fmtNum(snap.cash)} 元`;
     const cashSubEl = document.getElementById("b-cash-sub");
     if (cashSubEl) {
       const avail = Number(ledger.available_cash);
       const frozen = Number(ledger.frozen_cash);
+      let cashSubText = "";
       if (Number.isFinite(avail) && Number.isFinite(frozen) && frozen > 0) {
-        cashSubEl.textContent = `可用 ${fmtNum(avail)} · 冻结 ${fmtNum(frozen)}`;
+        cashSubText = `可用 ${fmtNum(avail)} · 冻结 ${fmtNum(frozen)}`;
       } else if (Number.isFinite(avail) && Math.abs(avail - snap.cash) >= 0.01) {
-        cashSubEl.textContent = `可用 ${fmtNum(avail)} 元`;
-      } else {
-        cashSubEl.textContent = "";
+        cashSubText = `可用 ${fmtNum(avail)} 元`;
       }
+      cashSubEl.textContent = cashSubText;
+      cashSubEl.classList.toggle("hidden", !cashSubText);
     }
     document.getElementById("b-mv").textContent = `${fmtNum(snap.market_value)} 元`;
     const safeWrap = document.getElementById("b-safe-budget-wrap");
@@ -1897,18 +1903,18 @@
     const dateEl = document.getElementById("c-strategy-date");
     const posMetaEl = document.getElementById("c-position-meta");
     const summaryEl = document.getElementById("c-discipline-summary");
-    if (dateEl) dateEl.textContent = `${stratDate.slice(5)} ${ledger.daily_strategy_phase || "策略"}`;
+    if (dateEl) dateEl.textContent = `${stratDate.slice(5)} 策略`;
     if (posMetaEl) {
       posMetaEl.textContent =
         snap.over_limit_rmb > 0
-          ? `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 超${snap.max_ratio_pct}%线${fmtNum(snap.over_limit_rmb, 2)}元`
-          : `仓位${fmtNum(snap.position_ratio_pct, 2)}% · 距${snap.max_ratio_pct}%线余${fmtNum(snap.safe_buy_budget, 0)}元`;
-      posMetaEl.className = `text-[11px] tabular-nums truncate ${
+          ? `总仓${fmtNum(snap.position_ratio_pct, 2)}% · 超${fmtNum(snap.over_limit_rmb, 0)}元`
+          : `总仓${fmtNum(snap.position_ratio_pct, 2)}% · 余${fmtNum(snap.safe_buy_budget, 0)}元`;
+      posMetaEl.className = `text-[11px] tabular-nums truncate whitespace-nowrap ${
         snap.is_over_limit
           ? "text-[#D92D3E] font-bold"
           : snap.is_over_warn
           ? "text-[#9A5B00] font-semibold"
-          : "text-[#4E5969] font-medium"
+          : "text-[#606E80] font-medium"
       }`;
     }
     if (summaryEl) {
@@ -2265,9 +2271,9 @@
 
     renderNavChart(navHistory.records || []);
 
+    const navRecordsRev = [...(navHistory.records || [])].reverse();
     const navTbody = document.getElementById("nav-records-tbody");
-    navTbody.innerHTML = [...(navHistory.records || [])]
-      .reverse()
+    navTbody.innerHTML = navRecordsRev
       .map((r) => {
         const sAssets = r.strict_total_assets ?? r.total_assets;
         const sRet = r.strict_cum_return_pct ?? r.cum_return_pct;
@@ -2287,10 +2293,59 @@
       })
       .join("");
 
+    const navCardsEl = document.getElementById("nav-records-cards");
+    if (navCardsEl) {
+      navCardsEl.innerHTML = navRecordsRev.length
+        ? navRecordsRev
+            .map((r) => {
+              const sAssets = r.strict_total_assets ?? r.total_assets;
+              const gRmb = Math.abs(Number(r.discipline_gap_rmb ?? 0)) < 0.005 ? 0 : Number(r.discipline_gap_rmb ?? 0);
+              const gText = gRmb === 0 ? "0" : `${gRmb > 0 ? "+" : ""}${fmtNum(gRmb, 0)}`;
+              return `
+                <div class="d-mobile-card space-y-1.5 cursor-pointer">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="inline-flex items-center gap-1.5 min-w-0">
+                      <span class="font-bold text-xs text-[#181D25] tabular-nums">${escapeHtml(r.date)}</span>
+                      ${r.is_anchor ? '<span class="px-1.5 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 text-[9px] font-semibold">T=0</span>' : ""}
+                    </div>
+                    ${aSharePill(r.cum_return_pct, fmtSignedPct(r.cum_return_pct))}
+                  </div>
+                  <div class="grid grid-cols-4 gap-1 text-[10px] tabular-nums pt-0.5">
+                    <div>
+                      <div class="text-[#606E80]">实盘</div>
+                      <div class="font-bold text-[#181D25] text-[11px]">${fmtNum(r.total_assets, 0)}</div>
+                    </div>
+                    <div>
+                      <div class="text-[#606E80]">严纪</div>
+                      <div class="font-bold text-[#2849C8] text-[11px]">${fmtNum(sAssets, 0)}</div>
+                    </div>
+                    <div>
+                      <div class="text-[#606E80]">偏差</div>
+                      <div class="font-bold text-[11px] ${aShareColor(gRmb)}">${gText}</div>
+                    </div>
+                    <div>
+                      <div class="text-[#606E80]">Alpha</div>
+                      <div class="font-bold text-[11px] ${aShareColor(r.alpha_pct)}">${fmtSignedPct(r.alpha_pct)}</div>
+                    </div>
+                  </div>
+                  ${r.summary ? `<div class="d-card-summary text-[11px] text-[#606E80] leading-snug line-clamp-1 pt-1 border-t border-[#C3CED7]/35">${escapeHtml(r.summary)}</div>` : ""}
+                </div>`;
+            })
+            .join("")
+        : '<div class="text-[11px] text-[#606E80] text-center py-3">暂无净值记录</div>';
+
+      navCardsEl.querySelectorAll(".d-mobile-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const sum = card.querySelector(".d-card-summary");
+          if (sum) sum.classList.toggle("line-clamp-1");
+        });
+      });
+    }
+
     const trades = ledger.trades || [];
-    document.getElementById("trades-tbody").innerHTML = trades.length
-      ? [...trades]
-          .reverse()
+    const tradesRev = [...trades].reverse();
+    document.getElementById("trades-tbody").innerHTML = tradesRev.length
+      ? tradesRev
           .map((t) => {
             const qtyInfo = t.shares ? `${fmtNum(t.price, 2)} × ${t.shares}` : "--";
             const badge = t.strict_discipline
@@ -2313,6 +2368,48 @@
           })
           .join("")
       : '<tr><td colspan="8" class="py-4 text-center text-[#86909C]">自 2026-12-14 起尚未录入新交易（可通过文本包或 log_trade.py 记账）</td></tr>';
+
+    const tradesCardsEl = document.getElementById("trades-cards");
+    if (tradesCardsEl) {
+      tradesCardsEl.innerHTML = tradesRev.length
+        ? tradesRev
+            .map((t) => {
+              const qtyInfo = t.shares ? `${fmtNum(t.price, 2)}×${t.shares}` : "--";
+              const badge = t.strict_discipline
+                ? '<span class="badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px]">严格执行</span>'
+                : '<span class="badge-pill bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 text-[10px]">偏离纪律</span>';
+              const netVal = Math.abs(Number(t.net_cash_flow || 0)) < 0.005 ? 0 : Number(t.net_cash_flow || 0);
+              const netStr = `${netVal > 0 ? "+" : ""}${fmtNum(netVal)}`;
+              const hasNote = t.note && t.note !== "-";
+              return `
+                <div class="d-mobile-card space-y-1 cursor-pointer">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div class="inline-flex items-center gap-1.5 min-w-0 truncate">
+                      <span class="font-bold text-xs text-[#181D25] whitespace-nowrap">${escapeHtml(t.name)}</span>
+                      <span class="text-[10px] text-[#606E80] tabular-nums">${escapeHtml(t.code)}</span>
+                      <span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#606E80] text-[9px] font-medium whitespace-nowrap">${escapeHtml(t.type_label)}</span>
+                    </div>
+                    <span class="shrink-0">${badge}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                    <span class="text-[#606E80] truncate">${escapeHtml(t.date)} · ${qtyInfo}</span>
+                    <span class="font-bold shrink-0 ${aShareColor(netVal)}">
+                      ${netStr}${Number(t.realized_pnl || 0) !== 0 ? ` <span class="text-[10px]">(净盈${fmtSignedRmb(t.realized_pnl)})</span>` : ""}
+                    </span>
+                  </div>
+                  ${hasNote ? `<div class="d-card-summary text-[11px] text-[#606E80] leading-snug line-clamp-1 pt-1 border-t border-[#C3CED7]/35">${escapeHtml(t.note)}</div>` : ""}
+                </div>`;
+            })
+            .join("")
+        : '<div class="text-[11px] text-[#606E80] text-center py-3">自 2026-12-14 起尚未录入新交易</div>';
+
+      tradesCardsEl.querySelectorAll(".d-mobile-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const sum = card.querySelector(".d-card-summary");
+          if (sum) sum.classList.toggle("line-clamp-1");
+        });
+      });
+    }
 
     const latestRev = ledger.latest_review || {};
     const revTitleEl = document.getElementById("latest-review-title");
