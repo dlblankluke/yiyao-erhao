@@ -6,7 +6,7 @@
   "initial_total_assets": 30253.48,
   "net_contributed_capital": 30253.48,
   "fund_total_shares": 30253.48,
-  "last_nav": 1.011929,
+  "last_nav": 1.011301,
   "cash": 10769.38,
   "available_cash": 10768.38,
   "frozen_cash": 0.0,
@@ -20,7 +20,7 @@
       "sellable_note": "收6.83(-2.29%)换手9.43% · 日线控盘0.00 · 占24.54%头重脚轻",
       "bought_today_shares": 0,
       "avg_cost": 7.003,
-      "last_price": 6.83,
+      "last_price": 6.86,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     },
@@ -33,7 +33,7 @@
       "sellable_note": "收16.18(+1.13%) · 控盘大增至93.39 / 游资+47.58 · 占10.57%",
       "bought_today_shares": 0,
       "avg_cost": 14.15,
-      "last_price": 16.18,
+      "last_price": 16.37,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 85.5
     },
@@ -46,7 +46,7 @@
       "sellable_note": "收7.24(-1.36%)量比0.41 · 控盘逆势猛增+9.01至53.79 · 占14.19%",
       "bought_today_shares": 0,
       "avg_cost": 7.258,
-      "last_price": 7.24,
+      "last_price": 7.25,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     },
@@ -59,7 +59,7 @@
       "sellable_note": "收7.92(-0.88%)踩20日线7.83 · 控盘373.14 · 占15.52%",
       "bought_today_shares": 0,
       "avg_cost": 7.969,
-      "last_price": 7.92,
+      "last_price": 7.76,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     }
