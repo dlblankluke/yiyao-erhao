@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-22-v21";
+  const APP_CACHE_VERSION = "2026-12-22-v22";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -1594,7 +1594,9 @@
       const frozen = Number(ledger.frozen_cash);
       let cashSubText = "";
       if (Number.isFinite(avail) && Number.isFinite(frozen) && frozen > 0) {
-        cashSubText = `可用 ${fmtNum(avail)} · 冻结 ${fmtNum(frozen)}`;
+        const hasPendingOrders = Array.isArray(ledger.pending_orders) && ledger.pending_orders.length > 0;
+        const frozenLabel = hasPendingOrders ? "冻结" : "预留/待核对";
+        cashSubText = `可用 ${fmtNum(avail)} · ${frozenLabel} ${fmtNum(frozen)}`;
       } else if (Number.isFinite(avail) && Math.abs(avail - snap.cash) >= 0.01) {
         cashSubText = `可用 ${fmtNum(avail)} 元`;
       }
