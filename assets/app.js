@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-22-v20";
+  const APP_CACHE_VERSION = "2026-12-22-v21";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -902,13 +902,14 @@
     const isTradingDay = weekday !== "Sat" && weekday !== "Sun" && !isHoliday;
     const mins = hour * 60 + minute;
 
+    const hasOpenedToday = isTradingDay && mins >= 555;
     if (isTradingDay && mins >= 555 && mins <= 565) {
-      return { phase: "集合竞价", isTrading: false, isAuction: true, dateStr, hhmmss };
+      return { phase: "集合竞价", isTrading: false, isAuction: true, hasOpenedToday, dateStr, hhmmss };
     }
     if (isTradingDay && ((mins >= 570 && mins <= 690) || (mins >= 780 && mins <= 900))) {
-      return { phase: "盘中实时行情", isTrading: true, isAuction: false, dateStr, hhmmss };
+      return { phase: "盘中实时行情", isTrading: true, isAuction: false, hasOpenedToday, dateStr, hhmmss };
     }
-    return { phase: "已收盘", isTrading: false, isAuction: false, dateStr, hhmmss };
+    return { phase: "已收盘", isTrading: false, isAuction: false, hasOpenedToday, dateStr, hhmmss };
   }
 
   function getChinaDateStr() {
@@ -1544,17 +1545,37 @@
     document.getElementById("b-total-assets").textContent = `${fmtNum(snap.total_assets)} 元`;
 
     // Live Today PnL = current total_assets - previous trading day close total_assets - today's net capital transfers
-    const todayDate = ledger._packet_date || ledger.daily_strategy_date || daily?.trading_date || getChinaDateStr();
-    const prevRecs = (navHistory?.records || []).filter((r) => String(r.date) < todayDate);
+    // During off-hours before the next trading day opens, evaluate PnL for last_trading_date instead of tomorrow's daily_strategy_date.
+    const session = getChinaMarketSession(config?.holidays || []);
+    const navRecs = navHistory?.records || [];
+    const latestNavDate = navRecs.length ? String(navRecs[navRecs.length - 1].date) : "";
+    const lastTradingDate = String(ledger.last_trading_date || latestNavDate || daily?.trading_date || session.dateStr);
+    const isNextDayLive = Boolean(session.hasOpenedToday && session.dateStr > lastTradingDate);
+    const pnlDate = isNextDayLive ? session.dateStr : lastTradingDate;
+    const prevRecs = navRecs.filter((r) => String(r.date) < pnlDate);
     const prevAssets = prevRecs.length
       ? Number(prevRecs[prevRecs.length - 1].total_assets)
       : Number(ledger.initial_total_assets || 30253.48);
     const todayTransfers = (ledger.trades || [])
-      .filter((t) => t.date === todayDate && (t.type === "transfer_in" || t.type === "transfer_out"))
+      .filter((t) => t.date === pnlDate && (t.type === "transfer_in" || t.type === "transfer_out"))
       .reduce((acc, t) => acc + Number(t.net_cash_flow || 0), 0);
-    const todayPnlRmb = snap.total_assets - prevAssets - todayTransfers;
+    const rawTodayPnlRmb = snap.total_assets - prevAssets - todayTransfers;
     const pnlBase = prevAssets + (todayTransfers > 0 ? todayTransfers : 0);
-    const todayPnlPct = pnlBase > 0 ? (todayPnlRmb / pnlBase) * 100 : 0;
+    const rawTodayPnlPct = pnlBase > 0 ? (rawTodayPnlRmb / pnlBase) * 100 : 0;
+    const settledRec = navRecs.find((r) => String(r.date) === pnlDate);
+    const useSettled =
+      !isNextDayLive &&
+      !(session.isTrading || session.isAuction) &&
+      settledRec &&
+      Math.abs(snap.total_assets - Number(settledRec.total_assets)) < 0.05;
+    const todayPnlRmb =
+      useSettled && settledRec.daily_pnl_rmb !== undefined
+        ? Number(settledRec.daily_pnl_rmb)
+        : rawTodayPnlRmb;
+    const todayPnlPct =
+      useSettled && settledRec.daily_return_pct !== undefined
+        ? Number(settledRec.daily_return_pct)
+        : rawTodayPnlPct;
 
     const pnlEl = document.getElementById("b-today-pnl");
     pnlEl.textContent = fmtSignedRmb(todayPnlRmb);
