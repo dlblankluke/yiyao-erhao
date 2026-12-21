@@ -508,6 +508,31 @@
       "ma60": null,
       "badge": "仅温度计·禁买",
       "badge_tone": "muted"
+    },
+    {
+      "code": "600756",
+      "name": "浪潮软件",
+      "role_label": "短线趋势 · 重点观察",
+      "tradable": true,
+      "price": 12.92,
+      "prev_close": 12.3,
+      "chg_pct": 5.04,
+      "amount_wan": 14006.0,
+      "vol_ratio": 1.86,
+      "turnover_pct": 3.38,
+      "support_zone": "12.55-12.76",
+      "resist_zone": "-",
+      "dev_support_pct": 1.25,
+      "dev_resist_pct": null,
+      "cost_bias_pct": 4.19,
+      "light": "red",
+      "light_badge": "🔴 红灯 · 纪律禁买区",
+      "ma5": null,
+      "ma10": null,
+      "ma20": null,
+      "ma60": null,
+      "badge": "🟡 等12.55-12.76",
+      "badge_tone": "warning"
     }
   ],
   "sector_vanes_quotes": {
@@ -1260,6 +1285,61 @@
           "cost_veto": false,
           "score": 40
         }
+      },
+      "600756": {
+        "code": "600756",
+        "source": "manual",
+        "updated_at": "2026-12-21",
+        "light": "red",
+        "light_badge": "🔴 红灯 · 纪律禁买区",
+        "light_action": "管住手，严禁追高",
+        "light_tone": "danger",
+        "resonance_score": 100,
+        "red_triggers": [
+          "09:25 现价 12.92 高于禁追上限 12.90（偏离买点）"
+        ],
+        "feilong": {
+          "bo": 55.04,
+          "duan": 53.21,
+          "s_signal": false,
+          "is_bullish": true,
+          "direction": "多头金叉/上行",
+          "zone": "黄金进攻区",
+          "veto_new_buy": false,
+          "score": 35,
+          "tone": "positive",
+          "advice": "安全且有向上空间，金叉状态下给予高优先级进攻分"
+        },
+        "kongpan": {
+          "degree": 100.0,
+          "level": 50.77,
+          "trend": "rising",
+          "trend_label": "上升",
+          "decline_days": 0,
+          "intraday_zero": false,
+          "status": "控盘企稳回升",
+          "label": "主力蓄势，具备波段启动基础",
+          "is_deep_lock": false,
+          "is_steady": true,
+          "is_loose": false,
+          "score": 25,
+          "tone": "positive"
+        },
+        "zhuoyao": {
+          "hot": 9.11,
+          "retail": -9.11,
+          "main_cost": 12.4,
+          "cap_status": "主力净控筹（健康）",
+          "capital_healthy": true,
+          "capital_reversal": false,
+          "cap_tone": "positive",
+          "cost_bias_pct": 4.19,
+          "cushion_label": "紧贴主力成本带",
+          "cushion_detail": "贴近主力成本，缩量回踩时性价比最高，允许按计划低吸",
+          "cushion_tone": "positive",
+          "cost_veto": false,
+          "score": 40
+        }
       }
     },
     "pharma": {
@@ -1692,6 +1772,14 @@
         "status": "还有 3 天"
       },
       {
+        "date": "2026-12-25",
+        "title": "浪潮软件第三次临时股东大会（12-25）",
+        "detail": "关注软件服务板块联动与12.55-12.76回踩承接",
+        "code": "600756",
+        "days_left": 4,
+        "status": "还有 4 天"
+      },
+      {
         "date": "2026-12-28",
         "title": "金开新能第四次临时股东大会（12-28）",
         "detail": "关注算力电力催化及均线密集带回踩确认",
@@ -1903,6 +1991,21 @@
       "budget_note": "大洋瘦身前严禁开新仓",
       "trigger_short": "收5.28(-1.31%)量比0.76踩60日线5.27，飞龙刚出主升启动但日线主力控盘为0.00 · 优先级低于持仓模式内标的",
       "strategy_note": "收5.28(-1.31%)量比0.76踩60日线5.27，飞龙刚出主升启动但日线主力控盘为0.00 · 优先级低于持仓模式内标的"
+    },
+    {
+      "code": "600756",
+      "name": "浪潮软件",
+      "role_tag": "短线趋势 · 重点观察",
+      "short_tag": "重点观察",
+      "buy_low": 12.55,
+      "buy_high": 12.76,
+      "plan_shares": 200,
+      "plan_label": "先等大洋电机减仓腾额度 / 轻仓100-200股(约2552元)",
+      "est_amt": 2552,
+      "budget_green": false,
+      "budget_note": "大洋瘦身前严禁开新仓",
+      "trigger_short": "回踩30分筹码成本12.55至60日线12.76缩量企稳轻仓100-200股，不追12.90+；防守12.40",
+      "strategy_note": "先等大洋电机减仓腾额度，回踩30分筹码成本12.55至60日线12.76缩量企稳轻仓100-200股，不追12.90+；防守12.40"
     }
   ],
   "tdx_indicators": {
@@ -2050,6 +2153,22 @@
       "zhuoyao_hot": -40.59,
       "zhuoyao_retail": 40.59,
       "main_cost": 12.15
+    },
+    "600756": {
+      "updated_at": "2026-12-21",
+      "feilong_bo": 55.04,
+      "feilong_duan": 53.21,
+      "feilong_s_signal": false,
+      "feilong_note": "多头金叉 · 25-65 黄金进攻区",
+      "kongpan_level": 50.77,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "rising",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
+      "kongpan_note": "控盘 50.77 企稳蓄势，回踩12.55-12.76观察承接",
+      "zhuoyao_hot": 9.11,
+      "zhuoyao_retail": -9.11,
+      "main_cost": 12.4
     }
   },
   "errors": [
