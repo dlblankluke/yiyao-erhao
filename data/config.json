@@ -247,10 +247,10 @@
       "code": "600756",
       "name": "浪潮软件",
       "role": "tactical_short",
-      "role_label": "短线趋势 · 重点观察",
-      "short_role": "短线趋势",
+      "role_label": "趋势首选",
+      "short_role": "趋势首选",
       "pair_group": null,
-      "priority": 2,
+      "priority": 1,
       "secid": "1.600756",
       "tx_code": "sh600756",
       "budget_min": 1255,
@@ -260,13 +260,63 @@
       "dividend_per_share": 0.0,
       "support_low": 12.55,
       "support_high": 12.76,
-      "no_chase_above": 12.90,
+      "no_chase_above": 12.92,
       "core_badge_date": "2026-12-22",
-      "core_badge": "🟡 等12.55-12.76",
+      "core_badge": "🟢 控盘51·股东会",
+      "core_badge_light": "green",
+      "custom_status_badge": "🟢 控盘51·股东会",
+      "custom_playbook": "先减大洋腾额度；回踩30分成本12.55至60日线12.76缩量企稳轻仓100-200股，防守12.34(擒牛线)。关注12-25第三次临时股东大会与软件服务板块联动。",
+      "note": "先减大洋腾额度 · 回踩12.55-12.76缩量企稳轻仓试单，守12.34"
+    },
+    "603803": {
+      "code": "603803",
+      "name": "瑞斯康达",
+      "role": "tactical_short",
+      "role_label": "擒牛观察",
+      "short_role": "擒牛观察",
+      "pair_group": null,
+      "priority": 2,
+      "secid": "1.603803",
+      "tx_code": "sh603803",
+      "budget_min": 1772,
+      "budget_max": 1810,
+      "plan_shares": 200,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "support_low": 8.86,
+      "support_high": 9.05,
+      "no_chase_above": 9.40,
+      "core_badge_date": "2026-12-22",
+      "core_badge": "🟡 控盘92·等回踩",
       "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 等12.55-12.76",
-      "custom_playbook": "先等大洋电机减仓腾额度，回踩30分筹码成本12.55至60日线12.76缩量企稳轻仓100-200股，不追12.90+；防守12.40。关注12-25第三次临时股东大会与软件服务板块联动。",
-      "note": "先等大洋减仓腾额度 · 回踩12.55-12.76缩量企稳轻仓100-200股，不追12.90+；防守12.40"
+      "custom_status_badge": "🟡 控盘92·等回踩",
+      "custom_playbook": "控盘91.96转强但飞龙71.61偏高，不追9.40+；等回踩阶段成本8.86-9.05企稳，防守8.60(擒牛线)",
+      "note": "控盘91.96转强但飞龙71.61偏高，等回踩8.86-9.05企稳，守8.60"
+    },
+    "002439": {
+      "code": "002439",
+      "name": "启明星辰",
+      "role": "tactical_short",
+      "role_label": "首板观察",
+      "short_role": "首板观察",
+      "pair_group": null,
+      "priority": 2,
+      "secid": "0.002439",
+      "tx_code": "sz002439",
+      "budget_min": 1552,
+      "budget_max": 1580,
+      "plan_shares": 100,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "support_low": 15.52,
+      "support_high": 15.80,
+      "no_chase_above": 16.49,
+      "core_badge_date": "2026-12-22",
+      "core_badge": "🔴 首板忌追高",
+      "core_badge_light": "red",
+      "custom_status_badge": "🔴 首板忌追高",
+      "custom_playbook": "首板16.49且飞龙78.26偏高，严禁追板/追高开；仅等分歧回踩成本15.52-15.80承接，防守14.64(擒牛线)",
+      "note": "首板16.49忌追高，仅等分歧回踩15.52-15.80承接，守14.64"
     }
   },
   "thermometers": [
@@ -349,15 +399,9 @@
   ],
   "events": [
     {
-      "date": "2026-12-21",
-      "title": "九洲药业第四次临时股东大会（12-21）",
-      "detail": "关注公司治理、业务订单预期及量能异动",
-      "code": "603456"
-    },
-    {
       "date": "2026-12-24",
       "title": "首旅酒店第五次临时股东大会（12-24）",
-      "detail": "关注内需文旅政策与14.06筹码底座承接",
+      "detail": "关注内需文旅政策与13.80-14.06底座承接",
       "code": "600258"
     },
     {
@@ -365,16 +409,10 @@
       "title": "浪潮软件第三次临时股东大会（12-25）",
       "detail": "关注软件服务板块联动与12.55-12.76回踩承接",
       "code": "600756"
-    },
-    {
-      "date": "2026-12-28",
-      "title": "金开新能第四次临时股东大会（12-28）",
-      "detail": "关注算力电力催化及均线密集带回踩确认",
-      "code": "600821"
     }
   ],
   "news_keywords": [
-    "大洋电机", "康强电子", "九洲药业", "锋龙股份", "建设银行", "江苏金租", "千禾味业", "首旅酒店", "金开新能", "浪潮软件",
+    "大洋电机", "康强电子", "九洲药业", "锋龙股份", "建设银行", "江苏金租", "千禾味业", "首旅酒店", "金开新能", "浪潮软件", "瑞斯康达", "启明星辰",
     "医药", "医疗", "创新药", "CXO", "消费", "内需", "调味品", "酒店",
     "红利", "高股息", "分红", "除权", "降准", "降息", "央行", "经济工作会议",
     "半导体", "汇率", "人民币", "美联储"
