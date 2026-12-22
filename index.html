@@ -307,6 +307,20 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-2 gap-2">
+            <div class="metric-box">
+              <div id="b-mtd-label" class="metric-label">本月浮盈 (12月)</div>
+              <div class="flex items-baseline justify-between gap-1 min-w-0">
+                <div id="b-mtd-pnl" class="metric-value whitespace-nowrap">--</div>
+                <div id="b-mtd-pnl-pct" class="shrink-0"></div>
+              </div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">持仓浮盈</div>
+              <div id="b-holdings-pnl" class="metric-value whitespace-nowrap">--</div>
+            </div>
+          </div>
+
           <div class="liquid-subpanel p-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 text-[#4E5969]">
               <span>
@@ -370,6 +384,9 @@
             <button id="open-packet-modal-btn" type="button" class="hidden" aria-hidden="true">导入文本</button>
             <span id="glisse-import-btn-root" class="inline-flex items-center shrink-0"></span>
           </div>
+          <div class="mt-1.5 pt-1.5 border-t border-[#C3CED7]/45 text-[10px] text-[#606E80] leading-snug">
+            擒牛线滤网：买点1/2 须满足 日线控盘&gt;0 且 飞龙波≤65；破线转绿触发卖点1坚决防守
+          </div>
         </div>
       </div>
 
@@ -411,7 +428,7 @@
       <div class="blueprint-band">
         <div class="terminal-card overflow-hidden">
           <button id="toggle-tdx-collapse-btn" type="button" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-white/40 transition">
-            <span id="tdx-collapse-title" class="text-xs font-bold text-[#4E5969]">展开通达信三指标明细 (6只)</span>
+            <span id="tdx-collapse-title" class="text-xs font-bold text-[#4E5969]">展开通达信四指标明细 (含擒牛线)</span>
             <span id="tdx-collapse-chevron" class="text-xs font-semibold text-[#3765F6]">▾</span>
           </button>
           <div id="tdx-collapse-body" class="hidden border-t border-[#C3CED7]/55 p-3">
@@ -557,8 +574,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261222v32"></script>
-  <script src="assets/app.js?v=20261222v32"></script>
+  <script src="data/bundle.js?v=20261223v33"></script>
+  <script src="assets/app.js?v=20261223v33"></script>
   <script src="assets/glisse/glisse-react.js?v=20261221v29"></script>
 </body>
 </html>

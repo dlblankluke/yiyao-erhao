@@ -4,11 +4,11 @@
   "baseline_date": "2026-12-11",
   "last_trading_date": "2026-12-22",
   "initial_total_assets": 30253.48,
-  "net_contributed_capital": 35254.41,
-  "fund_total_shares": 35195.4561,
-  "last_nav": 1.016592,
-  "cash": 11926.0,
-  "available_cash": 11926.0,
+  "net_contributed_capital": 30254.41,
+  "fund_total_shares": 30274.8604,
+  "last_nav": 1.015396,
+  "cash": 6929.98,
+  "available_cash": 6928.98,
   "frozen_cash": 0.0,
   "holdings": {
     "603456": {
@@ -17,10 +17,11 @@
       "role": "pharma_core",
       "total_shares": 900,
       "sellable_shares": 900,
-      "sellable_note": "收16.31(-0.37%) · 控盘大增至107.91 / 擒牛线15.79 · 单票约41%超上限，明日先高抛200股",
+      "sellable_note": "占47.75%(超35%红线) · 擒牛线15.79(线上主升) / 控盘107.91 · 早盘先高抛200-300股",
       "bought_today_shares": 0,
-      "avg_cost": 15.68,
+      "avg_cost": 15.686,
       "last_price": 16.31,
+      "today_pnl": -37.03,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 85.5
     },
@@ -30,10 +31,11 @@
       "role": "tactical_short",
       "total_shares": 700,
       "sellable_shares": 700,
-      "sellable_note": "收6.84(-0.29%) · 日线控盘0.00 / 擒牛线6.59 · 今日冲高7.09错过减仓，明日贴盘减负",
+      "sellable_note": "占15.58% · 擒牛线6.59但控盘0.00(假多头过滤) · 反抽6.95-7.05贴盘瘦身",
       "bought_today_shares": 0,
       "avg_cost": 7.058,
       "last_price": 6.84,
+      "today_pnl": -14.0,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     },
@@ -43,69 +45,71 @@
       "role": "consumer_offense",
       "total_shares": 600,
       "sellable_shares": 600,
-      "sellable_note": "收7.24(-0.14%) · 控盘连增至66.62 / 踩稳擒牛线7.18 · 量比0.70地量捂股",
+      "sellable_note": "占14.13% · 擒牛线7.18(标准买点2踩稳) / 控盘66.62 · 地量捂股",
       "bought_today_shares": 0,
       "avg_cost": 7.258,
       "last_price": 7.24,
+      "today_pnl": -6.0,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
     }
   },
   "pending_orders": [],
   "daily_strategy_date": "2026-12-23",
-  "daily_strategy_phase": "周三 · 12-22收盘基线（现金待校准）",
-  "daily_discipline_summary": "总仓回落至约66.6%(回归70%红线内) · 注意九洲单票约41%超35%上限 · 周三早盘冲高16.55-16.80优先高抛九洲200股做正T降单票 · 反抽6.95-7.05果断瘦身零控盘大洋电机 · 腾额后重点盯浪潮软件12.45-12.65企稳低吸",
+  "daily_strategy_phase": "周三 · 12-22收盘实盘终版",
+  "daily_discipline_summary": "出金5000后总资产30741元 · 70%红线上限21519元 · 当前总仓77.46%(超线2292元)且九洲单票47.75%(超35%上限3920元) · 12月浮盈+780.98元(+4.25%) · 周三严禁盲目开新仓：早盘优先16.55-16.80高抛九洲200-300股做正T降仓 + 反抽6.95-7.05瘦身零控盘大洋 · 压回红线内再盯浪潮12.45-12.65买点2",
   "holding_strategies": {
     "603456": {
       "strategy_date": "2026-12-23",
-      "stance": "🟢 主核超仓·冲高反T",
+      "stance": "🟢 线上主升·超仓先反T",
       "stance_tone": "positive",
-      "buy_t_low": 15.81,
-      "buy_t_high": 16.05,
-      "buy_t_cond": "单票已超35%红线，严禁在16.05上方再加仓",
-      "buy_short": "严禁16.05上方加仓",
+      "buy_t_low": 0,
+      "buy_t_high": 0,
+      "buy_label": "超35%禁加仓",
+      "buy_t_cond": "单票已达47.75%，严禁继续加仓",
+      "buy_short": "单票47.75%，严禁继续加仓",
       "sell_t_low": 16.55,
       "sell_t_high": 16.8,
-      "sell_t_cond": "早盘冲高遇阻优先兑现200股锁住16.26差价并压回单票至32%",
-      "sell_short": "早盘冲高16.55-16.80先卖200股降单票",
-      "t_opportunity": "冲高反T",
-      "key_levels": "守15.79(擒牛线)/上破16.64看16.80-17.28",
+      "sell_t_cond": "冲高遇阻优先高抛200-300股(回笼3310-5040元)，一举将总仓压回70%内、单票压回35%附近",
+      "sell_short": "冲高16.55-16.80先抛200-300股",
+      "t_opportunity": "超仓先反T",
+      "key_levels": "守15.79(擒牛线)/15.81(阶段成本)",
       "key_primary": "守15.79(擒牛线)",
-      "key_secondary": "上破16.64看16.80-17.28"
+      "key_secondary": "15.81(阶段成本)"
     },
     "002249": {
       "strategy_date": "2026-12-23",
-      "stance": "🟡 零控盘·贴盘瘦身",
+      "stance": "🟡 零控盘·假多头瘦身",
       "stance_tone": "warning",
       "buy_t_low": 0,
       "buy_t_high": 0,
       "buy_label": "严禁补仓",
-      "buy_t_cond": "零控盘纯游资票，绝不摊平",
-      "buy_short": "零控盘纯游资，绝不摊平",
+      "buy_t_cond": "虽在擒牛线6.59上方但日线控盘0.00，被滤网拦截绝不摊平",
+      "buy_short": "控盘0.00被滤网拦截，绝不摊平",
       "sell_t_low": 6.95,
       "sell_t_high": 7.05,
-      "sell_t_cond": "反抽6.95-7.05直接分批减仓300-700股，勿再贪挂7.17错过",
+      "sell_t_cond": "反抽6.95-7.05果断分批减仓300-700股腾红线额度，勿再挂高7.17错过",
       "sell_short": "反抽6.95-7.05分批减300-700股",
       "t_opportunity": "反抽减仓",
-      "key_levels": "守6.72(阶段成本)/擒牛线6.59",
+      "key_levels": "守6.72(阶段成本)/破6.59擒牛线防守",
       "key_primary": "守6.72(阶段成本)",
-      "key_secondary": "擒牛线6.59"
+      "key_secondary": "破6.59擒牛线防守"
     },
     "603027": {
       "strategy_date": "2026-12-23",
-      "stance": "🟢 控盘增至67·地量捂股",
+      "stance": "🟢 标准买点2·地量捂股",
       "stance_tone": "positive",
       "buy_t_low": 7.15,
       "buy_t_high": 7.18,
-      "buy_t_cond": "缩量回踩擒牛线与阶段成本重合位可小做200股正T",
-      "buy_short": "踩7.15-7.18可小做200股正T",
+      "buy_t_cond": "须先等总仓降回70%红线内，回踩擒牛线7.18企稳方可小做200股正T",
+      "buy_short": "先降回红线内，踩7.18做200股正T",
       "sell_t_low": 7.45,
       "sell_t_high": 7.6,
       "sell_t_cond": "放量反抽30分筹码成本7.49一带可高抛200股反T",
       "sell_short": "放量反抽7.45-7.60高抛200股",
       "t_opportunity": "可正T",
-      "key_levels": "守7.18(擒牛线)/量比0.70极度缩量",
-      "key_primary": "守7.18(擒牛线)",
+      "key_levels": "守7.18(擒牛线与成本重合位)/量比0.70",
+      "key_primary": "守7.18(擒牛线/成本)",
       "key_secondary": "量比0.70极度缩量"
     }
   },
@@ -113,47 +117,47 @@
     {
       "code": "600756",
       "name": "浪潮软件",
-      "role_tag": "短线趋势 · 低吸首选",
+      "role_tag": "第一顺位·逼近买点2 · 首选",
       "short_tag": "低吸首选",
       "buy_low": 12.45,
       "buy_high": 12.65,
       "plan_shares": 200,
-      "plan_label": "腾额后轻仓试单 / 200股(约2530元)",
+      "plan_label": "先减仓回红线内 / 100-200股(约2530元)",
       "est_amt": 2530,
       "budget_green": false,
-      "budget_note": "先反T九洲/瘦身大洋腾额",
-      "trigger_short": "逆势控盘增至59.68、游资+18.18，距12-25股东会2天；10:00后缩量企稳试单，守12.37",
-      "strategy_note": "第一顺位：大盘大跌日逆势控盘增至59.68、游资翻倍至+18.18，距12-25股东会2天；等10:00后缩量企稳轻仓试单，守12.37擒牛线"
+      "budget_note": "先降回70%红线内",
+      "trigger_short": "逆势控盘59.68、游资+18.18，12-25股东会；10:00后企稳试单，守12.37擒牛线",
+      "strategy_note": "第一顺位·逼近买点2：逆势控盘升至59.68、游资+18.18，12-25股东会；严守先减仓回红线内+10:00后企稳再试单，守12.37擒牛线"
     },
     {
       "code": "603803",
       "name": "瑞斯康达",
-      "role_tag": "擒牛线 · 降级观察",
+      "role_tag": "临界破线·降级观察",
       "short_tag": "降级观察",
       "buy_low": 8.65,
       "buy_high": 8.87,
       "plan_shares": 100,
-      "plan_label": "严禁接飞刀 / 企稳后再看100股(约887元)",
+      "plan_label": "严禁接飞刀 / 100股(约887元)",
       "est_amt": 887,
       "budget_green": false,
-      "budget_note": "暴跌破线等修复",
-      "trigger_short": "暴跌-7.99%微破擒牛线8.65但控盘升至102.81；严禁抄底，等放量收复8.65-8.87再看",
-      "strategy_note": "降级观察：暴跌-7.99%微破擒牛线8.65但控盘逆势升至102.81；严禁抄底接飞刀，等放量收复8.65-8.87再看"
+      "budget_note": "临界破线·高波过滤",
+      "trigger_short": "-7.99%收8.64微破擒牛线8.65，波值72.40偏高；等站回8.65上方修复，转绿属卖点1",
+      "strategy_note": "临界破线降级：-7.99%收8.64微破擒牛线8.65，控盘102.81但波值72.40偏高；严禁接飞刀，等放量站回8.65上方修复再看，若转绿则属卖点1"
     },
     {
       "code": "600258",
       "name": "首旅酒店",
-      "role_tag": "消费进攻 · 次选观察",
+      "role_tag": "消费次选·踩线高波",
       "short_tag": "次选观察",
       "buy_low": 13.8,
       "buy_high": 14.14,
       "plan_shares": 200,
-      "plan_label": "先腾额度 / 限200股(约2828元)",
+      "plan_label": "先腾额度 / 200股(约2828元)",
       "est_amt": 2828,
       "budget_green": false,
-      "budget_note": "高位死叉仅盯底座",
-      "trigger_short": "缩量踩稳擒牛线14.14但飞龙81.21/85.97高位死叉，12-24股东会临近仅观望底座承接",
-      "strategy_note": "次选观察：缩量踩稳擒牛线14.14但飞龙81.21/85.97高位死叉，12-24股东会临近仅观望底座承接"
+      "budget_note": "飞龙81.21超买过滤",
+      "trigger_short": "踩稳擒牛线14.14但飞龙81.21/85.97高位死叉，12-24股东会仅观望底座",
+      "strategy_note": "消费次选·踩线但波值高：踩稳擒牛线14.14但飞龙81.21/85.97高位死叉，12-24股东会仅观望底座"
     }
   ],
   "tdx_indicators": {
@@ -168,113 +172,120 @@
       "kongpan_trend": "shrinking",
       "kongpan_decline_days": 2,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "已清仓 · 控盘递减至 357.61，擒牛线 7.88",
+      "kongpan_note": "已清仓 · 控盘递减 357.61，擒牛线 7.88",
       "zhuoyao_hot": 18.08,
       "zhuoyao_retail": -18.08,
       "main_cost": 6.99,
-      "qinniu_line": 7.88
+      "qinniu_line": 7.88,
+      "qinniu_state": "高位递减·已清"
     },
     "603456": {
       "updated_at": "2026-12-22",
       "feilong_bo": 57.5,
       "feilong_duan": 52.74,
       "feilong_s_signal": false,
-      "feilong_note": "多头金叉 · 25-65 黄金进攻区",
+      "feilong_note": "多头金叉 · 波≤65合规",
       "kongpan_level": 107.91,
       "kongpan_degree": 100.0,
       "kongpan_trend": "rising",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "控盘大增至 107.91，擒牛线 15.79",
+      "kongpan_note": "控盘 107.91，擒牛线 15.79(线上主升)",
       "zhuoyao_hot": 56.93,
       "zhuoyao_retail": -56.93,
       "main_cost": 15.81,
-      "qinniu_line": 15.79
+      "qinniu_line": 15.79,
+      "qinniu_state": "线上主升"
     },
     "603027": {
       "updated_at": "2026-12-22",
       "feilong_bo": 58.9,
       "feilong_duan": 59.34,
       "feilong_s_signal": false,
-      "feilong_note": "缩量震荡微死叉 · 25-65 区",
+      "feilong_note": "波≤65合规 · 缩量微死叉",
       "kongpan_level": 66.62,
       "kongpan_degree": 100.0,
       "kongpan_trend": "rising",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "控盘连增至 66.62，踩稳擒牛线 7.18",
+      "kongpan_note": "控盘 66.62，擒牛线 7.18(买点2踩稳)",
       "zhuoyao_hot": 14.49,
       "zhuoyao_retail": -14.49,
       "main_cost": 7.18,
-      "qinniu_line": 7.18
+      "qinniu_line": 7.18,
+      "qinniu_state": "买点2·回踩企稳"
     },
     "002249": {
       "updated_at": "2026-12-22",
       "feilong_bo": 34.73,
       "feilong_duan": 29.99,
       "feilong_s_signal": false,
-      "feilong_note": "多头金叉(25-65区)但零控盘纯游资",
+      "feilong_note": "多头金叉但零控盘被滤网拦截",
       "kongpan_level": 0.0,
       "kongpan_degree": 100.0,
       "kongpan_trend": "flat",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": true,
-      "kongpan_note": "日线控盘 0.00 归零，擒牛线 6.59，贴盘瘦身",
+      "kongpan_note": "控盘 0.00 归零，擒牛线 6.59(线上零控盘过滤)",
       "zhuoyao_hot": 33.45,
       "zhuoyao_retail": -33.45,
       "main_cost": 6.72,
-      "qinniu_line": 6.59
+      "qinniu_line": 6.59,
+      "qinniu_state": "线上零控盘过滤"
     },
     "600258": {
       "updated_at": "2026-12-22",
       "feilong_bo": 81.21,
       "feilong_duan": 85.97,
       "feilong_s_signal": false,
-      "feilong_note": "高位死叉 · 忌追半山腰",
+      "feilong_note": "高位死叉 · 波值 81.21 > 65 拦截",
       "kongpan_level": 296.63,
       "kongpan_degree": 100.0,
       "kongpan_trend": "shrinking",
       "kongpan_decline_days": 2,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "控盘 296.63 踩稳擒牛线 14.14，股东会前观望",
+      "kongpan_note": "控盘 296.63，擒牛线 14.14(踩线高波)",
       "zhuoyao_hot": 26.42,
       "zhuoyao_retail": -26.42,
       "main_cost": 13.7,
-      "qinniu_line": 14.14
+      "qinniu_line": 14.14,
+      "qinniu_state": "踩线高波"
     },
     "600821": {
       "updated_at": "2026-12-22",
       "feilong_bo": 58.58,
       "feilong_duan": 49.96,
       "feilong_s_signal": false,
-      "feilong_note": "多头金叉但控盘归零 · 已移出观察",
+      "feilong_note": "控盘归零 · 已剔除",
       "kongpan_level": 0.0,
       "kongpan_degree": 100.0,
       "kongpan_trend": "flat",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": true,
-      "kongpan_note": "日线控盘 0.00 归零，擒牛线 5.11，已移出重点观察池",
+      "kongpan_note": "控盘 0.00 归零，擒牛线 5.11(零控盘剔除)",
       "zhuoyao_hot": 42.24,
       "zhuoyao_retail": -42.24,
       "main_cost": 5.32,
-      "qinniu_line": 5.11
+      "qinniu_line": 5.11,
+      "qinniu_state": "零控盘剔除"
     },
     "600756": {
       "updated_at": "2026-12-22",
       "feilong_bo": 57.29,
       "feilong_duan": 54.61,
       "feilong_s_signal": false,
-      "feilong_note": "多头金叉 · 25-65 黄金进攻区",
+      "feilong_note": "多头金叉 · 波≤65合规",
       "kongpan_level": 59.68,
       "kongpan_degree": 100.0,
       "kongpan_trend": "rising",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "逆势控盘增至 59.68，擒牛线 12.37，低吸首选",
+      "kongpan_note": "控盘 59.68，擒牛线 12.37(临近买点2)",
       "zhuoyao_hot": 18.18,
       "zhuoyao_retail": -18.18,
       "main_cost": 12.41,
-      "qinniu_line": 12.37
+      "qinniu_line": 12.37,
+      "qinniu_state": "临近买点2"
     },
     "002119": {
       "updated_at": "2026-12-17",
@@ -329,17 +340,18 @@
       "feilong_bo": 72.4,
       "feilong_duan": 67.42,
       "feilong_s_signal": false,
-      "feilong_note": "强势拉升区(>65)暴跌 · 忌接飞刀",
+      "feilong_note": "波值 72.40 > 65 滤网拦截",
       "kongpan_level": 102.81,
       "kongpan_degree": 100.0,
       "kongpan_trend": "rising",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "控盘逆势升至 102.81，但微破擒牛线 8.65 等修复",
+      "kongpan_note": "控盘 102.81，微破擒牛线 8.65(临界破线预警)",
       "zhuoyao_hot": 27.73,
       "zhuoyao_retail": -27.73,
       "main_cost": 8.87,
-      "qinniu_line": 8.65
+      "qinniu_line": 8.65,
+      "qinniu_state": "临界破线预警"
     },
     "002439": {
       "updated_at": "2026-12-21",
@@ -362,17 +374,18 @@
       "feilong_bo": 44.2,
       "feilong_duan": 40.71,
       "feilong_s_signal": false,
-      "feilong_note": "多头金叉但控盘归零 · 已移出观察",
+      "feilong_note": "控盘归零 · 已剔除",
       "kongpan_level": 0.0,
       "kongpan_degree": 100.0,
       "kongpan_trend": "flat",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": true,
-      "kongpan_note": "日线控盘 0.00 归零，擒牛线 21.00，已移出重点观察池",
+      "kongpan_note": "控盘 0.00 归零，擒牛线 21.00(零控盘剔除)",
       "zhuoyao_hot": 49.6,
       "zhuoyao_retail": -49.6,
       "main_cost": 20.74,
-      "qinniu_line": 21.0
+      "qinniu_line": 21.0,
+      "qinniu_state": "零控盘剔除"
     }
   },
   "trades": [
@@ -637,6 +650,22 @@
     {
       "id": "2026-12-22-001",
       "date": "2026-12-22",
+      "type": "sell",
+      "type_label": "清仓卖出",
+      "code": "600901",
+      "name": "江苏金租",
+      "price": 7.83,
+      "shares": 600,
+      "fee": 7.4,
+      "net_cash_flow": 4690.6,
+      "realized_pnl": -97.4,
+      "today_pnl": 34.6,
+      "strict_discipline": true,
+      "note": "上方卖盘压顶果断清仓600股（当日+34.60元）"
+    },
+    {
+      "id": "2026-12-22-002",
+      "date": "2026-12-22",
       "type": "buy",
       "type_label": "买入",
       "code": "603456",
@@ -647,31 +676,31 @@
       "net_cash_flow": -3257.03,
       "realized_pnl": 0.0,
       "strict_discipline": true,
-      "note": "精准低吸日内低点16.25上方1分，明日冲高做正T降单票"
+      "note": "精准低吸日内低点16.25上方1分；周三优先冲高做正T压降单票"
     },
     {
-      "id": "2026-12-22-002",
+      "id": "2026-12-22-003",
       "date": "2026-12-22",
-      "type": "sell",
-      "type_label": "清仓卖出(待校准)",
-      "code": "600901",
-      "name": "江苏金租",
-      "price": 7.82,
-      "shares": 600,
-      "fee": 7.39,
-      "net_cash_flow": 4684.61,
-      "realized_pnl": -103.39,
+      "type": "transfer_out",
+      "type_label": "银证转出",
+      "code": "-",
+      "name": "资金账户",
+      "price": 1.0161,
+      "shares": -4920.6,
+      "fee": 0.0,
+      "net_cash_flow": -5000.0,
+      "realized_pnl": 0.0,
       "strict_discipline": true,
-      "note": "卖价7.82待校准；上方卖盘压顶果断清仓，压降总仓位回70%红线内"
+      "note": "银证转出 5,000.00 元（按单位净值 1.0161 赎回折算份额 -4920.60，不计入当日盈亏）"
     }
   ],
   "latest_review": {
     "date": "2026-12-22",
-    "title": "2026-12-22（周二）实战复盘（盈亏待券商维护后校准）",
+    "title": "2026-12-22（周二）终版实战复盘",
     "highlights": [
-      "逆势防守：上证-0.59%、深证-1.95%大跌环境下，早盘管住手躲开瑞斯康达-7.99%暴跌，果断撤回浪潮软件12.60买单避开日内下探12.50。",
-      "仓位回归红线：午间趁反抽清仓上方卖压沉重的江苏金租600股，总仓位由70.65%压降回约66.6%；九洲药业16.26精准低吸200股（距全日最低16.25仅差1分），但单票升至约41%。",
-      "纠偏备忘：大洋电机盘中冲高7.09精准进入6.95-7.10减仓带，因挂单7.17偏高错过瘦身窗口；周三挂单贴近盘口，优先九洲冲高反T降单票、大洋反抽瘦身。"
+      "极强抗跌：上证-0.59%、深证-1.95%普跌下，账户仅微回撤-22.43元(-0.07%)，12月累计浮盈守住+780.98元(+4.25%)。",
+      "高光防守：早盘管住手躲开瑞斯康达-7.99%暴跌、果断撤回浪潮12.60买单避开日内下探12.50；午间7.83清仓江苏金租600股(+34.60元)；16.26精准低吸九洲200股(距全日最低16.25仅差1分)。",
+      "周三纠偏：因出金5000元叠加加仓九洲，总仓升至77.46%(超70%红线2292元)、九洲单票升至47.75%；大洋盘中冲7.09因挂7.17错过减仓。周三铁律：早盘先靠九洲高抛200-300股+大洋6.95-7.05瘦身压回红线内，再看浪潮买点2。"
     ]
   },
   "reference_sample": {
@@ -682,5 +711,78 @@
       "九洲药业针尖正T：15.35 元买入 300 股（当日最低 15.33 元）-> 10:24 提前挂 15.65 元卖 300 股老仓 -> 13:47 前凭借时间优先权全部成交，扣费净赚约 +77.55 元。",
       "收盘状态：成本由 15.72 元压降至约 15.57 元，收盘 15.62 元（浮盈 +27.50 元），在大盘下跌 -0.65% 的冰点日逆势翻红。"
     ]
+  },
+  "holdings_unrealized_pnl": 301.19,
+  "monthly_pnl": {
+    "month": "2026-12",
+    "mtd_pnl": 780.98,
+    "mtd_return_pct": 4.25,
+    "settled_until": "2026-12-22",
+    "calendar": {
+      "2026-12-01": [
+        283.49,
+        20.62
+      ],
+      "2026-12-02": [
+        38.08,
+        0.57
+      ],
+      "2026-12-03": [
+        -36.16,
+        -0.31
+      ],
+      "2026-12-04": [
+        185.21,
+        1.11
+      ],
+      "2026-12-07": [
+        -87.04,
+        -0.52
+      ],
+      "2026-12-08": [
+        -30.46,
+        -0.18
+      ],
+      "2026-12-09": [
+        -137.75,
+        -0.82
+      ],
+      "2026-12-10": [
+        65.56,
+        0.3
+      ],
+      "2026-12-11": [
+        12.55,
+        0.06
+      ],
+      "2026-12-14": [
+        33.95,
+        0.16
+      ],
+      "2026-12-15": [
+        116.0,
+        0.53
+      ],
+      "2026-12-16": [
+        209.84,
+        0.96
+      ],
+      "2026-12-17": [
+        -196.05,
+        -0.89
+      ],
+      "2026-12-18": [
+        197.16,
+        0.9
+      ],
+      "2026-12-21": [
+        149.03,
+        0.55
+      ],
+      "2026-12-22": [
+        -22.43,
+        -0.07
+      ]
+    }
   }
 }

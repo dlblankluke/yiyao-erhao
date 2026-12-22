@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-22-v22";
+  const APP_CACHE_VERSION = "2026-12-23-v23";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -78,6 +78,34 @@
     if (light === "red") return "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
     if (light === "neutral" || light === "white") return "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
     return "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60";
+  }
+
+  function qinniuBadgeHtml(tdx, price) {
+    if (!tdx || tdx.qinniu_line === undefined || tdx.qinniu_line === null || tdx.qinniu_line === "") return "";
+    const line = Number(tdx.qinniu_line);
+    if (!Number.isFinite(line) || line <= 0) return "";
+    const kpZero = Number(tdx.kongpan_level || 0) <= 0 || Boolean(tdx.kongpan_intraday_zero);
+    const boVal = tdx.feilong_bo !== undefined && tdx.feilong_bo !== null && tdx.feilong_bo !== "" ? Number(tdx.feilong_bo) : null;
+    let state = String(tdx.qinniu_state || "").trim();
+    if (!state) {
+      const px = Number(price || 0);
+      if (px > 0 && px < line) state = "临界破线预警";
+      else if (kpZero) state = "线上零控盘过滤";
+      else if (boVal !== null && boVal > 65) state = "踩线高波";
+      else if (px > 0 && px <= line * 1.015) state = "买点2·回踩企稳";
+      else state = "线上主升";
+    }
+    let cls = "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
+    if (/已清|剔除/.test(state)) {
+      cls = "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
+    } else if (/破线|微破|卖点1/.test(state)) {
+      cls = "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
+    } else if (/零控盘|临近买点|高波|过滤/.test(state)) {
+      cls = "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60";
+    } else if (/主升|买点1|买点2/.test(state)) {
+      cls = "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
+    }
+    return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums whitespace-nowrap ${cls}">擒牛线 ${fmtNum(line, 2)} · ${escapeHtml(state)}</span>`;
   }
 
   function toneBadgeClass(tone) {
@@ -1604,6 +1632,44 @@
       cashSubEl.classList.toggle("hidden", !cashSubText);
     }
     document.getElementById("b-mv").textContent = `${fmtNum(snap.market_value)} 元`;
+
+    // 本月浮盈 & 持仓浮盈 KPI cards
+    const mp = ledger.monthly_pnl || {};
+    const mtdLabelEl = document.getElementById("b-mtd-label");
+    if (mtdLabelEl && mp.month) {
+      const mNum = Number(String(mp.month).split("-")[1] || 0);
+      if (mNum > 0) mtdLabelEl.textContent = `本月浮盈 (${mNum}月)`;
+    }
+    const isAfterSettledMonthDay = Boolean(mp.settled_until && pnlDate > String(mp.settled_until));
+    const mtdPnlRmb = Number(mp.mtd_pnl || 0) + (isAfterSettledMonthDay ? todayPnlRmb : 0);
+    const mtdPnlPct = Number(mp.mtd_return_pct || 0) + (isAfterSettledMonthDay ? todayPnlPct : 0);
+    const mtdEl = document.getElementById("b-mtd-pnl");
+    if (mtdEl) {
+      mtdEl.textContent = fmtSignedRmb(mtdPnlRmb);
+      mtdEl.className = `metric-value whitespace-nowrap ${aShareColor(mtdPnlRmb)}`;
+    }
+    const mtdPctEl = document.getElementById("b-mtd-pnl-pct");
+    if (mtdPctEl) {
+      const mtdZero = Math.abs(Number(mtdPnlPct || 0)) < 0.005;
+      mtdPctEl.innerHTML = mtdZero
+        ? '<span class="text-[10px] font-semibold text-[#606E80] tabular-nums whitespace-nowrap">0.00%</span>'
+        : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums whitespace-nowrap ${
+            mtdPnlPct > 0 ? "bg-[#FFF5F6] text-[#D92D3E]" : "bg-[#EEF9F2] text-[#176B39]"
+          }">${escapeHtml(fmtSignedPct(mtdPnlPct))}</span>`;
+    }
+    const holdPnlEl = document.getElementById("b-holdings-pnl");
+    if (holdPnlEl) {
+      const liveDelta = snap.holdings.reduce(
+        (acc, h) => acc + (Number(h.price || 0) - Number(h.last_price || h.price || 0)) * Number(h.total_shares || 0),
+        0
+      );
+      const holdPnl =
+        ledger.holdings_unrealized_pnl !== undefined && ledger.holdings_unrealized_pnl !== null
+          ? Number(ledger.holdings_unrealized_pnl) + liveDelta
+          : snap.holdings.reduce((acc, h) => acc + Number(h.unrealized_pnl || 0), 0);
+      holdPnlEl.textContent = fmtSignedRmb(holdPnl);
+      holdPnlEl.className = `metric-value whitespace-nowrap ${aShareColor(holdPnl)}`;
+    }
     const safeWrap = document.getElementById("b-safe-budget-wrap");
     if (safeWrap) {
       if (snap.over_limit_rmb > 0) {
@@ -1636,10 +1702,14 @@
     }
 
     const holdingStrategies = ledger.holding_strategies || daily?.holding_strategies || {};
+    const tdxMapB = ledger.tdx_indicators || daily?.tdx_indicators || {};
+    const tdxOvB = lsGet(LS_TDX_OVERRIDES_KEY, {});
     document.getElementById("b-holdings-strip").innerHTML = snap.holdings.length
       ? snap.holdings
           .map((h) => {
             const meta = (config.stocks || {})[h.code] || {};
+            const tdxH = { ...(tdxMapB[h.code] || {}), ...(tdxOvB[h.code] || {}) };
+            const qnBadge = qinniuBadgeHtml(tdxH, h.price);
             const st = holdingStrategies[h.code] || {
               stance: "策略待更新",
               stance_tone: "neutral",
@@ -1671,6 +1741,7 @@
                 <span class="px-1.5 py-0.5 rounded ${h.weight_pct > 35 ? "bg-[#FFFBEB] text-[#9A5B00]" : "bg-[#F2F3F6] text-[#86909C] border border-[#C3CED7]/55"} text-[10px] font-semibold tabular-nums">
                   占${fmtNum(h.weight_pct)}%${h.weight_pct > 35 ? "·超35%过夜建议" : ""}
                 </span>
+                ${qnBadge}
               </div>
               <div class="flex items-center gap-2 tabular-nums">
                 <span class="text-[#86909C] text-[11px]">成本 ${fmtNum(h.avg_cost, 3)} / 现价 <strong class="text-[#1F2329]">${fmtNum(h.price, 2)}</strong></span>
@@ -1773,12 +1844,15 @@
     (daily?.monitoring_matrix || []).forEach((r) => {
       matrixMap[r.code] = r;
     });
+    const tdxMapW = ledger.tdx_indicators || daily?.tdx_indicators || {};
+    const tdxOvW = lsGet(LS_TDX_OVERRIDES_KEY, {});
 
     grid.innerHTML = items
       .map((w) => {
         const lq = liveQuotes[w.code];
         const mr = matrixMap[w.code] || {};
         const price = Number(lq?.price || mr.price || 0);
+        const qnBadgeW = qinniuBadgeHtml({ ...(tdxMapW[w.code] || {}), ...(tdxOvW[w.code] || {}) }, price);
         const chgPct = Number(lq?.chg_pct ?? mr.chg_pct ?? 0);
         const buyLow = Number(w.buy_low || 0);
         const buyHigh = Number(w.buy_high || 0);
@@ -1799,6 +1873,7 @@
                 <strong class="text-sm text-[#1F2329]">${escapeHtml(w.name)}</strong>
                 <span class="text-[#86909C]">${escapeHtml(w.code)}</span>
                 <span class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 text-[10px] font-semibold">${escapeHtml(w.role_tag)}</span>
+                ${qnBadgeW}
               </div>
               <div class="flex items-center gap-1.5 tabular-nums">
                 <strong class="text-sm ${aShareColor(chgPct)}">${fmtNum(price)}</strong>
@@ -1948,12 +2023,15 @@
     }
 
     // 2. 上半区：持仓 · 买卖与做T点（两行紧凑展示，短句完整不截断）
+    const baseTdx = ledger.tdx_indicators || daily?.tdx_indicators || {};
+    const tdxOverrides = lsGet(LS_TDX_OVERRIDES_KEY, {});
     const holdingsBox = document.getElementById("c-holdings-list");
     if (holdingsBox) {
       holdingsBox.innerHTML = snap.holdings.length
         ? snap.holdings
             .map((h) => {
               const meta = stocks[h.code] || {};
+              const qnBadgeC = qinniuBadgeHtml({ ...(baseTdx[h.code] || {}), ...(tdxOverrides[h.code] || {}) }, h.price);
               const st = holdingStrategies[h.code] || {
                 stance: "持股观察",
                 stance_tone: "neutral",
@@ -1999,6 +2077,7 @@
                     <div class="text-xs text-[#64748B] leading-[1.4] tabular-nums">
                       ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)}${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
                     </div>
+                    ${qnBadgeC ? `<div class="pt-0.5">${qnBadgeC}</div>` : ""}
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
                     <div class="px-2 py-1.5 min-w-0 ${buyHit ? "c-inner-box-buy-hit" : "c-box-buy"}">
@@ -2078,6 +2157,7 @@
                   : `<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#606E80] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
 
               const innerBoxCls = inZone ? "c-inner-box-triggered" : "c-inner-box";
+              const qnBadgeCW = qinniuBadgeHtml({ ...(baseTdx[w.code] || {}), ...(tdxOverrides[w.code] || {}) }, price);
               return `
                 <div class="${inZone ? "c-card-triggered" : "c-card-normal"} px-2.5 py-2 space-y-1.5">
                   <div class="flex items-center justify-between gap-1.5 leading-tight">
@@ -2091,6 +2171,7 @@
                       ${devPill}
                     </div>
                   </div>
+                  ${qnBadgeCW ? `<div>${qnBadgeCW}</div>` : ""}
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
                     <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
                       <div class="text-[10px] text-[#86909C] whitespace-nowrap">伏击买点</div>
@@ -2113,17 +2194,15 @@
         : '<div class="terminal-card p-3 text-xs text-[#86909C]">当前观察名单均已建仓或暂空</div>';
     }
 
-    // 4. 底部折叠区：通达信三指标明细（默认收起）
+    // 4. 底部折叠区：通达信四指标明细（含擒牛线，默认收起）
     const stockKeys = Object.keys(stocks).filter((c) => !stocks[c]?.hide_in_core_pool && !stocks[c]?.hide_in_tdx_collapse);
     const collapseTitle = document.getElementById("tdx-collapse-title");
     const collapseBody = document.getElementById("tdx-collapse-body");
     if (collapseTitle) {
       const isOpen = collapseBody && !collapseBody.classList.contains("hidden");
-      collapseTitle.textContent = `${isOpen ? "收起" : "展开"}通达信三指标明细 (${stockKeys.length}只)`;
+      collapseTitle.textContent = `${isOpen ? "收起" : "展开"}通达信四指标明细 (含擒牛线 · ${stockKeys.length}只)`;
     }
 
-    const tdxOverrides = lsGet(LS_TDX_OVERRIDES_KEY, {});
-    const baseTdx = ledger.tdx_indicators || daily?.tdx_indicators || {};
     const baseAssess = daily?.strategy?.tdx_assessments || {};
     const priceMap = {};
     (daily?.monitoring_matrix || []).forEach((r) => {
@@ -2190,6 +2269,7 @@
               </div>
             </div>
 
+            ${qinniuBadgeHtml(t, px) ? `<div class="flex items-center justify-between gap-2 rounded-lg bg-[#F2F3F6] border border-[#C3CED7]/55 px-2.5 py-1.5 text-[10px]"><span class="text-[#606E80] font-medium">擒牛线主趋势</span>${qinniuBadgeHtml(t, px)}</div>` : ""}
             ${triggers.length ? `<div class="rounded-lg bg-[#FFF5F6] border border-[#FF6572]/35 px-2.5 py-1.5 text-[11px] text-[#D92D3E]">红灯：${escapeHtml(triggers.join("；"))}</div>` : `<div class="text-[11px] text-[#4E5969] truncate">${escapeHtml(zy.cap_status || "")} · ${escapeHtml(kp.label || "")}</div>`}
             ${t.ma_snapshot ? `<div class="text-[10px] text-[#86909C] truncate">${escapeHtml(t.ma_snapshot)}</div>` : ""}
 
@@ -2720,7 +2800,7 @@
       if (title && cachedState) {
         const stks = cachedState.config?.stocks || {};
         const cnt = Object.keys(stks).filter((c) => !stks[c]?.hide_in_core_pool && !stks[c]?.hide_in_tdx_collapse).length;
-        title.textContent = `${isHidden ? "展开" : "收起"}通达信三指标明细 (${cnt}只)`;
+        title.textContent = `${isHidden ? "展开" : "收起"}通达信四指标明细 (含擒牛线 · ${cnt}只)`;
       }
     });
 
