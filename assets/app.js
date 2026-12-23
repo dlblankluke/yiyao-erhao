@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-24-v25";
+  const APP_CACHE_VERSION = "2026-12-24-v26";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -1238,11 +1238,16 @@
 
         const avg = chgs.length ? chgs.reduce((a, b) => a + b, 0) / chgs.length : null;
         avgByGroup[grp.id] = avg;
+        const grpTag = grp.locked
+          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] text-[9px] font-semibold">固定</span>'
+          : grp.is_hot_sector
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/50 text-[9px] font-semibold">热板${grp.updated_date ? `·${escapeHtml(String(grp.updated_date).slice(5))}` : ""}</span>`
+          : "";
 
         return `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between px-0.5">
-              <span class="text-xs font-bold text-[#4E5969]">${escapeHtml(grp.title)}</span>
+              <span class="text-xs font-bold text-[#4E5969] inline-flex items-center">${escapeHtml(grp.title)}${grpTag}</span>
               ${avg !== null ? `<span class="text-[11px] font-semibold tabular-nums ${aShareColor(avg)}">均 ${fmtSignedPct(avg)}</span>` : ""}
             </div>
             <div class="grid grid-cols-2 gap-2">${tilesHtml}</div>
@@ -1251,6 +1256,10 @@
       .join("");
 
     container.innerHTML = groupsHtml;
+    const svFoot = document.getElementById("sector-vanes-footnote");
+    if (svFoot && config.sector_vanes_meta?.footnote) {
+      svFoot.textContent = config.sector_vanes_meta.footnote;
+    }
 
     const techAvg = avgByGroup["tech"];
     const divAvg = avgByGroup["dividend"];

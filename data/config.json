@@ -216,11 +216,13 @@
       "support_high": 14.17,
       "no_chase_above": 14.35,
       "core_badge_date": "2026-12-24",
-      "core_badge": "🟡 明日股东会·观望",
-      "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 明日股东会·观望",
-      "custom_playbook": "消费次选·今日(12-24)股东会：量比0.58极度缩量贴线14.17，但飞龙77.37/83.10高位死叉且游资减半，放量站稳线上再看。",
-      "note": "消费次选 · 今日(12-24)股东会，缩量贴线14.17观望"
+      "core_badge": "⚪ 60分·未满70移出",
+      "core_badge_light": "neutral",
+      "custom_status_badge": "⚪ 60分·未满70移出",
+      "custom_playbook": "四指标综合60分未满70分准入线，已移出重点观察池；仅保留2026-12-24临时股东大会事件提醒。",
+      "note": "60分未满70移出观察池 · 仅保留12-24股东会提醒",
+      "hide_in_core_pool": true,
+      "watchlist_score": 60
     },
     "600821": {
       "code": "600821",
@@ -320,12 +322,13 @@
       "support_high": 14.9,
       "no_chase_above": 15.3,
       "core_badge_date": "2026-12-24",
-      "core_badge": "🟡 控盘190·波高盯线",
+      "core_badge": "🟡 75分·控盘190暂缓",
       "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 控盘190·波高盯线",
-      "custom_playbook": "观察第一顺位·暂缓开仓：控盘190.09+融资净买3876万极强，但飞龙波值78.53超65滤网且跌破成本15.66；叠加与浪潮同属软件板块，等回踩擒牛线14.83企稳且浪潮明确去留后再决定是否切换。",
-      "note": "观察首位(暂缓开仓)：控盘190但波值78.53>65，等回踩14.75-14.90且浪潮明朗",
-      "hide_in_core_pool": false
+      "custom_status_badge": "🟡 75分·控盘190暂缓",
+      "custom_playbook": "75分(观察第一顺位·暂缓开仓)：控盘190.09+融资净买3876万极强，但飞龙波值78.53超65滤网且与浪潮同属软件板块；等回踩擒牛线14.83(14.75-14.90)且浪潮去留明确后再切换。",
+      "note": "75分·观察首位(暂缓)：与浪潮同板块，等回踩14.83且浪潮明朗",
+      "hide_in_core_pool": false,
+      "watchlist_score": 75
     },
     "002965": {
       "code": "002965",
@@ -346,6 +349,30 @@
       "custom_status_badge": "⚪ 零控盘·剔除",
       "custom_playbook": "日线控盘 0.00 归零，移出重点买单观察池。",
       "note": "零控盘归零，移出观察池"
+    },
+    "605108": {
+      "code": "605108",
+      "name": "同庆楼",
+      "role": "consumer_offense",
+      "role_label": "77分·分歧观察",
+      "short_role": "分歧观察",
+      "pair_group": null,
+      "priority": 2,
+      "secid": "1.605108",
+      "tx_code": "sh605108",
+      "support_low": 12.9,
+      "support_high": 13.1,
+      "no_chase_above": 13.3,
+      "plan_shares": 200,
+      "watchlist_score": 77,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "core_badge_date": "2026-12-24",
+      "core_badge": "🟡 77分·严禁追高",
+      "core_badge_light": "yellow",
+      "custom_status_badge": "🟡 77分·严禁追高",
+      "custom_playbook": "77分(分歧低吸观察)：控盘134.59创新高+游资+53.86，但30分波值93.99严重超买；仅看放量分歧回踩30分擒牛线12.90-13.10企稳，高开不回头直接目送。",
+      "note": "77分·严禁追高：仅看分歧回踩12.90-13.10企稳，高开目送"
     }
   },
   "thermometers": [
@@ -385,7 +412,9 @@
   "sector_vanes": [
     {
       "id": "tech",
-      "title": "科技跷跷板",
+      "locked": true,
+      "updated_date": "2026-12-23",
+      "title": "跷跷板 · 科技与算力硬件",
       "items": [
         {
           "code": "513310",
@@ -400,40 +429,24 @@
           "role": "国产硬科"
         },
         {
-          "code": "159107",
-          "tx_code": "sz159107",
-          "name": "创业板软件ETF",
-          "role": "AI软件"
+          "code": "300308",
+          "tx_code": "sz300308",
+          "name": "中际旭创",
+          "role": "算力硬件压制锚"
         },
         {
-          "code": "600410",
-          "tx_code": "sh600410",
-          "name": "华胜天成",
-          "role": "算力高标"
-        }
-      ]
-    },
-    {
-      "id": "pharma",
-      "title": "医药共振",
-      "items": [
-        {
-          "code": "603259",
-          "tx_code": "sh603259",
-          "name": "药明康德",
-          "role": "CXO中军"
-        },
-        {
-          "code": "002317",
-          "tx_code": "sz002317",
-          "name": "众生药业",
-          "role": "医药弹性"
+          "code": "300502",
+          "tx_code": "sz300502",
+          "name": "新易盛",
+          "role": "光模块抽血锚"
         }
       ]
     },
     {
       "id": "dividend",
-      "title": "红利对照",
+      "locked": true,
+      "updated_date": "2026-12-23",
+      "title": "银行红利块 · 防守锚",
       "items": [
         {
           "code": "600900",
@@ -450,38 +463,86 @@
       ]
     },
     {
-      "id": "consumer",
-      "title": "消费情绪",
+      "id": "hot_fishery",
+      "locked": false,
+      "is_hot_sector": true,
+      "updated_date": "2026-12-23",
+      "title": "水产渔业 · 避险新主线",
       "items": [
         {
-          "code": "000888",
-          "tx_code": "sz000888",
-          "name": "峨眉山A",
-          "role": "文旅高标"
+          "code": "002086",
+          "tx_code": "sz002086",
+          "name": "东方海洋",
+          "role": "涨停·主力+10.9亿"
         },
         {
-          "code": "603288",
-          "tx_code": "sh603288",
-          "name": "海天味业",
-          "role": "调味中军"
+          "code": "600467",
+          "tx_code": "sh600467",
+          "name": "好当家",
+          "role": "涨停情绪锚·<70禁买"
         }
       ]
     },
     {
-      "id": "macro",
-      "title": "大盘周期",
+      "id": "hot_robot",
+      "locked": false,
+      "is_hot_sector": true,
+      "updated_date": "2026-12-23",
+      "title": "机器人 · 高标抱团",
       "items": [
         {
-          "code": "300059",
-          "tx_code": "sz300059",
-          "name": "东方财富",
-          "role": "流动性锚"
+          "code": "000573",
+          "tx_code": "sz000573",
+          "name": "粤宏远A",
+          "role": "5连板空间锚"
         },
         {
-          "code": "601899",
-          "tx_code": "sh601899",
-          "name": "紫金矿业",
-          "role": "顺周期锚"
+          "code": "000795",
+          "tx_code": "sz000795",
+          "name": "英洛华",
+          "role": "2连板·稀土机器人"
+        }
+      ]
+    },
+    {
+      "id": "hot_food",
+      "locked": false,
+      "is_hot_sector": true,
+      "updated_date": "2026-12-23",
+      "title": "食品饮料 · 消费活口",
+      "items": [
+        {
+          "code": "603696",
+          "tx_code": "sh603696",
+          "name": "安记食品",
+          "role": "2连板·食品活口"
+        },
+        {
+          "code": "605108",
+          "tx_code": "sh605108",
+          "name": "同庆楼",
+          "role": "首板·5日连买"
+        }
+      ]
+    },
+    {
+      "id": "hot_litho",
+      "locked": false,
+      "is_hot_sector": true,
+      "updated_date": "2026-12-23",
+      "title": "光刻机 · 量子数字安全",
+      "items": [
+        {
+          "code": "002338",
+          "tx_code": "sz002338",
+          "name": "奥普光电",
+          "role": "光刻机光学核心"
+        },
+        {
+          "code": "002017",
+          "tx_code": "sz002017",
+          "name": "东信和平",
+          "role": "4天2板·量子安全"
         }
       ]
     }
@@ -532,7 +593,8 @@
     "半导体",
     "汇率",
     "人民币",
-    "美联储"
+    "美联储",
+    "同庆楼"
   ],
   "holidays": [
     "2026-01-01",
@@ -585,5 +647,146 @@
     ],
     "pool_endorse": "首旅酒店(110/112双组合) · 千禾味业(604组合)",
     "footnote": "注：社保真实持仓按季报披露（下轮大更新：2026年报/2027一季报），盘中仅看 BK0520 风格温度"
+  },
+  "watchlist_rules": {
+    "name": "重点观察池四指标准入制（100 分制）",
+    "min_score": 70,
+    "weights": {
+      "qinniu": 30,
+      "kongpan": 25,
+      "zhuoyao": 25,
+      "feilong": 20
+    },
+    "veto_conditions": [
+      "日线擒牛线绿线压制/深幅破位",
+      "主力控盘为 0.00",
+      "主力捉妖游资为负/散户接盘"
+    ],
+    "policy": "总分 < 70 分或触发任一否决项的个股，一律不得加入重点观察池（即使涨停或上龙虎榜也只允许放进盘中风向标看情绪）。",
+    "excluded_examples": [
+      {
+        "code": "600467",
+        "name": "好当家",
+        "score": 30,
+        "reason": "双否决"
+      },
+      {
+        "code": "603803",
+        "name": "瑞斯康达",
+        "score": 41,
+        "reason": "未满70分"
+      },
+      {
+        "code": "002965",
+        "name": "祥鑫科技",
+        "score": 56,
+        "reason": "否决(控盘0.00)"
+      },
+      {
+        "code": "600258",
+        "name": "首旅酒店",
+        "score": 60,
+        "reason": "未满70分"
+      },
+      {
+        "code": "002249",
+        "name": "大洋电机",
+        "score": 61,
+        "reason": "否决已清仓"
+      }
+    ]
+  },
+  "sector_vanes_meta": {
+    "updated_date": "2026-12-23",
+    "footnote": "固定保留跷跷板与银行红利 · 热门板块每日收盘刷新（情绪锚点不等同买点）"
+  },
+  "hot_sectors": {
+    "updated_date": "2026-12-23",
+    "groups": [
+      {
+        "id": "hot_fishery",
+        "locked": false,
+        "is_hot_sector": true,
+        "updated_date": "2026-12-23",
+        "title": "水产渔业 · 避险新主线",
+        "items": [
+          {
+            "code": "002086",
+            "tx_code": "sz002086",
+            "name": "东方海洋",
+            "role": "涨停·主力+10.9亿"
+          },
+          {
+            "code": "600467",
+            "tx_code": "sh600467",
+            "name": "好当家",
+            "role": "涨停情绪锚·<70禁买"
+          }
+        ]
+      },
+      {
+        "id": "hot_robot",
+        "locked": false,
+        "is_hot_sector": true,
+        "updated_date": "2026-12-23",
+        "title": "机器人 · 高标抱团",
+        "items": [
+          {
+            "code": "000573",
+            "tx_code": "sz000573",
+            "name": "粤宏远A",
+            "role": "5连板空间锚"
+          },
+          {
+            "code": "000795",
+            "tx_code": "sz000795",
+            "name": "英洛华",
+            "role": "2连板·稀土机器人"
+          }
+        ]
+      },
+      {
+        "id": "hot_food",
+        "locked": false,
+        "is_hot_sector": true,
+        "updated_date": "2026-12-23",
+        "title": "食品饮料 · 消费活口",
+        "items": [
+          {
+            "code": "603696",
+            "tx_code": "sh603696",
+            "name": "安记食品",
+            "role": "2连板·食品活口"
+          },
+          {
+            "code": "605108",
+            "tx_code": "sh605108",
+            "name": "同庆楼",
+            "role": "首板·5日连买"
+          }
+        ]
+      },
+      {
+        "id": "hot_litho",
+        "locked": false,
+        "is_hot_sector": true,
+        "updated_date": "2026-12-23",
+        "title": "光刻机 · 量子数字安全",
+        "items": [
+          {
+            "code": "002338",
+            "tx_code": "sz002338",
+            "name": "奥普光电",
+            "role": "光刻机光学核心"
+          },
+          {
+            "code": "002017",
+            "tx_code": "sz002017",
+            "name": "东信和平",
+            "role": "4天2板·量子安全"
+          }
+        ]
+      }
+    ]
   }
 }
