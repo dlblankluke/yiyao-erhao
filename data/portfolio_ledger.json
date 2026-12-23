@@ -6,7 +6,7 @@
   "initial_total_assets": 30253.48,
   "net_contributed_capital": 30254.41,
   "fund_total_shares": 30274.8604,
-  "last_nav": 1.015396,
+  "last_nav": 1.021765,
   "cash": 10357.79,
   "available_cash": 10356.79,
   "frozen_cash": 0.0,
@@ -20,7 +20,7 @@
       "sellable_note": "占23.14% · 今早7.16低吸400股(T+1锁仓)/在途7.35挂卖400股(剩余可卖200) · 日线控盘连升至70.81 / 擒牛线7.19",
       "bought_today_shares": 400,
       "avg_cost": 7.224,
-      "last_price": 7.2,
+      "last_price": 7.19,
       "today_pnl": -13.03,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
@@ -34,7 +34,7 @@
       "sellable_note": "占16.23% · 早盘16.64/16.80/16.92三档出600股 · 底仓成本压至13.550(浮盈垫厚)，剩余300股不卖",
       "bought_today_shares": 0,
       "avg_cost": 13.55,
-      "last_price": 16.84,
+      "last_price": 16.69,
       "today_pnl": 424.88,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 85.5
@@ -48,7 +48,7 @@
       "sellable_note": "占15.25% · 全部700股挂在7.00待撤 · 组合唯一零控盘标的，午后撤单择机整笔清仓",
       "bought_today_shares": 0,
       "avg_cost": 7.058,
-      "last_price": 6.78,
+      "last_price": 6.69,
       "today_pnl": -42.0,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
@@ -62,7 +62,7 @@
       "sellable_note": "占12.10% · 今早12.50建仓300股(今日T+1锁定，12-24解锁) · 含5元佣金成本12.517 / 守擒牛线12.37",
       "bought_today_shares": 300,
       "avg_cost": 12.517,
-      "last_price": 12.55,
+      "last_price": 12.32,
       "today_pnl": 9.96,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
