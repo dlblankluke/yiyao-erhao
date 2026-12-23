@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-23-v23";
+  const APP_CACHE_VERSION = "2026-12-23-v24";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -956,9 +956,11 @@
       }
     });
 
-    // Preview T+1 auto-unlock when Beijing date moves past ledger.last_trading_date
+    // Preview T+1 auto-unlock when Beijing date moves past ledger.last_trading_date,
+    // while keeping intraday bought_today_shares locked when viewing today's live snapshot.
     const chinaToday = getChinaDateStr();
     const isNewDayT1Unlocked = Boolean(ledger.last_trading_date && chinaToday > String(ledger.last_trading_date));
+    const isTodayStrategy = Boolean(ledger.daily_strategy_date && chinaToday === String(ledger.daily_strategy_date));
 
     const holdings = Object.values(ledger.holdings || {}).filter((h) => h.total_shares > 0);
     let mv = 0;
@@ -975,7 +977,12 @@
       if (h.role === "tactical_short") shortMv += val;
       if (h.role === "dividend_defense") divi += val;
       if (h.role === "consumer_offense") cons += val;
-      const effectiveSellable = isNewDayT1Unlocked ? h.total_shares : Number(h.sellable_shares || 0);
+      const boughtToday = Number(h.bought_today_shares || 0);
+      const effectiveSellable = isNewDayT1Unlocked
+        ? isTodayStrategy && boughtToday > 0
+          ? Math.max(0, Number(h.total_shares || 0) - boughtToday)
+          : Number(h.total_shares || 0)
+        : Number(h.sellable_shares || 0);
       return {
         ...h,
         sellable_shares: effectiveSellable,
@@ -1563,7 +1570,15 @@
           .join("")
       : '<div class="text-[#86909C]">暂无个股公告</div>';
 
-    document.getElementById("discipline-bar").innerHTML = (st.discipline_bar || [])
+    const ruleItems = [...(st.discipline_bar || [])];
+    const ledgerRules = Array.isArray(ledger?.discipline_rules) ? ledger.discipline_rules : [];
+    ledgerRules.forEach((r) => {
+      const txt = r && typeof r === "object" ? `【${r.title}】${r.detail}` : String(r || "");
+      if (txt && !ruleItems.some((x) => String(x).includes(r?.title || txt))) {
+        ruleItems.push(txt);
+      }
+    });
+    document.getElementById("discipline-bar").innerHTML = ruleItems
       .map((line) => `<li>${escapeHtml(line)}</li>`)
       .join("");
   }
