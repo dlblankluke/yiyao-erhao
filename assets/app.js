@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-24-v26";
+  const APP_CACHE_VERSION = "2026-12-24-v27";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
@@ -26,6 +26,7 @@
   let lastRefreshTriggerMs = 0;
   let lastOffHoursMacroMs = 0;
   let liveTimer = null;
+  let openingTToggledByUser = false;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -2046,6 +2047,35 @@
         `严守 ${snap.max_ratio_pct}% 总仓位红线 · 单票过夜≤35%`;
     }
 
+    // 1.5 融合版竞价做 T 速查卡片（09:25 竞价自动展开，可随时手动折叠）
+    const ot = config.opening_t_rules || null;
+    const otTitleEl = document.getElementById("opening-t-title");
+    const otSubEl = document.getElementById("opening-t-subtitle");
+    const otListEl = document.getElementById("opening-t-list");
+    const otBodyEl = document.getElementById("opening-t-body");
+    const otChevEl = document.getElementById("opening-t-chevron");
+    if (ot && otListEl) {
+      if (otTitleEl && ot.title) otTitleEl.textContent = ot.title;
+      if (otSubEl && ot.subtitle) otSubEl.textContent = ot.subtitle;
+      otListEl.innerHTML = (ot.rules || [])
+        .map((r) => {
+          const tagCls = trafficLightClass(r.tone || "neutral");
+          return `
+            <div class="rounded-lg bg-white border border-[#C3CED7]/55 px-2.5 py-1.5 space-y-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-[#181D25]">${escapeHtml(r.pattern)}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${tagCls}">${escapeHtml(r.tag)}</span>
+              </div>
+              <div class="text-[11px] text-[#4E5969] leading-snug">${escapeHtml(r.action)}</div>
+            </div>`;
+        })
+        .join("");
+      if (!openingTToggledByUser && otBodyEl && getChinaMarketSession(config?.holidays || []).isAuction) {
+        otBodyEl.classList.remove("hidden");
+        if (otChevEl) otChevEl.textContent = "收起 ▴";
+      }
+    }
+
     // 2. 上半区：持仓 · 买卖与做T点（两行紧凑展示，短句完整不截断）
     const baseTdx = ledger.tdx_indicators || daily?.tdx_indicators || {};
     const tdxOverrides = lsGet(LS_TDX_OVERRIDES_KEY, {});
@@ -2814,7 +2844,15 @@
       if (chev) chev.textContent = isHidden ? "展开全文 ▾" : "收起 ▴";
     });
 
-    // Module C: collapsible TDX details & packet import modal
+    // Module C: opening T quick-ref card & collapsible TDX details
+    document.getElementById("toggle-opening-t-btn")?.addEventListener("click", () => {
+      openingTToggledByUser = true;
+      const body = document.getElementById("opening-t-body");
+      const chev = document.getElementById("opening-t-chevron");
+      const isHidden = body.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "展开 ▾" : "收起 ▴";
+    });
+
     document.getElementById("toggle-tdx-collapse-btn")?.addEventListener("click", () => {
       const body = document.getElementById("tdx-collapse-body");
       const chev = document.getElementById("tdx-collapse-chevron");

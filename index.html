@@ -392,6 +392,27 @@
         </div>
       </div>
 
+      <!-- 融合版竞价做 T 速查（默认收起，09:25 竞价自动展开） -->
+      <div class="blueprint-band">
+        <div class="terminal-card overflow-hidden">
+          <button id="toggle-opening-t-btn" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/40 transition">
+            <span class="inline-flex items-center gap-1.5 min-w-0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#606E80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+              <span id="opening-t-title" class="text-xs font-bold text-[#181D25] truncate">竞价做 T 速查 · 融合风控版</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[9px] font-semibold shrink-0">09:25</span>
+            </span>
+            <span id="opening-t-chevron" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">展开 ▾</span>
+          </button>
+          <div id="opening-t-body" class="hidden border-t border-[#C3CED7]/55 p-2.5 space-y-2">
+            <div id="opening-t-subtitle" class="rounded-lg bg-white border border-[#C3CED7]/55 px-2.5 py-1.5 text-[10px] text-[#606E80] leading-snug">--</div>
+            <div id="opening-t-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- 上半区：持仓 · 买卖与做T点 -->
       <div class="blueprint-band">
         <div class="space-y-1.5">
@@ -576,8 +597,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261224v36"></script>
-  <script src="assets/app.js?v=20261224v36"></script>
+  <script src="data/bundle.js?v=20261224v37"></script>
+  <script src="assets/app.js?v=20261224v37"></script>
   <script src="assets/glisse/glisse-react.js?v=20261221v29"></script>
 </body>
 </html>
