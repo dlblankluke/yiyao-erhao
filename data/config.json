@@ -123,10 +123,10 @@
       "code": "600901",
       "name": "江苏金租",
       "role": "dividend_defense",
-      "role_label": "72分·防御备选",
+      "role_label": "72分·第4顺位",
       "short_role": "防御备选",
       "pair_group": "dividend",
-      "priority": 3,
+      "priority": 4,
       "secid": "1.600901",
       "tx_code": "sh600901",
       "budget_min": 3000,
@@ -309,10 +309,10 @@
       "code": "002439",
       "name": "启明星辰",
       "role": "tactical_short",
-      "role_label": "79分·观察首位",
+      "role_label": "79分·第2顺位",
       "short_role": "观察首位",
       "pair_group": null,
-      "priority": 1,
+      "priority": 2,
       "secid": "0.002439",
       "tx_code": "sz002439",
       "budget_min": 1552,
@@ -356,10 +356,10 @@
       "code": "605108",
       "name": "同庆楼",
       "role": "consumer_offense",
-      "role_label": "76分·次选观察",
+      "role_label": "76分·第3顺位",
       "short_role": "次选观察",
       "pair_group": null,
-      "priority": 2,
+      "priority": 3,
       "secid": "1.605108",
       "tx_code": "sh605108",
       "support_low": 12.0,
@@ -376,6 +376,30 @@
       "custom_playbook": "76分(次选观察)：日控盘146.68(+12.09)+游资+50.80但30分转绿(12.94/游资-21.28)，今日放量回踩-5.19%；等缩量靠近11.85日擒牛线(12.00-12.30)企稳再看。",
       "note": "76分·次选观察：30分转绿，等缩量回踩12.00-12.30靠近11.85日线",
       "hide_in_core_pool": false
+    },
+    "603106": {
+      "code": "603106",
+      "name": "恒银科技",
+      "role": "tactical_short",
+      "role_label": "81分·观察首位",
+      "short_role": "观察首位",
+      "pair_group": null,
+      "priority": 1,
+      "secid": "1.603106",
+      "tx_code": "sh603106",
+      "support_low": 6.85,
+      "support_high": 7.05,
+      "no_chase_above": 7.25,
+      "plan_shares": 400,
+      "watchlist_score": 81,
+      "ex_dividend_date": null,
+      "dividend_per_share": 0.0,
+      "core_badge_date": "2026-12-25",
+      "core_badge": "🟡 81分·回马枪等缩量",
+      "core_badge_light": "yellow",
+      "custom_status_badge": "🟡 81分·回马枪等缩量",
+      "custom_playbook": "81分(新晋观察第一顺位)：09:31秒板+控盘91.23陡升+游资+45.53，踩中AI金融/数币主线；逼近前高7.57且含12-22高管减持9.66万股提示，严禁早盘追高，仅等缩量回调至涨停板内部6.85-7.05企稳，明日须先卖后买。",
+      "note": "81分·观察首位：严禁追高，等缩量回踩6.85-7.05企稳(先卖后买)"
     }
   },
   "thermometers": [
@@ -483,6 +507,12 @@
           "tx_code": "sz301550",
           "name": "斯菱智驱",
           "role": "20cm·主力+12亿"
+        },
+        {
+          "code": "002126",
+          "tx_code": "sz002126",
+          "name": "银轮股份",
+          "role": "27.73涨停·中军锚(零控盘)"
         }
       ]
     },
@@ -525,6 +555,12 @@
           "tx_code": "sz002368",
           "name": "太极股份",
           "role": "+6.21%·成交11.9亿"
+        },
+        {
+          "code": "002268",
+          "tx_code": "sz002268",
+          "name": "电科网安",
+          "role": "成交41.8亿·总龙头锚(忌追)"
         }
       ]
     },
@@ -591,7 +627,8 @@
     "汇率",
     "人民币",
     "美联储",
-    "同庆楼"
+    "同庆楼",
+    "恒银科技"
   ],
   "holidays": [
     "2026-01-01",
@@ -690,6 +727,34 @@
         "name": "大洋电机",
         "score": 61,
         "reason": "否决已清仓"
+      },
+      {
+        "code": "603284",
+        "name": "林平发展",
+        "score": 74,
+        "reason": "降级忽略(7.02亿袖珍次新/换手18.61%/控盘13.96/单手3726元)"
+      },
+      {
+        "code": "002126",
+        "name": "银轮股份",
+        "score": 61,
+        "reason": "零控盘否决(仅作机器人中军情绪锚，待出紫色控盘柱后复评)"
+      },
+      {
+        "code": "603976",
+        "name": "正川股份",
+        "score": 37,
+        "reason": "绿线+零控盘双否决直接淘汰"
+      }
+    ],
+    "feilong_rules": [
+      {
+        "title": "飞龙 + 控盘共振",
+        "detail": "单出飞龙启动柱但主力控盘为 0.00 一律否决，不入观察池。"
+      },
+      {
+        "title": "涨停回马枪 + 去弱留强",
+        "detail": "飞龙涨停信号先观察、等缩量回调至涨停板内部或支撑位低吸，不追次日高开；主线缩容分歧期只盯核心、果断淘汰后排跟风弱股。"
       }
     ]
   },
@@ -718,6 +783,12 @@
             "tx_code": "sz301550",
             "name": "斯菱智驱",
             "role": "20cm·主力+12亿"
+          },
+          {
+            "code": "002126",
+            "tx_code": "sz002126",
+            "name": "银轮股份",
+            "role": "27.73涨停·中军锚(零控盘)"
           }
         ]
       },
@@ -760,6 +831,12 @@
             "tx_code": "sz002368",
             "name": "太极股份",
             "role": "+6.21%·成交11.9亿"
+          },
+          {
+            "code": "002268",
+            "tx_code": "sz002268",
+            "name": "电科网安",
+            "role": "成交41.8亿·总龙头锚(忌追)"
           }
         ]
       },

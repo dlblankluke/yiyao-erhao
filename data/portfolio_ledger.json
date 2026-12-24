@@ -106,8 +106,8 @@
       "buy_short": "弹性偏弱不加仓",
       "sell_t_low": 12.65,
       "sell_t_high": 12.8,
-      "sell_t_cond": "借今日股东会脉冲12.65-12.80兑现300股(约3800元)腾出软件仓位；下方守住12.33与日擒牛线12.40，放量转绿止损",
-      "sell_short": "借会脉冲12.65-12.80兑现300股",
+      "sell_t_cond": "板块已确认后排定位，借今日股东会脉冲12.65-12.80果断去弱留强兑现300股，为恒银科技/启明星辰回踩腾出弹药；下方守住12.33与日擒牛线12.40，放量转绿止损",
+      "sell_short": "后排定位，借会12.65-12.80兑现腾弹药",
       "t_opportunity": "择机去弱",
       "key_levels": "日擒牛线12.40 / 30分绿线12.49 / 防守今低12.33",
       "key_primary": "日擒牛线12.40",
@@ -116,52 +116,68 @@
   },
   "watchlist": [
     {
+      "code": "603106",
+      "name": "恒银科技",
+      "score": 81,
+      "role_tag": "81分·观察第一顺位 · 首选",
+      "short_tag": "81分·首选",
+      "buy_low": 6.85,
+      "buy_high": 7.05,
+      "plan_shares": 400,
+      "plan_label": "明日须先卖后买 / 400股(约2820元)",
+      "est_amt": 2820,
+      "budget_green": false,
+      "budget_note": "禁早盘追高·高管减持提示",
+      "trigger_short": "09:31秒板+控盘91.23+游资+45.53；逼近前高7.57且含高管减持，等缩量回踩6.85-7.05",
+      "strategy_note": "81分·新晋观察第一顺位：09:31秒板+控盘91.23陡升+游资+45.53，踩中AI金融/数币主线；但逼近前高7.57且含12-22高管减持9.66万股提示，严禁早盘追高，仅等缩量回调至涨停板内部6.85-7.05企稳，明日须先卖后买"
+    },
+    {
       "code": "002439",
       "name": "启明星辰",
       "score": 79,
-      "role_tag": "79分·观察第一顺位 · 首选",
-      "short_tag": "79分·首选",
+      "role_tag": "79分·第2顺位",
+      "short_tag": "79分·盯30分",
       "buy_low": 15.5,
       "buy_high": 15.65,
       "plan_shares": 200,
-      "plan_label": "先卖后买 / 200股(约3130元)",
+      "plan_label": "明日须先卖后买 / 200股(约3130元)",
       "est_amt": 3130,
       "budget_green": false,
-      "budget_note": "先出浪潮/千禾·留意1-05解禁",
-      "trigger_short": "日控盘197.34+30分站稳15.58且波43；先出浪潮/千禾再切，留意2027-01-05解禁",
-      "strategy_note": "79分·观察第一顺位：须先出浪潮/千禾腾额后再切换；30分擒牛线15.58红、波43.04健康，留意2027-01-05预计解禁2.83亿股仅做短线波段"
+      "budget_note": "先出浪潮再切·留意1-05解禁",
+      "trigger_short": "日控盘197.34+30分站稳15.58且波43；先出浪潮再切，留意2027-01-05解禁",
+      "strategy_note": "79分·第2顺位：须先出浪潮再切换；30分擒牛线15.58红、波43.04健康，留意2027-01-05预计解禁2.83亿股仅做短线波段，明日须先卖后买"
     },
     {
       "code": "605108",
       "name": "同庆楼",
       "score": 76,
-      "role_tag": "76分·次选观察",
+      "role_tag": "76分·第3顺位",
       "short_tag": "76分·等缩量",
       "buy_low": 12.0,
       "buy_high": 12.3,
       "plan_shares": 200,
-      "plan_label": "先卖后买 / 200股(约2460元)",
+      "plan_label": "明日须先卖后买 / 200股(约2460元)",
       "est_amt": 2460,
       "budget_green": false,
       "budget_note": "30分转绿·等缩量靠近11.85",
       "trigger_short": "日控盘146.68+游资+50.80但30分转绿；等缩量回踩12.00-12.30靠近11.85日线",
-      "strategy_note": "76分·次选观察：日控盘146.68+游资+50.80但30分擒牛线12.94转绿、游资-21.28；等缩量靠近11.85日线企稳再看，明日须先卖后买"
+      "strategy_note": "76分·第3顺位：日控盘146.68+游资+50.80但30分擒牛线12.94转绿、游资-21.28；等缩量靠近11.85日线企稳再看，明日须先卖后买"
     },
     {
       "code": "600901",
       "name": "江苏金租",
       "score": 72,
-      "role_tag": "72分·防御备选",
+      "role_tag": "72分·第4顺位",
       "short_tag": "72分·踩线",
       "buy_low": 7.8,
       "buy_high": 7.89,
       "plan_shares": 400,
-      "plan_label": "先卖后买 / 400股(约3156元)",
+      "plan_label": "明日须先卖后买 / 400股(约3156元)",
       "est_amt": 3156,
       "budget_green": false,
       "budget_note": "30分游资负·等企稳",
       "trigger_short": "精准踩稳红擒牛线7.89+控盘343.77，但日飞龙死叉且30分游资-10.56，等企稳",
-      "strategy_note": "72分·新增防御备选：精准踩稳红擒牛线7.89+控盘343.77，但日飞龙死叉且30分游资-10.56，等企稳再看，明日须先卖后买"
+      "strategy_note": "72分·第4顺位防御备选：精准踩稳红擒牛线7.89+控盘343.77，但日飞龙死叉且30分游资-10.56，等企稳再看，明日须先卖后买"
     }
   ],
   "tdx_indicators": {
@@ -417,6 +433,78 @@
       "qinniu_line": 11.85,
       "qinniu_state": "76分·放量回踩等缩量",
       "intraday_ref": "30分 擒牛线12.94绿 / 波57.37-65.04 / 游资-21.28"
+    },
+    "603106": {
+      "updated_at": "2026-12-24",
+      "feilong_bo": 69.49,
+      "feilong_duan": 63.42,
+      "feilong_s_signal": false,
+      "feilong_note": "81分入池 · 09:31秒板逼近前高7.57",
+      "kongpan_level": 91.23,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "rising",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
+      "kongpan_note": "控盘91.23陡升，擒牛线6.52红(逼近前高7.57·等回马枪)",
+      "zhuoyao_hot": 45.53,
+      "zhuoyao_retail": -45.53,
+      "main_cost": 6.65,
+      "qinniu_line": 6.52,
+      "qinniu_state": "81分·等回马枪"
+    },
+    "603284": {
+      "updated_at": "2026-12-24",
+      "feilong_bo": 58.95,
+      "feilong_duan": 49.29,
+      "feilong_s_signal": false,
+      "feilong_note": "74分降级忽略 · 7.02亿袖珍次新",
+      "kongpan_level": 13.96,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
+      "kongpan_note": "控盘仅13.96偏弱，高换手18.61%单手3726元风险收益比差",
+      "zhuoyao_hot": 71.23,
+      "zhuoyao_retail": -71.23,
+      "main_cost": 34.16,
+      "qinniu_line": 32.86,
+      "qinniu_state": "74分·次新忽略"
+    },
+    "002126": {
+      "updated_at": "2026-12-24",
+      "feilong_bo": 35.0,
+      "feilong_duan": 34.01,
+      "feilong_s_signal": false,
+      "feilong_note": "61分否决 · 主升柱但零控盘",
+      "kongpan_level": 0.0,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": true,
+      "kongpan_note": "零控盘否决，仅作机器人中军情绪锚(待出紫色控盘柱后复评)",
+      "zhuoyao_hot": 20.25,
+      "zhuoyao_retail": -20.25,
+      "main_cost": 26.72,
+      "qinniu_line": 26.22,
+      "qinniu_state": "61分·零控盘否决"
+    },
+    "603976": {
+      "updated_at": "2026-12-24",
+      "feilong_bo": 10.74,
+      "feilong_duan": 9.85,
+      "feilong_s_signal": false,
+      "feilong_note": "37分淘汰 · 主升柱但双否决",
+      "kongpan_level": 0.0,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": true,
+      "kongpan_note": "零控盘+擒牛线20.18绿线压制，双否决直接淘汰",
+      "zhuoyao_hot": 22.37,
+      "zhuoyao_retail": -22.37,
+      "main_cost": 19.79,
+      "qinniu_line": 20.18,
+      "qinniu_state": "37分·双否决淘汰"
     }
   },
   "trades": [
@@ -944,6 +1032,14 @@
     {
       "title": "重点观察池四指标准入制（≥70分）",
       "detail": "擒牛线30分 / 主力控盘25分 / 主力捉妖25分 / 飞龙在天20分；总分<70分或触发任一否决项（擒牛线绿线压制/深幅破位、控盘0.00、游资为负/散户接盘）一律禁入买单观察池，仅可放盘中风向标看情绪。"
+    },
+    {
+      "title": "飞龙 + 控盘共振",
+      "detail": "单出飞龙启动柱但主力控盘为 0.00 一律否决，不入观察池。"
+    },
+    {
+      "title": "涨停回马枪 + 去弱留强",
+      "detail": "飞龙涨停信号先观察、等缩量回调至涨停板内部或支撑位低吸，不追次日高开；主线缩容分歧期只盯核心、果断淘汰后排跟风弱股。"
     }
   ]
 }
