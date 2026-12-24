@@ -6,7 +6,7 @@
   "initial_total_assets": 30253.48,
   "net_contributed_capital": 30254.41,
   "fund_total_shares": 30274.8604,
-  "last_nav": 1.021985,
+  "last_nav": 1.024692,
   "cash": 11752.41,
   "available_cash": 11751.41,
   "frozen_cash": 0.0,
@@ -20,7 +20,7 @@
       "sellable_note": "占27.17% · 今早16.45低吸200股(T+1锁仓)/原有300股可卖(当前锁在17.10卖单) · 控盘大增至129.62 / 游资+68.28",
       "bought_today_shares": 200,
       "avg_cost": 14.72,
-      "last_price": 16.86,
+      "last_price": 16.93,
       "today_pnl": 127.97,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 85.5
@@ -34,7 +34,7 @@
       "sellable_note": "占22.85% · 全部可卖(当前锁在7.40卖单，13:00须先撤单) · 破日擒牛线7.20 / 游资翻负-14.63 / 分时控盘归零",
       "bought_today_shares": 0,
       "avg_cost": 7.224,
-      "last_price": 7.09,
+      "last_price": 7.07,
       "today_pnl": -100.0,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
@@ -48,7 +48,7 @@
       "sellable_note": "占12.09% · 全部可卖(当前锁在12.80卖单) · 光脚阳线收复12.40擒牛线 / 控盘升至71.77 / 明日股东会",
       "bought_today_shares": 0,
       "avg_cost": 12.517,
-      "last_price": 12.5,
+      "last_price": 12.45,
       "today_pnl": 54.0,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 0.0
