@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-25-v30";
+  const APP_CACHE_VERSION = "2026-12-28-v31";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";

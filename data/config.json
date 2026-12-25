@@ -56,18 +56,18 @@
       "tx_code": "sh603456",
       "support_low": 16.3,
       "support_high": 16.5,
-      "resist_low": 17.1,
+      "resist_low": 16.95,
       "resist_high": 17.25,
       "t_shares": 200,
       "breakout_turnover_min": 1.5,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "🟢 控盘130·冲17.10做正T",
+      "core_badge_date": "2026-12-28",
+      "core_badge": "🟢 控盘142极稳·冲16.95+瘦身",
       "core_badge_light": "green",
-      "custom_status_badge": "🟢 控盘130·冲17.10做正T",
-      "custom_playbook": "收16.93(+1.44%)、控盘突破130.09(+12.23)、游资+70.00；16.45低吸单已浮盈+2.92%。12-25全额解锁：30分波值86.74高位钝化，早盘冲前高17.10-17.25挂卖200股做正T(+4%+)并保留300股底仓。",
-      "note": "500股(成本14.720 · 占27.29%)：控盘130.09，冲17.10-17.25先卖200股做正T"
+      "custom_status_badge": "🟢 控盘142极稳·冲16.95+瘦身",
+      "custom_playbook": "收16.78(-0.89%)、医疗大跌-2.14%下缩量0.74强抗跌、控盘飙至142.04(+11.95)、游资+72.10。但单票占42.54%且总仓74.81%超红线，周一借修复16.95-17.25优先瘦身300股吐出16.80筹码，留500股底仓守日擒牛线16.01。",
+      "note": "800股(成本15.507 · 占42.54%)：控盘142极稳，借修复16.95-17.25减300股"
     },
     "002931": {
       "code": "002931",
@@ -123,10 +123,10 @@
       "code": "600901",
       "name": "江苏金租",
       "role": "dividend_defense",
-      "role_label": "72分·第4顺位",
+      "role_label": "72分·防御备选",
       "short_role": "防御备选",
       "pair_group": "dividend",
-      "priority": 4,
+      "priority": 3,
       "secid": "1.600901",
       "tx_code": "sh600901",
       "budget_min": 3000,
@@ -139,12 +139,12 @@
       "resist_low": 8.05,
       "resist_high": 8.14,
       "no_chase_above": 7.95,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "🟡 72分·精准踩线买点2",
+      "core_badge_date": "2026-12-28",
+      "core_badge": "🟡 72分·普跌抗跌买点2",
       "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 72分·精准踩线买点2",
-      "custom_playbook": "72分(新增防御备选)：精准踩稳红擒牛线7.89+控盘343.77，但日飞龙死叉(74.74/79.66)且30分游资-10.56，等企稳再看(须先卖后买)。",
-      "note": "72分·防御备选：精准踩稳7.89+控盘344，等30分游资转正企稳",
+      "custom_status_badge": "🟡 72分·普跌抗跌买点2",
+      "custom_playbook": "72分(防御备选)：普跌日零跌幅抗跌守住7.89红线，控盘343.77。须先降仓达标后再评估7.80-7.89低吸。",
+      "note": "72分·防御备选：普跌零跌幅守7.89红线，先降仓再看",
       "hide_in_core_pool": false,
       "watchlist_score": 72
     },
@@ -189,15 +189,15 @@
       "dividend_per_share": 0.0,
       "support_low": 7.06,
       "support_high": 7.2,
-      "resist_low": 7.14,
-      "resist_high": 7.18,
+      "resist_low": 7.16,
+      "resist_high": 7.25,
       "no_chase_above": 7.65,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "🔴 破线游资负·反抽减半",
-      "core_badge_light": "red",
-      "custom_status_badge": "🔴 破线游资负·反抽减半",
-      "custom_playbook": "收7.07(-1.67%)、破日擒牛线7.20(红未转绿)、日游资-15.44、日控盘71.68四连升。30分波7.66极度超卖：借反抽7.14-7.18滞涨不过7.20果断卖500股降重；破7.06或转绿坚决止损。",
-      "note": "1000股(成本7.224 · 占22.79%)：破线游资负，反抽7.14-7.18减半500股"
+      "core_badge_date": "2026-12-28",
+      "core_badge": "🟡 尾盘抢红·反抽7.16减仓",
+      "core_badge_light": "yellow",
+      "custom_status_badge": "🟡 尾盘抢红·反抽7.16减仓",
+      "custom_playbook": "收7.09，今日6.99买700/7.03卖1000成功瘦身至15.73%，尾盘抢红分时控盘337。但日线仍在7.20红线下方且游资-25.54，周一借惯性反抽7.16-7.25遇阻先卖400股或全清换现金；守今低6.96。",
+      "note": "700股(成本7.287 · 占15.73%)：仍在7.20下方，反抽7.16-7.25择机减仓"
     },
     "600258": {
       "code": "600258",
@@ -217,14 +217,14 @@
       "support_low": 13.8,
       "support_high": 14.17,
       "no_chase_above": 14.35,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "⚪ 38分·游资负淘汰",
+      "core_badge_date": "2026-12-28",
+      "core_badge": "⚪ 51分·游资负否决",
       "core_badge_light": "neutral",
-      "custom_status_badge": "⚪ 38分·游资负淘汰",
-      "custom_playbook": "四指标综合38分且日游资-2.76触发否决项，已淘汰移出重点观察池。",
-      "note": "38分 · 日游资-2.76触发否决项淘汰",
+      "custom_status_badge": "⚪ 51分·游资负否决",
+      "custom_playbook": "12-25虽涨+2.22%重回14.19红线，但日游资恶化至-7.07触发游资翻负否决项(51分)，继续淘汰。",
+      "note": "51分 · 日游资-7.07否决继续淘汰",
       "hide_in_core_pool": true,
-      "watchlist_score": 38
+      "watchlist_score": 51
     },
     "600821": {
       "code": "600821",
@@ -256,8 +256,8 @@
       "code": "600756",
       "name": "浪潮软件",
       "role": "tactical_short",
-      "role_label": "趋势建仓",
-      "short_role": "趋势建仓",
+      "role_label": "已清仓去弱",
+      "short_role": "已清仓",
       "pair_group": null,
       "priority": 1,
       "secid": "1.600756",
@@ -270,14 +270,15 @@
       "support_low": 12.33,
       "support_high": 12.4,
       "no_chase_above": 12.9,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "🟢 今日股东会·站稳12.40",
-      "core_badge_light": "green",
-      "custom_status_badge": "🟢 今日股东会·站稳12.40",
-      "custom_playbook": "收12.45(+1.06%)、光脚站稳日擒牛线12.40、控盘升至71.43(+5.78)、游资+8.05；今日(12-25)召开第三次临时股东大会。借会脉冲12.65-12.80兑现300股去弱腾仓；守今低12.33与12.40。",
-      "note": "300股(成本12.517 · 占12.04%)：今日股东会，脉冲12.65-12.80择机落袋",
+      "core_badge_date": "2026-12-28",
+      "core_badge": "⚪ 12.70已清仓(+68)",
+      "core_badge_light": "neutral",
+      "custom_status_badge": "⚪ 12.70已清仓(+68)",
+      "custom_playbook": "2026-12-25 借股东会脉冲 12.70 果断去弱清仓 300 股(单日落袋+68.05元，收盘回落12.47)。",
+      "note": "已于12.70借股东会清仓(+68.05元)",
       "resist_low": 12.65,
-      "resist_high": 12.8
+      "resist_high": 12.8,
+      "hide_in_core_pool": true
     },
     "603803": {
       "code": "603803",
@@ -309,10 +310,10 @@
       "code": "002439",
       "name": "启明星辰",
       "role": "tactical_short",
-      "role_label": "79分·第2顺位",
-      "short_role": "观察首位",
+      "role_label": "主攻持仓",
+      "short_role": "主攻持仓",
       "pair_group": null,
-      "priority": 2,
+      "priority": 1,
       "secid": "0.002439",
       "tx_code": "sz002439",
       "budget_min": 1552,
@@ -323,14 +324,16 @@
       "support_low": 15.5,
       "support_high": 15.65,
       "no_chase_above": 15.9,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "🟡 79分·控盘197盯30分线",
-      "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 79分·控盘197盯30分线",
-      "custom_playbook": "79分(观察第一顺位)：日控盘197.34(+7.25)+游资+26.11，30分站稳擒牛线15.58且波43.04。须先出浪潮/千禾腾额后再切换；留意 2027-01-05 预计解禁 2.83 亿股，仅限低吸短线波段。",
-      "note": "79分·观察首位：先出浪潮/千禾再切，盯15.50-15.65(留意1-05解禁)",
+      "core_badge_date": "2026-12-28",
+      "core_badge": "🔥 涨停净买3.15亿·防解禁锁利",
+      "core_badge_light": "green",
+      "custom_status_badge": "🔥 涨停净买3.15亿·防解禁锁利",
+      "custom_playbook": "15.60针尖伏击封板(收17.41，+11.48%)、龙虎榜净买3.15亿、控盘破208；换手18.48%且2027-01-05面临2.83亿股解禁。周一强封二板(19.15)不炸不卖；高开冲18.10-18.60滞涨先卖200股稳锁肥肉并压回总仓至63.2%，留100股博弈。",
+      "note": "300股(成本15.617 · 占16.55%)：涨停净买3.15亿，冲18.10-18.60分批锁利",
       "hide_in_core_pool": false,
-      "watchlist_score": 79
+      "watchlist_score": 79,
+      "resist_low": 18.1,
+      "resist_high": 18.6
     },
     "002965": {
       "code": "002965",
@@ -356,50 +359,51 @@
       "code": "605108",
       "name": "同庆楼",
       "role": "consumer_offense",
-      "role_label": "76分·第3顺位",
-      "short_role": "次选观察",
+      "role_label": "77分·第2顺位",
+      "short_role": "第2顺位",
       "pair_group": null,
-      "priority": 3,
+      "priority": 2,
       "secid": "1.605108",
       "tx_code": "sh605108",
-      "support_low": 12.0,
-      "support_high": 12.3,
-      "no_chase_above": 12.6,
+      "support_low": 11.95,
+      "support_high": 12.2,
+      "no_chase_above": 12.45,
       "plan_shares": 200,
-      "watchlist_score": 76,
+      "watchlist_score": 77,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "🟡 76分·放量回踩等缩量",
+      "core_badge_date": "2026-12-28",
+      "core_badge": "🟡 77分·缩量控盘155贴近红线",
       "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 76分·放量回踩等缩量",
-      "custom_playbook": "76分(次选观察)：日控盘146.68(+12.09)+游资+50.80但30分转绿(12.94/游资-21.28)，今日放量回踩-5.19%；等缩量靠近11.85日擒牛线(12.00-12.30)企稳再看。",
-      "note": "76分·次选观察：30分转绿，等缩量回踩12.00-12.30靠近11.85日线",
+      "custom_status_badge": "🟡 77分·缩量控盘155贴近红线",
+      "custom_playbook": "77分(12-25收盘终值)：收12.37(-3.36%)，全天缩量超31%至1.78亿/量比1.69，日控盘逆势升至155.29+游资+39.58，距日红线11.94仅+3.6%。等缩量企稳且先降仓达标后再看11.95-12.20买点2。",
+      "note": "77分·第2顺位：缩量控盘155贴近11.94红线，先降仓再看",
       "hide_in_core_pool": false
     },
     "603106": {
       "code": "603106",
       "name": "恒银科技",
       "role": "tactical_short",
-      "role_label": "81分·观察首位",
+      "role_label": "82分·观察首位",
       "short_role": "观察首位",
       "pair_group": null,
       "priority": 1,
       "secid": "1.603106",
       "tx_code": "sh603106",
-      "support_low": 6.85,
-      "support_high": 7.05,
-      "no_chase_above": 7.25,
+      "support_low": 7.0,
+      "support_high": 7.2,
+      "no_chase_above": 7.55,
       "plan_shares": 400,
-      "watchlist_score": 81,
+      "watchlist_score": 82,
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
-      "core_badge_date": "2026-12-25",
-      "core_badge": "🟡 81分·回马枪等缩量",
+      "core_badge_date": "2026-12-28",
+      "core_badge": "🟡 82分·控盘破百107等缩量",
       "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 81分·回马枪等缩量",
-      "custom_playbook": "81分(新晋观察第一顺位)：09:31秒板+控盘91.23陡升+游资+45.53，踩中AI金融/数币主线；逼近前高7.57且含12-22高管减持9.66万股提示，严禁早盘追高，仅等缩量回调至涨停板内部6.85-7.05企稳，明日须先卖后买。",
-      "note": "81分·观察首位：严禁追高，等缩量回踩6.85-7.05企稳(先卖后买)"
+      "custom_status_badge": "🟡 82分·控盘破百107等缩量",
+      "custom_playbook": "82分(观察第一顺位)：今低7.01精准踩区反包收红+0.95%(7.46)，控盘升至106.64破百+游资+52.50。禁追7.66前高，须先降仓回70%红线内再盯7.00-7.20缩量回踩。",
+      "note": "82分·观察首位：禁追7.66前高，先降仓达标再盯7.00-7.20缩量",
+      "hide_in_core_pool": false
     }
   },
   "thermometers": [
@@ -440,7 +444,7 @@
     {
       "id": "tech",
       "locked": true,
-      "updated_date": "2026-12-24",
+      "updated_date": "2026-12-25",
       "title": "跷跷板 · 科技与算力硬件",
       "items": [
         {
@@ -453,7 +457,7 @@
           "code": "588710",
           "tx_code": "sh588710",
           "name": "科创半导体ETF",
-          "role": "国产硬科"
+          "role": "国产硬科-4.71%"
         },
         {
           "code": "300308",
@@ -465,14 +469,14 @@
           "code": "300502",
           "tx_code": "sz300502",
           "name": "新易盛",
-          "role": "光模块-0.13%"
+          "role": "光模块抽血锚"
         }
       ]
     },
     {
       "id": "dividend",
       "locked": true,
-      "updated_date": "2026-12-24",
+      "updated_date": "2026-12-25",
       "title": "银行红利块 · 防守锚",
       "items": [
         {
@@ -490,77 +494,71 @@
       ]
     },
     {
-      "id": "hot_robot",
-      "locked": false,
-      "is_hot_sector": true,
-      "updated_date": "2026-12-24",
-      "title": "人形机器人 · 汽车零部件",
-      "items": [
-        {
-          "code": "002101",
-          "tx_code": "sz002101",
-          "name": "广东鸿图",
-          "role": "3连板·0炸板高标"
-        },
-        {
-          "code": "301550",
-          "tx_code": "sz301550",
-          "name": "斯菱智驱",
-          "role": "20cm·主力+12亿"
-        },
-        {
-          "code": "002126",
-          "tx_code": "sz002126",
-          "name": "银轮股份",
-          "role": "27.73涨停·中军锚(零控盘)"
-        }
-      ]
-    },
-    {
-      "id": "hot_quantum",
-      "locked": false,
-      "is_hot_sector": true,
-      "updated_date": "2026-12-24",
-      "title": "量子科技 · 数字货币",
-      "items": [
-        {
-          "code": "002017",
-          "tx_code": "sz002017",
-          "name": "东信和平",
-          "role": "5天3板·主力+9亿"
-        },
-        {
-          "code": "002104",
-          "tx_code": "sz002104",
-          "name": "恒宝股份",
-          "role": "一字板·4天3板"
-        }
-      ]
-    },
-    {
       "id": "hot_cyber",
       "locked": false,
       "is_hot_sector": true,
-      "updated_date": "2026-12-24",
-      "title": "网络安全 · 软件开发",
+      "updated_date": "2026-12-25",
+      "title": "网络安全 · AI应用核心",
       "items": [
         {
-          "code": "002212",
-          "tx_code": "sz002212",
-          "name": "天融信",
-          "role": "一字板·4天2板"
-        },
-        {
-          "code": "002368",
-          "tx_code": "sz002368",
-          "name": "太极股份",
-          "role": "+6.21%·成交11.9亿"
+          "code": "002439",
+          "tx_code": "sz002439",
+          "name": "启明星辰",
+          "role": "涨停·净买3.15亿"
         },
         {
           "code": "002268",
           "tx_code": "sz002268",
           "name": "电科网安",
-          "role": "成交41.8亿·总龙头锚(忌追)"
+          "role": "总龙头+6.08%·忌追"
+        }
+      ]
+    },
+    {
+      "id": "hot_aifin",
+      "locked": false,
+      "is_hot_sector": true,
+      "updated_date": "2026-12-25",
+      "title": "AI金融 · 数字货币",
+      "items": [
+        {
+          "code": "603106",
+          "tx_code": "sh603106",
+          "name": "恒银科技",
+          "role": "控盘107·7.01反包"
+        }
+      ]
+    },
+    {
+      "id": "hot_defense",
+      "locked": false,
+      "is_hot_sector": true,
+      "updated_date": "2026-12-25",
+      "title": "金融权重 · 小金属防御",
+      "items": [
+        {
+          "code": "601398",
+          "tx_code": "sh601398",
+          "name": "工商银行",
+          "role": "国有大行II避险"
+        },
+        {
+          "code": "601318",
+          "tx_code": "sh601318",
+          "name": "中国平安",
+          "role": "保险II逆势领涨"
+        },
+        {
+          "code": "601899",
+          "tx_code": "sh601899",
+          "name": "紫金矿业",
+          "role": "小金属避险锚"
+        },
+        {
+          "code": "600901",
+          "tx_code": "sh600901",
+          "name": "江苏金租",
+          "role": "防御观察·守7.89"
         }
       ]
     },
@@ -568,29 +566,23 @@
       "id": "hot_pharma",
       "locked": false,
       "is_hot_sector": true,
-      "updated_date": "2026-12-24",
-      "title": "医疗服务 · 医药趋势",
+      "updated_date": "2026-12-25",
+      "title": "医药趋势 · 抗跌主核",
       "items": [
         {
           "code": "603456",
           "tx_code": "sh603456",
           "name": "九洲药业",
-          "role": "控盘130·主核趋势"
+          "role": "控盘142·缩量抗跌"
         }
       ]
     }
   ],
   "events": [
     {
-      "date": "2026-12-25",
-      "title": "浪潮软件第三次临时股东大会（今日）",
-      "detail": "已光脚站稳擒牛线12.40且控盘升至71.43，借会脉冲12.65-12.80可择机落袋换弹性",
-      "code": "600756"
-    },
-    {
       "date": "2027-01-05",
-      "title": "启明星辰限售股解禁提示（预计2.83亿股）",
-      "detail": "观察池首位标的临近解禁窗口，仅限回踩低吸短线波段，严禁高位追买恋战",
+      "title": "启明星辰限售股解禁倒计时（预计2.83亿股）",
+      "detail": "持仓涨停股临近解禁窗口，下周严格执行分批冲高锁利纪律，绝不恋战",
       "code": "002439"
     }
   ],
@@ -759,84 +751,78 @@
     ]
   },
   "sector_vanes_meta": {
-    "updated_date": "2026-12-24",
+    "updated_date": "2026-12-25",
     "footnote": "固定保留跷跷板与银行红利 · 热门板块每日收盘刷新（情绪锚点不等同买点）"
   },
   "hot_sectors": {
-    "updated_date": "2026-12-24",
+    "updated_date": "2026-12-25",
     "groups": [
-      {
-        "id": "hot_robot",
-        "locked": false,
-        "is_hot_sector": true,
-        "updated_date": "2026-12-24",
-        "title": "人形机器人 · 汽车零部件",
-        "items": [
-          {
-            "code": "002101",
-            "tx_code": "sz002101",
-            "name": "广东鸿图",
-            "role": "3连板·0炸板高标"
-          },
-          {
-            "code": "301550",
-            "tx_code": "sz301550",
-            "name": "斯菱智驱",
-            "role": "20cm·主力+12亿"
-          },
-          {
-            "code": "002126",
-            "tx_code": "sz002126",
-            "name": "银轮股份",
-            "role": "27.73涨停·中军锚(零控盘)"
-          }
-        ]
-      },
-      {
-        "id": "hot_quantum",
-        "locked": false,
-        "is_hot_sector": true,
-        "updated_date": "2026-12-24",
-        "title": "量子科技 · 数字货币",
-        "items": [
-          {
-            "code": "002017",
-            "tx_code": "sz002017",
-            "name": "东信和平",
-            "role": "5天3板·主力+9亿"
-          },
-          {
-            "code": "002104",
-            "tx_code": "sz002104",
-            "name": "恒宝股份",
-            "role": "一字板·4天3板"
-          }
-        ]
-      },
       {
         "id": "hot_cyber",
         "locked": false,
         "is_hot_sector": true,
-        "updated_date": "2026-12-24",
-        "title": "网络安全 · 软件开发",
+        "updated_date": "2026-12-25",
+        "title": "网络安全 · AI应用核心",
         "items": [
           {
-            "code": "002212",
-            "tx_code": "sz002212",
-            "name": "天融信",
-            "role": "一字板·4天2板"
-          },
-          {
-            "code": "002368",
-            "tx_code": "sz002368",
-            "name": "太极股份",
-            "role": "+6.21%·成交11.9亿"
+            "code": "002439",
+            "tx_code": "sz002439",
+            "name": "启明星辰",
+            "role": "涨停·净买3.15亿"
           },
           {
             "code": "002268",
             "tx_code": "sz002268",
             "name": "电科网安",
-            "role": "成交41.8亿·总龙头锚(忌追)"
+            "role": "总龙头+6.08%·忌追"
+          }
+        ]
+      },
+      {
+        "id": "hot_aifin",
+        "locked": false,
+        "is_hot_sector": true,
+        "updated_date": "2026-12-25",
+        "title": "AI金融 · 数字货币",
+        "items": [
+          {
+            "code": "603106",
+            "tx_code": "sh603106",
+            "name": "恒银科技",
+            "role": "控盘107·7.01反包"
+          }
+        ]
+      },
+      {
+        "id": "hot_defense",
+        "locked": false,
+        "is_hot_sector": true,
+        "updated_date": "2026-12-25",
+        "title": "金融权重 · 小金属防御",
+        "items": [
+          {
+            "code": "601398",
+            "tx_code": "sh601398",
+            "name": "工商银行",
+            "role": "国有大行II避险"
+          },
+          {
+            "code": "601318",
+            "tx_code": "sh601318",
+            "name": "中国平安",
+            "role": "保险II逆势领涨"
+          },
+          {
+            "code": "601899",
+            "tx_code": "sh601899",
+            "name": "紫金矿业",
+            "role": "小金属避险锚"
+          },
+          {
+            "code": "600901",
+            "tx_code": "sh600901",
+            "name": "江苏金租",
+            "role": "防御观察·守7.89"
           }
         ]
       },
@@ -844,14 +830,14 @@
         "id": "hot_pharma",
         "locked": false,
         "is_hot_sector": true,
-        "updated_date": "2026-12-24",
-        "title": "医疗服务 · 医药趋势",
+        "updated_date": "2026-12-25",
+        "title": "医药趋势 · 抗跌主核",
         "items": [
           {
             "code": "603456",
             "tx_code": "sh603456",
             "name": "九洲药业",
-            "role": "控盘130·主核趋势"
+            "role": "控盘142·缩量抗跌"
           }
         ]
       }
