@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v36";
+  const APP_CACHE_VERSION = "2026-12-29-v37";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -1730,6 +1730,16 @@
     }
 
     const holdingStrategies = ledger.holding_strategies || daily?.holding_strategies || {};
+    const screenBadgeEl = document.getElementById("b-holdings-screen-badge");
+    const riskGate = config?.watchlist_rules?.risk_gate;
+    if (screenBadgeEl) {
+      if (riskGate?.holdings_badge) {
+        screenBadgeEl.textContent = riskGate.holdings_badge;
+        screenBadgeEl.classList.remove("hidden");
+      } else {
+        screenBadgeEl.classList.add("hidden");
+      }
+    }
     const tdxMapB = ledger.tdx_indicators || daily?.tdx_indicators || {};
     const tdxOvB = lsGet(LS_TDX_OVERRIDES_KEY, {});
     document.getElementById("b-holdings-strip").innerHTML = snap.holdings.length
@@ -2340,11 +2350,12 @@
             </div>
           </div>
 
-          <!-- ⑤ 买入策略简述 -->
-          <div class="text-[11px] text-[#4E5969] leading-relaxed">
-            <span class="text-[#86909C] font-semibold">伏击条件：</span>${escapeHtml(w.strategy_note)}
-          </div>
-        </div>`;
+            <!-- ⑤ 买入策略简述 -->
+            <div class="text-[11px] text-[#4E5969] leading-relaxed">
+              <span class="text-[#86909C] font-semibold">伏击条件：</span>${escapeHtml(w.strategy_note)}
+            </div>
+            ${w.code === "600901" && config?.defense_clues?.consumer_rebalance ? `<div class="rounded-lg bg-[#F0F4FF] border border-[#C2D0FF] px-2.5 py-1.5 text-[10px] text-[#2849C8] leading-snug">${escapeHtml(config.defense_clues.consumer_rebalance)}</div>` : ""}
+          </div>`;
     };
 
     const formalItems = items.filter((it) => it.dual.admitted && !it.dual.circuitBreaker);
@@ -2359,6 +2370,88 @@
       blocks.push(...demotedItems.map(renderTabBCard));
     }
     grid.innerHTML = blocks.join("");
+    renderBlacklistArchive("b-blacklist-archive", config);
+    renderHuimaqiangCard("b-huimaqiang-card", config, "b-hmq");
+  }
+
+  function renderBlacklistArchive(containerId, config) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const list = config?.watchlist_rules?.excluded_examples || [];
+    const blacklisted = list.filter((e) => e.blacklisted);
+    const others = list.filter((e) => !e.blacklisted).slice(0, 4);
+    if (!blacklisted.length && !others.length) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const reviewNote = config?.watchlist_rules?.risk_gate?.review_note || "";
+    const blHtml = blacklisted
+      .map(
+        (e) => `
+        <div class="rounded-xl bg-[#FFF5F6] border-2 border-[#D92D3E]/70 px-3 py-2 text-[11px] space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <strong class="text-[#9F1239] text-[12px]">${escapeHtml(e.name)}</strong>
+              <span class="text-[#9F1239]/75 font-mono text-[10px]">${escapeHtml(e.code)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#D92D3E] text-white text-[10px] font-bold">${escapeHtml(e.badge || "🚫 一票否决拉黑")}</span>
+            </div>
+            <span class="text-[10px] font-semibold text-[#9F1239]">原飞龙 ${e.score}分 · 预案作废</span>
+          </div>
+          <div class="text-[#7F1D1D] leading-snug">${escapeHtml(e.reason)}</div>
+        </div>`
+      )
+      .join("");
+    const othersHtml = others.length
+      ? `<div class="flex flex-wrap gap-1.5 pt-1">
+          ${others
+            .map(
+              (e) =>
+                `<span class="px-2 py-0.5 rounded-full bg-[#F2F3F6] border border-[#C3CED7]/60 text-[10px] text-[#606E80]" title="${escapeHtml(e.reason)}">${escapeHtml(e.name)} ${e.code} (${e.score}分)</span>`
+            )
+            .join("")}
+        </div>`
+      : "";
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+        <span class="font-bold text-[#D92D3E]">淘汰 / 风险拉黑归档（严禁低吸）</span>
+        ${reviewNote ? `<span class="text-[10px] text-[#606E80]">${escapeHtml(reviewNote)}</span>` : ""}
+      </div>
+      ${blHtml}
+      ${othersHtml}`;
+  }
+
+  function renderHuimaqiangCard(containerId, config, keyPrefix) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const hmq = config?.huimaqiang_rules;
+    if (!hmq) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const btnId = `${keyPrefix}-toggle-btn`;
+    const bodyId = `${keyPrefix}-body`;
+    const chevId = `${keyPrefix}-chev`;
+    const wasOpen = Boolean(document.getElementById(bodyId) && !document.getElementById(bodyId).classList.contains("hidden"));
+    box.innerHTML = `
+      <button id="${btnId}" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/50 transition">
+        <span class="text-xs font-bold text-[#181D25] truncate">${escapeHtml(hmq.title)}</span>
+        <span id="${chevId}" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">${wasOpen ? "收起 ▴" : "展开 ▾"}</span>
+      </button>
+      <div id="${bodyId}" class="${wasOpen ? "" : "hidden"} border-t border-[#C3CED7]/55 px-3 py-2 space-y-1.5 text-[11px] bg-white/70">
+        <ol class="list-decimal list-inside space-y-1 text-[#334155] leading-snug">
+          ${(hmq.items || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
+        </ol>
+        ${hmq.footnote ? `<div class="rounded-lg bg-[#FFFBEB] border border-[#FFC955]/60 px-2.5 py-1.5 text-[10px] text-[#9A5B00] leading-snug">${escapeHtml(hmq.footnote)}</div>` : ""}
+      </div>`;
+    document.getElementById(btnId)?.addEventListener("click", () => {
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById(chevId);
+      if (!body) return;
+      const isHidden = body.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "展开 ▾" : "收起 ▴";
+    });
   }
 
   // ==================== 模块 C：每日策略（一页全览 · 盘中作战清屏版） ====================
@@ -2549,6 +2642,7 @@
               <div class="text-[10px] font-medium text-[#4E5969] leading-snug mt-0.5">${escapeHtml(triggerShort)}</div>
             </div>
           </div>
+          ${w.code === "600901" && config?.defense_clues?.consumer_rebalance ? `<div class="rounded-lg bg-[#F0F4FF] border border-[#C2D0FF] px-2 py-1 text-[10px] text-[#2849C8] leading-snug">${escapeHtml(config.defense_clues.consumer_rebalance)}</div>` : ""}
         </div>`;
     };
 
@@ -2721,8 +2815,10 @@
     }
 
     // 3. 下半区：重点观察 · 伏击买点（双维共振计分 + 板块快调）
+    renderHuimaqiangCard("c-huimaqiang-card", config, "c-hmq");
     renderRadarQuickBar("c-radar-quickbar", config);
     renderTabCWatchlist(snap, ledger, daily, config);
+    renderBlacklistArchive("c-blacklist-archive", config);
 
     // 4. 底部折叠区：通达信四指标明细（含擒牛线，默认收起）
     const stockKeys = Object.keys(stocks).filter((c) => !stocks[c]?.hide_in_core_pool && !stocks[c]?.hide_in_tdx_collapse);
