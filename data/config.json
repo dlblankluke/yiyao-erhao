@@ -64,12 +64,13 @@
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
       "core_badge_date": "2026-12-29",
-      "core_badge": "🟡 日线守火种·30分走弱禁补",
-      "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 日线守火种·30分走弱禁补",
+      "core_badge": "🔴 凯莱英跌停预警·守15.95-16.07",
+      "core_badge_light": "red",
+      "custom_status_badge": "🔴 凯莱英跌停预警·守15.95-16.07",
       "custom_playbook": "收16.23(-3.28%)，600股(占31.47%/成本15.583/持仓浮盈+388.20)。日控盘150.17守红线16.07/MA20 15.98，但30分绿线16.55死叉走弱严禁左侧补仓。生死防守带15.95-16.07；反抽16.45-16.55无力突破则减300股或全清；放量跌穿15.98且反抽站不回16.07无条件清仓。",
       "note": "600股(成本15.583 · 占31.47%)：日线守火种/30分走弱/严禁补仓",
-      "hide_in_core_pool": false
+      "hide_in_core_pool": false,
+      "alert_banner": "🚨 同赛道同行凯莱英（医疗服务）12-28 尾盘 14:50 跌停（开板25次），12-29 早盘紧盯凯莱英竞价；九洲一旦放量跌穿 15.95–16.07 生死带，无条件第一时间全清 600 股，严禁补仓。"
     },
     "002931": {
       "code": "002931",
@@ -125,10 +126,10 @@
       "code": "600901",
       "name": "江苏金租",
       "role": "dividend_defense",
-      "role_label": "76分·防御首位",
+      "role_label": "76.0分·防御首位",
       "short_role": "防御首选",
       "pair_group": "dividend",
-      "priority": 2,
+      "priority": 1,
       "secid": "1.600901",
       "tx_code": "sh600901",
       "budget_min": 3000,
@@ -142,9 +143,9 @@
       "resist_high": 8.14,
       "no_chase_above": 8.05,
       "core_badge_date": "2026-12-29",
-      "core_badge": "🟢 76分·防御压舱石首位",
+      "core_badge": "🟢 76.0分·防御锚(浙江东方托底)",
       "core_badge_light": "green",
-      "custom_status_badge": "🟢 76分·防御压舱石首位",
+      "custom_status_badge": "🟢 76.0分·防御锚(浙江东方托底)",
       "custom_playbook": "76分(防御压舱石第一顺位)：收7.99(+1.01%)，红线7.90、控盘332.30、飞龙72.84/75.93、游资+15.05。总仓47.72%红线内合规，回踩7.88-7.92关注。",
       "note": "76分·防御压舱石第一顺位：收7.99(+1.01%)，回踩7.88-7.92关注",
       "hide_in_core_pool": false,
@@ -415,10 +416,10 @@
       "code": "002474",
       "name": "榕基软件",
       "role": "tactical_short",
-      "role_label": "74分·情绪风向标",
-      "short_role": "情绪风向",
+      "role_label": "72.8分·2板承接天融信",
+      "short_role": "2板·承接天融信",
       "pair_group": null,
-      "priority": 3,
+      "priority": 2,
       "secid": "0.002474",
       "tx_code": "sz002474",
       "support_low": 6.3,
@@ -429,21 +430,21 @@
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
       "core_badge_date": "2026-12-29",
-      "core_badge": "🟡 74分·高换手27%严禁追",
+      "core_badge": "🟡 72.8分·2板承接3板总龙",
       "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 74分·高换手27%严禁追",
-      "custom_playbook": "74分(网安情绪风向标)：收6.94(+9.98%)，红线5.66、控盘84.47、飞龙71.32/61.26、游资+46.97、换手27.27%。高换手严禁追高，仅看深踩6.30-6.50缩量承接。",
-      "note": "74分·网安情绪风向标：换手27.27%严禁追高，仅看深踩6.30-6.50",
+      "custom_status_badge": "🟡 72.8分·2板承接3板总龙",
+      "custom_playbook": "正式重点池第2顺位(综合72.8)：2板(14:12)承接3板总龙天融信，属唯一A级成体系主线(70分)；因换手27.27%且同板块荣联科技/证通电子2连跌停，严禁追高，仅看6.30-6.50深踩承接与天融信明日反馈。",
+      "note": "72.8分·2板承接3板总龙天融信：换手27.27%+同板块2股2连跌停，仅看6.30-6.50深踩",
       "hide_in_core_pool": false
     },
     "002785": {
       "code": "002785",
       "name": "万里石",
       "role": "tactical_short",
-      "role_label": "79分·控盘共振主攻",
+      "role_label": "64.9分·降级观察锚",
       "short_role": "控盘主攻",
       "pair_group": null,
-      "priority": 1,
+      "priority": 3,
       "secid": "0.002785",
       "tx_code": "sz002785",
       "support_low": 28.4,
@@ -454,18 +455,18 @@
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
       "core_badge_date": "2026-12-29",
-      "core_badge": "🟢 79分·控盘共振禁追高",
-      "core_badge_light": "green",
-      "custom_status_badge": "🟢 79分·控盘共振禁追高",
+      "core_badge": "⚪ 64.9分·板块无体系熔断",
+      "core_badge_light": "neutral",
+      "custom_status_badge": "⚪ 64.9分·板块无体系熔断",
       "custom_playbook": "79分(第1顺位·双周期共振)：收30.10(+10.01%，13:09封板)，题材铀资源+盐湖提锂(装饰建材+0.08%)，量比2.14/换手3.41%/成交1.94亿/流通58.48亿/PE(动)149.84。日红线28.08、控盘70.41、游资+12.11；30分红线28.43、控盘94.95、游资+78.33。风险：PE偏高，31-32有前高上影压力。12-29先处理持仓再看，高开>5%或顶板只目送不追，仅分歧回踩28.40-29.00缩量企稳且30分不破位时评估1手(约2850-2900元)。",
       "note": "79分·控盘共振主攻：双周期共振/筹码锁定佳/禁追高，仅看回踩28.40-29.00(1手)",
-      "hide_in_core_pool": false
+      "hide_in_core_pool": true
     },
     "603026": {
       "code": "603026",
       "name": "石大胜华",
       "role": "tactical_short",
-      "role_label": "73分·电池主线候补",
+      "role_label": "63.4分·炸3次+板块熔断",
       "short_role": "电池候补",
       "pair_group": null,
       "priority": 4,
@@ -479,12 +480,12 @@
       "ex_dividend_date": null,
       "dividend_per_share": 0.0,
       "core_badge_date": "2026-12-29",
-      "core_badge": "🟡 73分·待日控盘/单手重",
-      "core_badge_light": "yellow",
-      "custom_status_badge": "🟡 73分·待日控盘/单手重",
+      "core_badge": "⚪ 63.4分·炸3次+板块熔断",
+      "core_badge_light": "neutral",
+      "custom_status_badge": "⚪ 63.4分·炸3次+板块熔断",
       "custom_playbook": "73分(二线跟踪·电池主线候补)：收44.98(+10.00%，09:34秒板)，题材固态电池+电解液(电池+0.78%)，量比3.35/换手4.82%/成交5.00亿/流通104.67亿/PE(动)14.31。日红线41.33(绿转红)、控盘0.00(未出柱)、游资+10.16；30分红线42.96、飞龙91.44高位、控盘157.83、游资+93.22。风险：50.35缺口压制且1手约4200-4500元占余量重。12-29禁追高，等日线出控盘柱且缩量回踩41.80-42.96稳住再评估1手。",
       "note": "73分·电池主线候补：板质最强/待日线补控盘/单手较重，等回踩41.80-42.96",
-      "hide_in_core_pool": false
+      "hide_in_core_pool": true
     }
   },
   "thermometers": [
@@ -1002,7 +1003,7 @@
   "hot_sector_radar": {
     "date": "2026-12-28",
     "title": "当下热点指数 & 连板梯队雷达",
-    "status_label": "待导入连板天梯校验精确分",
+    "status_label": "12-28 连板/跌停天梯已校验（5/5）",
     "model_weights": [
       {
         "name": "连板梯队完整度",
@@ -1053,46 +1054,67 @@
     },
     "sectors": [
       {
-        "id": "fiber",
-        "name": "光纤 / 玻璃玻纤",
-        "hot_index": null,
-        "status_hint": "待校验（显性主线线索）",
-        "echelon": "待填（3板+/2板/1板）",
-        "note": "大盘解读点名震荡走高，玻璃玻纤居行业涨幅前列，需核验连板梯队高度。",
-        "linked_codes": []
-      },
-      {
-        "id": "agri_port",
-        "name": "种植业 / 航运港口",
-        "hot_index": null,
-        "status_hint": "待校验（行业领涨）",
-        "echelon": "待填",
-        "note": "收官周防御/轮动方向，核验是否具备连续性而非一日游。",
-        "linked_codes": []
-      },
-      {
         "id": "cyber",
-        "name": "网络安全 / 信创",
-        "hot_index": null,
-        "status_hint": "待校验（局部联动）",
-        "echelon": "榕基软件首板反包 + 电科网安+4.03%",
-        "note": "观察次日有无 2 板接力。",
+        "name": "网安 / 软件 / IT服务",
+        "hot_index": 70,
+        "custom_tier_label": "🟡 A级唯一成体系主线",
+        "status_hint": "A级唯一成体系主线",
+        "echelon": "3板 天融信(炸3次/封2.36亿) → 2板 榕基软件(14:12) → 首板 神州信息(14:10)",
+        "note": "负反馈警示：荣联科技、证通电子均 2 连跌停，内部分化极端，严禁追高。",
         "linked_codes": [
           "002474"
         ]
       },
       {
-        "id": "battery_lithium",
-        "name": "固态电池 / 盐湖资源",
-        "hot_index": null,
-        "status_hint": "待校验（观察池关联）",
-        "echelon": "石大胜华(09:34秒板) / 万里石(13:09封板)",
-        "note": "核验板块内是否存在 2–3 板前排梯队。",
+        "id": "machinery",
+        "name": "机械装备（专用+通用设备）",
+        "hot_index": 48,
+        "custom_tier_label": "⚪ 一日游警戒",
+        "status_hint": "一日游警戒",
+        "echelon": "3板 中化装备断板(-3.57%)，2板断层，首板扎堆 8 家（秦川机床炸9次）",
+        "note": "负反馈：跌停 远大智能(2连一字)、神驰机电。",
+        "linked_codes": []
+      },
+      {
+        "id": "battery",
+        "name": "固态电池 / 锂电",
+        "hot_index": 41,
+        "custom_tier_label": "⚪ 一日游熔断",
+        "status_hint": "一日游熔断",
+        "echelon": "无 2/3 板，首板 3 家（滨海能源、时代万恒炸2次、石大胜华炸3次/13:36回封）",
+        "note": "负反馈：野马电池跌停，触发 <55 分板块熔断。",
         "linked_codes": [
-          "002785",
           "603026"
         ]
+      },
+      {
+        "id": "telecom_fiber",
+        "name": "通信设备 / 光纤",
+        "hot_index": 38,
+        "custom_tier_label": "⚪ 退潮警戒",
+        "status_hint": "退潮警戒",
+        "echelon": "4板 恒宝股份断板(-7.30%)，无 2/3 板，首板 3 家（永鼎股份炸6次）",
+        "note": "负反馈：二六三跌停，前排高位退潮。",
+        "linked_codes": []
+      },
+      {
+        "id": "salt_building",
+        "name": "装饰建材 / 盐湖资源",
+        "hot_index": 32,
+        "custom_tier_label": "⚪ 无体系熔断",
+        "status_hint": "无体系熔断",
+        "echelon": "无连板，仅 万里石(13:09)、科新发展 零星首板",
+        "note": "负反馈：工程建材 勘设股份、灵动股份 跌停，无板块体系。",
+        "linked_codes": [
+          "002785"
+        ]
       }
-    ]
+    ],
+    "market_mood": {
+      "verdict": "高位退潮冰点 · 仅网安/IT打出3-2-1完整梯队",
+      "limit_up_text": "涨停 44 家（连板 6 家：3板 1 家、2板 5 家｜首板 38 家｜最高高度 3 板）",
+      "limit_down_text": "跌停 46 家（连跌 22 家、一字跌停 13 家｜昨日连板断板 6 只含爱丽家居/大庆华科跌停）",
+      "positive_anchor": "多元金融 2板 浙江东方(09:30封单2.12亿/封成比43%) 为江苏金租提供情绪托底"
+    }
   }
 }
