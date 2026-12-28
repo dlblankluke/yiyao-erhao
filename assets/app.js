@@ -2,8 +2,9 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v34";
+  const APP_CACHE_VERSION = "2026-12-29-v35";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
+  const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
   const LS_ORDERS_KEY = "yiyao2_pending_orders_v1";
   const LS_TRADE_SHOTS_KEY = "yiyao2_trade_screenshots_v1";
@@ -1549,6 +1550,7 @@
     });
 
     // Lower section: 5-group, 12-symbol Sector Vanes
+    renderHotSectorRadar(config, ledger);
     renderSectorVanes(daily, config);
     renderSocialSecurityCard(daily, config);
 
@@ -1841,10 +1843,325 @@
     }
   }
 
+  // ==================== 当下热点指数 & 连板梯队雷达 + 双维共振计分 ====================
+  function getRadarScoreMap(config) {
+    const sectors = config?.hot_sector_radar?.sectors || [];
+    const saved = lsGet(LS_RADAR_SCORES_KEY, {});
+    const map = {};
+    sectors.forEach((s) => {
+      const ov = saved && Object.prototype.hasOwnProperty.call(saved, s.id) ? saved[s.id] : undefined;
+      const raw = ov !== undefined ? ov : s.hot_index;
+      if (raw === null || raw === undefined || raw === "") {
+        map[s.id] = null;
+      } else {
+        const n = Number(raw);
+        map[s.id] = Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : null;
+      }
+    });
+    return map;
+  }
+
+  function hasRadarOverrides() {
+    const saved = lsGet(LS_RADAR_SCORES_KEY, {});
+    return Boolean(saved && typeof saved === "object" && Object.keys(saved).length > 0);
+  }
+
+  function classifyRadarTier(score, statusHint) {
+    if (score === null || score === undefined || !Number.isFinite(Number(score))) {
+      return {
+        label: statusHint || "待天梯校验",
+        shortLabel: "待天梯校验",
+        cls: "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/70",
+      };
+    }
+    const n = Number(score);
+    if (n >= 80) {
+      return {
+        label: "🔥 S级体系主线",
+        shortLabel: "🔥 S级",
+        cls: "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45",
+      };
+    }
+    if (n >= 65) {
+      return {
+        label: "🟡 A级发酵支线",
+        shortLabel: "🟡 A级",
+        cls: "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60",
+      };
+    }
+    return {
+      label: "⚪ 一日游警戒（禁追高）",
+      shortLabel: "⚪ 一日游警戒",
+      cls: "bg-[#F2F3F6] text-[#4E5969] border border-[#94A3B8]/80",
+    };
+  }
+
+  function computeWatchlistDualScore(w, config, radarMap) {
+    const formula = config?.hot_sector_radar?.formula || {};
+    const stockW = Number(formula.stock_weight ?? 0.7);
+    const secW = Number(formula.sector_weight ?? 0.3);
+    const minAdmit = Number(formula.min_admit ?? 70);
+    const cbBelow = Number(formula.circuit_breaker_below ?? 55);
+
+    const stockScore = Number(w.stock_score ?? w.score ?? 0);
+    const sectors = config?.hot_sector_radar?.sectors || [];
+    const secMeta = w.sector_id ? sectors.find((s) => s.id === w.sector_id) : null;
+    const sectorTheme = w.sector_theme || secMeta?.name || "未绑定板块";
+
+    if (w.defense_exempt) {
+      return {
+        stockScore,
+        sectorScore: null,
+        compositeScore: stockScore,
+        sectorPending: false,
+        defenseExempt: true,
+        defenseBadge: w.defense_badge || "🛡️ 独立防御锚（不计题材连板权重）",
+        circuitBreaker: false,
+        admitted: stockScore >= minAdmit,
+        sectorTheme,
+        sectorName: secMeta?.name || "独立防御",
+        tierInfo: null,
+      };
+    }
+
+    const rawSec = w.sector_id && radarMap ? radarMap[w.sector_id] : null;
+    if (rawSec !== null && rawSec !== undefined && Number.isFinite(Number(rawSec))) {
+      const secScore = Math.min(100, Math.max(0, Number(rawSec)));
+      const compositeScore = Math.round((stockScore * stockW + secScore * secW) * 10) / 10;
+      return {
+        stockScore,
+        sectorScore: secScore,
+        compositeScore,
+        sectorPending: false,
+        defenseExempt: false,
+        defenseBadge: "",
+        circuitBreaker: secScore < cbBelow,
+        admitted: compositeScore >= minAdmit,
+        sectorTheme,
+        sectorName: secMeta?.name || sectorTheme,
+        tierInfo: classifyRadarTier(secScore, secMeta?.status_hint),
+      };
+    }
+
+    return {
+      stockScore,
+      sectorScore: null,
+      compositeScore: stockScore,
+      sectorPending: true,
+      defenseExempt: false,
+      defenseBadge: "",
+      circuitBreaker: false,
+      admitted: stockScore >= minAdmit,
+      sectorTheme,
+      sectorName: secMeta?.name || sectorTheme,
+      tierInfo: classifyRadarTier(null, "待天梯校验"),
+    };
+  }
+
+  function updateRadarBadgesAndStatus(config, activeInput) {
+    const radar = config?.hot_sector_radar || {};
+    const sectors = radar.sectors || [];
+    const radarMap = getRadarScoreMap(config);
+    const verifiedCount = sectors.filter((s) => radarMap[s.id] !== null).length;
+
+    const statusPill = document.getElementById("radar-status-pill");
+    if (statusPill) {
+      if (verifiedCount === 0) {
+        statusPill.textContent = radar.status_label || "待导入连板天梯校验精确分";
+        statusPill.className = "badge-pill bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/70 text-[10px] font-semibold whitespace-nowrap";
+      } else if (verifiedCount === sectors.length) {
+        statusPill.textContent = `已校验 ${verifiedCount}/${sectors.length}（实时共振生效）`;
+        statusPill.className = "badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px] font-semibold whitespace-nowrap";
+      } else {
+        statusPill.textContent = `已校验 ${verifiedCount}/${sectors.length} · 余待天梯`;
+        statusPill.className = "badge-pill bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 text-[10px] font-semibold whitespace-nowrap";
+      }
+    }
+
+    const resetBtn = document.getElementById("reset-radar-scores-btn");
+    if (resetBtn) {
+      resetBtn.classList.toggle("hidden", !hasRadarOverrides());
+    }
+
+    sectors.forEach((s) => {
+      const sc = radarMap[s.id];
+      const tier = classifyRadarTier(sc, s.status_hint);
+      document.querySelectorAll(`[data-radar-badge-id="${s.id}"]`).forEach((el) => {
+        el.textContent = tier.label;
+        el.className = `badge-pill text-[10px] font-semibold whitespace-nowrap ${tier.cls}`;
+      });
+      document.querySelectorAll(`[data-radar-badge-short-id="${s.id}"]`).forEach((el) => {
+        el.textContent = sc === null ? "待校验" : tier.shortLabel;
+        el.className = `px-1.5 py-0.5 rounded-full text-[9px] font-semibold whitespace-nowrap ${tier.cls}`;
+      });
+      document.querySelectorAll(`input[data-radar-sector-id="${s.id}"]`).forEach((inp) => {
+        if (inp !== activeInput) {
+          inp.value = sc === null ? "" : String(sc);
+        }
+      });
+    });
+  }
+
+  function handleRadarScoreInput(inp) {
+    if (!cachedState) return;
+    const config = getEffectiveConfig(cachedState.config, cachedState.ledger);
+    const ledger = getEffectiveLedger(cachedState.ledger);
+    const snap = computeSnapshotClient(ledger, cachedState.daily, config);
+    const sectorId = inp.getAttribute("data-radar-sector-id");
+    if (!sectorId) return;
+
+    const raw = String(inp.value ?? "").trim();
+    const saved = { ...(lsGet(LS_RADAR_SCORES_KEY, {}) || {}) };
+    if (raw === "") {
+      delete saved[sectorId];
+    } else {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return;
+      saved[sectorId] = Math.min(100, Math.max(0, Math.round(n * 10) / 10));
+    }
+    try {
+      localStorage.setItem(LS_RADAR_SCORES_KEY, JSON.stringify(saved));
+    } catch (_) {}
+
+    updateRadarBadgesAndStatus(config, inp);
+    renderWatchlist(snap, ledger, cachedState.daily, config);
+    renderTabCWatchlist(snap, ledger, cachedState.daily, config);
+  }
+
+  function bindRadarInputs(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("input[data-radar-sector-id]").forEach((inp) => {
+      inp.addEventListener("input", () => handleRadarScoreInput(inp));
+    });
+  }
+
+  function renderHotSectorRadar(config, ledger) {
+    const grid = document.getElementById("hot-sector-radar-grid");
+    const weightsBox = document.getElementById("radar-model-weights");
+    if (!grid) return;
+    const radar = config?.hot_sector_radar;
+    if (!radar) return;
+
+    if (weightsBox) {
+      weightsBox.innerHTML = (radar.model_weights || [])
+        .map(
+          (mw) => `
+          <div class="rounded-lg bg-white border border-[#C3CED7]/55 px-2 py-1.5">
+            <div class="flex items-center justify-between gap-1 font-bold text-[#1F2329]">
+              <span class="truncate">${escapeHtml(mw.name)}</span>
+              <span class="text-[#3765F6] tabular-nums shrink-0">${mw.points}分</span>
+            </div>
+            <div class="text-[10px] text-[#606E80] mt-0.5 leading-snug">${escapeHtml(mw.desc)}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    const radarMap = getRadarScoreMap(config);
+    const stocks = config?.stocks || {};
+    grid.innerHTML = (radar.sectors || [])
+      .map((s) => {
+        const sc = radarMap[s.id];
+        const tier = classifyRadarTier(sc, s.status_hint);
+        const linkedHtml = (s.linked_codes || []).length
+          ? (s.linked_codes || [])
+              .map((c) => {
+                const nm = stocks[c]?.name || c;
+                return `<span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[10px] font-semibold whitespace-nowrap">${escapeHtml(nm)}</span>`;
+              })
+              .join("")
+          : '<span class="text-[10px] text-[#86909C]">无观察池关联</span>';
+
+        return `
+          <div class="rounded-xl bg-[#F2F3F6] border border-[#C3CED7]/60 p-2.5 space-y-1.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <strong class="text-[13px] font-bold text-[#1F2329]">${escapeHtml(s.name)}</strong>
+                  <span data-radar-badge-id="${escapeHtml(s.id)}" class="badge-pill text-[10px] font-semibold whitespace-nowrap ${tier.cls}">${escapeHtml(tier.label)}</span>
+                </div>
+              </div>
+              <label class="inline-flex items-center gap-1 shrink-0 bg-white border border-[#C3CED7]/70 rounded-lg px-1.5 py-1 text-[10px] text-[#606E80]" title="手动输入 0–100 热点指数，实时联动观察池综合战力分">
+                <span class="whitespace-nowrap">热点分</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  inputmode="decimal"
+                  data-radar-sector-id="${escapeHtml(s.id)}"
+                  value="${sc === null ? "" : escapeHtml(String(sc))}"
+                  placeholder="待校"
+                  class="w-11 text-right font-bold text-[12px] text-[#181D25] tabular-nums bg-transparent outline-none"
+                />
+              </label>
+            </div>
+            <div class="rounded-lg bg-white border border-[#C3CED7]/50 px-2 py-1 text-[11px] leading-snug">
+              <span class="text-[#86909C]">梯队结构：</span><strong class="text-[#1F2329] font-semibold">${escapeHtml(s.echelon)}</strong>
+            </div>
+            <div class="text-[11px] text-[#4E5969] leading-snug">${escapeHtml(s.note)}</div>
+            <div class="flex flex-wrap items-center gap-1 pt-0.5">
+              <span class="text-[10px] text-[#86909C]">关联池：</span>${linkedHtml}
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    updateRadarBadgesAndStatus(config, null);
+    bindRadarInputs(grid);
+  }
+
+  function renderRadarQuickBar(containerId, config) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const radar = config?.hot_sector_radar;
+    if (!radar) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const radarMap = getRadarScoreMap(config);
+
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+        <span class="font-bold text-[#1F2329]">板块热点指数快调（个股×70% + 板块×30%）</span>
+        <span class="text-[#606E80]">输入分值实时重算排序 · &lt;55分熔断</span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-1.5">
+        ${(radar.sectors || [])
+          .map((s) => {
+            const sc = radarMap[s.id];
+            const tier = classifyRadarTier(sc, s.status_hint);
+            return `
+              <div class="flex items-center justify-between gap-1 rounded-lg bg-white border border-[#C3CED7]/60 px-2 py-1 text-[10px]">
+                <div class="min-w-0">
+                  <div class="font-semibold text-[#1F2329] truncate">${escapeHtml(s.name)}</div>
+                  <span data-radar-badge-short-id="${escapeHtml(s.id)}" class="inline-block mt-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold whitespace-nowrap ${tier.cls}">${sc === null ? "待校验" : escapeHtml(tier.shortLabel)}</span>
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  inputmode="decimal"
+                  data-radar-sector-id="${escapeHtml(s.id)}"
+                  value="${sc === null ? "" : escapeHtml(String(sc))}"
+                  placeholder="--"
+                  class="w-10 rounded border border-[#C3CED7]/70 bg-[#F8FAFC] px-1 py-0.5 text-right text-[11px] font-bold text-[#181D25] tabular-nums outline-none focus:border-[#3765F6]"
+                />
+              </div>`;
+          })
+          .join("")}
+      </div>`;
+
+    bindRadarInputs(box);
+  }
+
   function renderWatchlist(snap, ledger, daily, config) {
     const grid = document.getElementById("b-watchlist-grid");
     const budgetHint = document.getElementById("b-watchlist-budget-hint");
     if (!grid) return;
+    renderRadarQuickBar("b-radar-quickbar", config);
     if (budgetHint) {
       budgetHint.textContent =
         snap.over_limit_rmb > 0
@@ -1858,7 +2175,15 @@
         .filter((h) => Number(h.total_shares || 0) > 0)
         .map((h) => h.code)
     );
-    const items = rawList.filter((w) => !heldCodes.has(w.code));
+    const radarMap = getRadarScoreMap(config);
+    const items = rawList
+      .filter((w) => !heldCodes.has(w.code))
+      .map((w, origIdx) => ({ w, origIdx, dual: computeWatchlistDualScore(w, config, radarMap) }))
+      .sort((a, b) => {
+        if (a.dual.admitted !== b.dual.admitted) return a.dual.admitted ? -1 : 1;
+        if (a.dual.compositeScore !== b.dual.compositeScore) return b.dual.compositeScore - a.dual.compositeScore;
+        return a.origIdx - b.origIdx;
+      });
 
     if (!items.length) {
       grid.innerHTML = '<div class="col-span-full text-xs text-[#86909C] py-2">当前观察名单均已建仓或暂空</div>';
@@ -1873,7 +2198,7 @@
     const tdxOvW = lsGet(LS_TDX_OVERRIDES_KEY, {});
 
     grid.innerHTML = items
-      .map((w) => {
+      .map(({ w, dual }) => {
         const lq = liveQuotes[w.code];
         const mr = matrixMap[w.code] || {};
         const price = Number(lq?.price || mr.price || 0);
@@ -1890,14 +2215,27 @@
         const withinRedline = estAmt <= snap.safe_buy_budget + 0.01;
         const maxLots = estUnitPx > 0 ? Math.floor(snap.safe_buy_budget / (estUnitPx * 100)) * 100 : 0;
 
+        const cardBorder = !dual.admitted
+          ? "bg-[#F8F9FA] border-[#94A3B8]/80"
+          : dual.circuitBreaker
+          ? "bg-[#FFF5F6]/50 border-[#FF6572]/60"
+          : inZone
+          ? "bg-[#F3FBF6] border-[#176B39]"
+          : "bg-[#F2F3F6] border-[#C3CED7]/55";
+
+        const admitPill = dual.admitted
+          ? `<span class="badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px]">🟢 准入(≥70)</span>`
+          : `<span class="badge-pill bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45 text-[10px]">🔴 降级(&lt;70)</span>`;
+
         return `
-          <div class="rounded-2xl p-3.5 border ${inZone ? "bg-[#F3FBF6] border-[#176B39]" : "bg-[#F2F3F6] border-[#C3CED7]/55"} text-xs space-y-2">
+          <div class="rounded-2xl p-3.5 border ${cardBorder} text-xs space-y-2">
             <!-- ① 头部 -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="text-sm text-[#1F2329]">${escapeHtml(w.name)}</strong>
                 <span class="text-[#86909C]">${escapeHtml(w.code)}</span>
                 <span class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 text-[10px] font-semibold">${escapeHtml(w.role_tag)}</span>
+                ${admitPill}
                 ${qnBadgeW}
               </div>
               <div class="flex items-center gap-1.5 tabular-nums">
@@ -1906,7 +2244,34 @@
               </div>
             </div>
 
-            <!-- ② 核心参数行 -->
+            <!-- ② 双维共振计分卡 -->
+            <div class="bg-white rounded-xl px-2.5 py-2 border border-[#C3CED7]/55 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                <span class="text-[#606E80] truncate">板块：<strong class="text-[#1F2329]">${escapeHtml(dual.sectorTheme)}</strong></span>
+                ${dual.defenseExempt ? `<span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[10px] font-semibold whitespace-nowrap">${escapeHtml(dual.defenseBadge)}</span>` : ""}
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] tabular-nums">
+                <div class="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-1.5 py-1">
+                  <div class="text-[10px] text-[#86909C]">个股飞龙分</div>
+                  <div class="font-bold text-[#1F2329]">${dual.stockScore} 分</div>
+                </div>
+                <div class="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-1.5 py-1">
+                  <div class="text-[10px] text-[#86909C]">当下热点指数</div>
+                  <div class="font-bold ${dual.defenseExempt ? "text-[#2849C8]" : dual.sectorPending ? "text-[#86909C]" : dual.circuitBreaker ? "text-[#D92D3E]" : "text-[#1F2329]"}">
+                    ${dual.defenseExempt ? "豁免独立锚" : dual.sectorPending ? "待天梯校验" : `${dual.sectorScore} 分`}
+                  </div>
+                </div>
+                <div class="rounded-lg ${dual.admitted ? "bg-[#EEF9F2] border-[#176B39]/25" : "bg-[#FFF5F6] border-[#FF6572]/35"} border px-1.5 py-1">
+                  <div class="text-[10px] text-[#606E80]">综合战力分</div>
+                  <div class="font-bold ${dual.admitted ? "text-[#176B39]" : "text-[#D92D3E]"}">
+                    ${dual.compositeScore} 分${dual.sectorPending ? '<span class="text-[9px] font-normal text-[#86909C]">(待校)</span>' : ""}
+                  </div>
+                </div>
+              </div>
+              ${dual.circuitBreaker ? '<div class="rounded-lg bg-[#FFF5F6] border border-[#FF6572]/45 px-2 py-1 text-[10px] font-bold text-[#D92D3E]">⚠️ 板块未成体系 · 禁追高仅看低吸</div>' : ""}
+            </div>
+
+            <!-- ③ 核心参数行 -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#C3CED7]/55">
               <div>
                 <span class="text-[#86909C]">目标买点：</span>
@@ -1923,7 +2288,7 @@
               </div>
             </div>
 
-            <!-- ③ 预算与红线联动 -->
+            <!-- ④ 预算与红线联动 -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#C3CED7]/55">
               <div class="tabular-nums">
                 <span class="text-[#86909C]">计划：</span>
@@ -1940,7 +2305,7 @@
               </div>
             </div>
 
-            <!-- ④ 买入策略简述 -->
+            <!-- ⑤ 买入策略简述 -->
             <div class="text-[11px] text-[#4E5969] leading-relaxed">
               <span class="text-[#86909C] font-semibold">伏击条件：</span>${escapeHtml(w.strategy_note)}
             </div>
@@ -1988,7 +2353,7 @@
     return meta?.short_role || rt.slice(0, 4) || "观察";
   }
 
-  function sortWatchlistItems(rawItems, matrixMap, stocks, quotesMap = liveQuotes) {
+  function sortWatchlistItems(rawItems, matrixMap, stocks, quotesMap = liveQuotes, config = null, radarMap = null) {
     return (rawItems || [])
       .map((w, origIdx) => {
         const meta = (stocks || {})[w.code] || {};
@@ -2000,20 +2365,147 @@
         const inZone = devPct !== null && devPct <= 0;
         const shortTag = compactWatchShortTag(w, meta);
         const isPreferred = `${shortTag} ${w.role_tag || ""}`.includes("首选");
-        return { w, origIdx, inZone, isPreferred, devPct };
+        const dual = config ? computeWatchlistDualScore(w, config, radarMap || getRadarScoreMap(config)) : null;
+        return { w, origIdx, inZone, isPreferred, devPct, dual };
       })
       .sort((a, b) => {
+        if (a.dual && b.dual && a.dual.admitted !== b.dual.admitted) {
+          return a.dual.admitted ? -1 : 1;
+        }
         // 1) 第一权重：已落入伏击买点区间（⚡进伏击区）置顶
         if (a.inZone !== b.inZone) return a.inZone ? -1 : 1;
-        // 2) 第二权重：包含「首选」标签优先
+        // 2) 双维综合战力分降序
+        if (a.dual && b.dual && a.dual.compositeScore !== b.dual.compositeScore) {
+          return b.dual.compositeScore - a.dual.compositeScore;
+        }
+        // 3) 包含「首选」标签优先
         if (a.isPreferred !== b.isPreferred) return a.isPreferred ? -1 : 1;
-        // 3) 第三权重：距伏击买点上沿偏离%从小到大升序（离买点越近越靠前；无实时价保持原序）
+        // 4) 距伏击买点上沿偏离%从小到大升序（离买点越近越靠前；无实时价保持原序）
         if (a.devPct !== null && b.devPct !== null && a.devPct !== b.devPct) {
           return a.devPct - b.devPct;
         }
         return a.origIdx - b.origIdx;
       })
       .map((entry) => entry.w);
+  }
+
+  function renderTabCWatchlist(snap, ledger, daily, config) {
+    const stocks = config.stocks || {};
+    const baseTdx = ledger.tdx_indicators || daily?.tdx_indicators || {};
+    const tdxOverrides = lsGet(LS_TDX_OVERRIDES_KEY, {});
+    const budgetHint = document.getElementById("c-watch-budget-hint");
+    if (budgetHint) {
+      budgetHint.textContent =
+        snap.over_limit_rmb > 0
+          ? `先降总仓位至${snap.max_ratio_pct}%内再开（超红线 ${fmtNum(snap.over_limit_rmb, 2)} 元）`
+          : `${snap.max_ratio_pct}%红线内 · 剩余可用 ${fmtNum(snap.safe_buy_budget)} 元`;
+    }
+
+    const watchBox = document.getElementById("c-watchlist-list");
+    if (!watchBox) return;
+
+    const rawWatch = ledger.watchlist || daily?.watchlist || [];
+    const heldCodes = new Set(
+      Object.values(ledger.holdings || {})
+        .filter((h) => Number(h.total_shares || 0) > 0)
+        .map((h) => h.code)
+    );
+    const rawUnheld = rawWatch.filter((w) => !heldCodes.has(w.code));
+    const matrixMap = {};
+    (daily?.monitoring_matrix || []).forEach((r) => {
+      matrixMap[r.code] = r;
+    });
+    const radarMap = getRadarScoreMap(config);
+    const watchItems = sortWatchlistItems(rawUnheld, matrixMap, stocks, liveQuotes, config, radarMap);
+
+    watchBox.innerHTML = watchItems.length
+      ? watchItems
+          .map((w) => {
+            const meta = stocks[w.code] || {};
+            const lq = liveQuotes[w.code];
+            const mr = matrixMap[w.code] || {};
+            const price = Number(lq?.price || mr.price || 0);
+            const chgPct = Number(lq?.chg_pct ?? mr.chg_pct ?? 0);
+            const chgCls = aShareColor(chgPct);
+            const buyLow = Number(w.buy_low || 0);
+            const buyHigh = Number(w.buy_high || 0);
+            const devPct = buyHigh > 0 && price > 0 ? Math.round(((price - buyHigh) / buyHigh) * 10000) / 100 : null;
+            const inZone = devPct !== null && devPct <= 0;
+            const planShares = Number(w.plan_shares || 0);
+            const estPx = price > 0 && price <= buyHigh ? price : buyHigh;
+            const estAmt = w.est_amt ? Number(w.est_amt) : Math.round(planShares * estPx);
+            const isGreenBudget = Boolean(w.budget_green) || estAmt <= snap.safe_buy_budget + 0.01;
+            const shortTag = compactWatchShortTag(w, meta);
+            const triggerShort = w.trigger_short || w.strategy_note || "缩量企稳低吸";
+            const dual = computeWatchlistDualScore(w, config, radarMap);
+
+            const devPill =
+              devPct === null
+                ? '<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#86909C] text-[10px]">--</span>'
+                : inZone
+                ? '<span class="px-1.5 py-0.5 rounded-full bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px] font-bold">⚡进伏击区</span>'
+                : `<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#606E80] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
+
+            const innerBoxCls = inZone ? "c-inner-box-triggered" : "c-inner-box";
+            const cardCls = !dual.admitted
+              ? "c-card-normal opacity-85"
+              : inZone
+              ? "c-card-triggered"
+              : "c-card-normal";
+            const qnBadgeCW = qinniuBadgeHtml({ ...(baseTdx[w.code] || {}), ...(tdxOverrides[w.code] || {}) }, price);
+            return `
+              <div class="${cardCls} px-2.5 py-2 space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5 leading-tight">
+                  <div class="flex flex-wrap items-center gap-1 min-w-0">
+                    <strong class="text-[13px] text-[#0F172A] whitespace-nowrap">${escapeHtml(w.name)}</strong>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[10px] font-semibold whitespace-nowrap">${escapeHtml(shortTag)}</span>
+                    ${
+                      dual.admitted
+                        ? '<span class="px-1.5 py-0.5 rounded-full bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[9px] font-bold whitespace-nowrap">准入</span>'
+                        : '<span class="px-1.5 py-0.5 rounded-full bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35 text-[9px] font-bold whitespace-nowrap">降级&lt;70</span>'
+                    }
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
+                    <span class="text-[12px] font-bold ${chgCls}">${price > 0 ? fmtNum(price, 2) : "--"}</span>
+                    <span class="text-[11px] font-semibold ${chgCls}">${price > 0 ? fmtSignedPct(chgPct) : "--"}</span>
+                    ${devPill}
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1 rounded-lg bg-white border border-[#E5E7EB] px-2 py-1 text-[10px] tabular-nums">
+                  <span class="text-[#606E80] truncate">${escapeHtml(dual.sectorName)}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span>飞龙 <strong>${dual.stockScore}</strong></span>
+                    <span class="text-[#C3CED7]">|</span>
+                    <span class="${dual.defenseExempt ? "text-[#2849C8] font-semibold" : dual.sectorPending ? "text-[#86909C]" : dual.circuitBreaker ? "text-[#D92D3E] font-bold" : "text-[#1F2329]"}">
+                      热点 ${dual.defenseExempt ? "防御豁免" : dual.sectorPending ? "待校验" : `${dual.sectorScore}`}
+                    </span>
+                    <span class="text-[#C3CED7]">|</span>
+                    <span class="font-bold ${dual.admitted ? "text-[#176B39]" : "text-[#D92D3E]"}">综合 ${dual.compositeScore}${dual.sectorPending ? "(待校)" : ""}</span>
+                  </div>
+                </div>
+                ${dual.defenseExempt ? `<div class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[10px] font-semibold">${escapeHtml(dual.defenseBadge)}</div>` : ""}
+                ${dual.circuitBreaker ? '<div class="rounded-lg bg-[#FFF5F6] border border-[#FF6572]/45 px-2 py-1 text-[10px] font-bold text-[#D92D3E]">⚠️ 板块未成体系 · 禁追高仅看低吸</div>' : ""}
+                ${qnBadgeCW ? `<div>${qnBadgeCW}</div>` : ""}
+                <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
+                  <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
+                    <div class="text-[10px] text-[#86909C] whitespace-nowrap">伏击买点</div>
+                    <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${buyLow.toFixed(2)}-${buyHigh.toFixed(2)}</div>
+                    ${w.buy_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.buy_note)}</div>` : ""}
+                  </div>
+                  <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
+                    <div class="text-[10px] text-[#86909C] whitespace-nowrap">建议仓位</div>
+                    <div class="font-bold tabular-nums mt-0.5 ${isGreenBudget ? "text-[#176B39]" : "text-[#D92D3E]"}">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares}股 / 约${estAmt}元`}</div>
+                    ${w.budget_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.budget_note)}</div>` : ""}
+                  </div>
+                  <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
+                    <div class="text-[10px] text-[#86909C] whitespace-nowrap">触发信号</div>
+                    <div class="text-[10px] font-medium text-[#4E5969] leading-snug mt-0.5">${escapeHtml(triggerShort)}</div>
+                  </div>
+                </div>
+              </div>`;
+          })
+          .join("")
+      : '<div class="terminal-card p-3 text-xs text-[#86909C]">当前观察名单均已建仓或暂空</div>';
   }
 
   function renderTabC(snap, ledger, daily, config) {
@@ -2159,94 +2651,9 @@
         : '<div class="terminal-card p-3 text-xs text-[#86909C]">当前空仓，等待伏击买点信号。</div>';
     }
 
-    // 3. 下半区：重点观察 · 伏击买点（70%红线内剩余可用预算）
-    const budgetHint = document.getElementById("c-watch-budget-hint");
-    if (budgetHint) {
-      budgetHint.textContent =
-        snap.over_limit_rmb > 0
-          ? `先降总仓位至${snap.max_ratio_pct}%内再开（超红线 ${fmtNum(snap.over_limit_rmb, 2)} 元）`
-          : `${snap.max_ratio_pct}%红线内 · 剩余可用 ${fmtNum(snap.safe_buy_budget)} 元`;
-    }
-
-    const watchBox = document.getElementById("c-watchlist-list");
-    if (watchBox) {
-      const rawWatch = ledger.watchlist || daily?.watchlist || [];
-      const heldCodes = new Set(
-        Object.values(ledger.holdings || {})
-          .filter((h) => Number(h.total_shares || 0) > 0)
-          .map((h) => h.code)
-      );
-      const rawUnheld = rawWatch.filter((w) => !heldCodes.has(w.code));
-      const matrixMap = {};
-      (daily?.monitoring_matrix || []).forEach((r) => {
-        matrixMap[r.code] = r;
-      });
-      const watchItems = sortWatchlistItems(rawUnheld, matrixMap, stocks, liveQuotes);
-
-      watchBox.innerHTML = watchItems.length
-        ? watchItems
-            .map((w) => {
-              const meta = stocks[w.code] || {};
-              const lq = liveQuotes[w.code];
-              const mr = matrixMap[w.code] || {};
-              const price = Number(lq?.price || mr.price || 0);
-              const chgPct = Number(lq?.chg_pct ?? mr.chg_pct ?? 0);
-              const chgCls = aShareColor(chgPct);
-              const buyLow = Number(w.buy_low || 0);
-              const buyHigh = Number(w.buy_high || 0);
-              const devPct = buyHigh > 0 && price > 0 ? Math.round(((price - buyHigh) / buyHigh) * 10000) / 100 : null;
-              const inZone = devPct !== null && devPct <= 0;
-              const planShares = Number(w.plan_shares || 0);
-              const estPx = price > 0 && price <= buyHigh ? price : buyHigh;
-              const estAmt = w.est_amt ? Number(w.est_amt) : Math.round(planShares * estPx);
-              const isGreenBudget = Boolean(w.budget_green) || estAmt <= snap.safe_buy_budget + 0.01;
-              const shortTag = compactWatchShortTag(w, meta);
-              const triggerShort = w.trigger_short || w.strategy_note || "缩量企稳低吸";
-
-              const devPill =
-                devPct === null
-                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#86909C] text-[10px]">--</span>'
-                  : inZone
-                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px] font-bold">⚡进伏击区</span>'
-                  : `<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#606E80] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
-
-              const innerBoxCls = inZone ? "c-inner-box-triggered" : "c-inner-box";
-              const qnBadgeCW = qinniuBadgeHtml({ ...(baseTdx[w.code] || {}), ...(tdxOverrides[w.code] || {}) }, price);
-              return `
-                <div class="${inZone ? "c-card-triggered" : "c-card-normal"} px-2.5 py-2 space-y-1.5">
-                  <div class="flex items-center justify-between gap-1.5 leading-tight">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <strong class="text-[13px] text-[#0F172A] whitespace-nowrap">${escapeHtml(w.name)}</strong>
-                      <span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[10px] font-semibold whitespace-nowrap">${escapeHtml(shortTag)}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0 tabular-nums whitespace-nowrap">
-                      <span class="text-[12px] font-bold ${chgCls}">${price > 0 ? fmtNum(price, 2) : "--"}</span>
-                      <span class="text-[11px] font-semibold ${chgCls}">${price > 0 ? fmtSignedPct(chgPct) : "--"}</span>
-                      ${devPill}
-                    </div>
-                  </div>
-                  ${qnBadgeCW ? `<div>${qnBadgeCW}</div>` : ""}
-                  <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
-                    <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
-                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">伏击买点</div>
-                      <div class="font-bold text-[#1F2329] tabular-nums mt-0.5">${buyLow.toFixed(2)}-${buyHigh.toFixed(2)}</div>
-                      ${w.buy_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.buy_note)}</div>` : ""}
-                    </div>
-                    <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
-                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">建议仓位</div>
-                      <div class="font-bold tabular-nums mt-0.5 ${isGreenBudget ? "text-[#176B39]" : "text-[#D92D3E]"}">${w.plan_label ? escapeHtml(w.plan_label) : `${planShares}股 / 约${estAmt}元`}</div>
-                      ${w.budget_note ? `<div class="text-[10px] text-[#4E5969] leading-snug mt-0.5">${escapeHtml(w.budget_note)}</div>` : ""}
-                    </div>
-                    <div class="${innerBoxCls} px-2 py-1.5 min-w-0">
-                      <div class="text-[10px] text-[#86909C] whitespace-nowrap">触发信号</div>
-                      <div class="text-[10px] font-medium text-[#4E5969] leading-snug mt-0.5">${escapeHtml(triggerShort)}</div>
-                    </div>
-                  </div>
-                </div>`;
-            })
-            .join("")
-        : '<div class="terminal-card p-3 text-xs text-[#86909C]">当前观察名单均已建仓或暂空</div>';
-    }
+    // 3. 下半区：重点观察 · 伏击买点（双维共振计分 + 板块快调）
+    renderRadarQuickBar("c-radar-quickbar", config);
+    renderTabCWatchlist(snap, ledger, daily, config);
 
     // 4. 底部折叠区：通达信四指标明细（含擒牛线，默认收起）
     const stockKeys = Object.keys(stocks).filter((c) => !stocks[c]?.hide_in_core_pool && !stocks[c]?.hide_in_tdx_collapse);
@@ -2851,6 +3258,26 @@
       const chev = document.getElementById("opening-t-chevron");
       const isHidden = body.classList.toggle("hidden");
       if (chev) chev.textContent = isHidden ? "展开 ▾" : "收起 ▴";
+    });
+
+    document.getElementById("toggle-radar-model-btn")?.addEventListener("click", () => {
+      const panel = document.getElementById("radar-model-panel");
+      const btn = document.getElementById("toggle-radar-model-btn");
+      if (!panel || !btn) return;
+      const isHidden = panel.classList.toggle("hidden");
+      btn.textContent = isHidden ? "100分模型 ▾" : "收起模型 ▴";
+    });
+
+    document.getElementById("reset-radar-scores-btn")?.addEventListener("click", () => {
+      try { localStorage.removeItem(LS_RADAR_SCORES_KEY); } catch (_) {}
+      if (cachedState) {
+        const config = getEffectiveConfig(cachedState.config, cachedState.ledger);
+        const ledger = getEffectiveLedger(cachedState.ledger);
+        const snap = computeSnapshotClient(ledger, cachedState.daily, config);
+        updateRadarBadgesAndStatus(config, null);
+        renderWatchlist(snap, ledger, cachedState.daily, config);
+        renderTabCWatchlist(snap, ledger, cachedState.daily, config);
+      }
     });
 
     document.getElementById("toggle-tdx-collapse-btn")?.addEventListener("click", () => {

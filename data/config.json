@@ -998,5 +998,101 @@
         "action": "回归《擒牛线》与箱体标尺：贴红线缩量企稳看低吸，远离红线且飞龙高波只做高抛。"
       }
     ]
+  },
+  "hot_sector_radar": {
+    "date": "2026-12-28",
+    "title": "当下热点指数 & 连板梯队雷达",
+    "status_label": "待导入连板天梯校验精确分",
+    "model_weights": [
+      {
+        "name": "连板梯队完整度",
+        "points": 40,
+        "desc": "3板+高度龙 + 2板中坚 + 首板助攻"
+      },
+      {
+        "name": "涨停家数与联动",
+        "points": 25,
+        "desc": "涨停数与中军共振"
+      },
+      {
+        "name": "持续性与容量",
+        "points": 20,
+        "desc": "连日资金承接，非午后偷袭"
+      },
+      {
+        "name": "板质与负反馈",
+        "points": 15,
+        "desc": "龙头封板稳固度、有无跌停核按钮"
+      }
+    ],
+    "tiers": [
+      {
+        "key": "S",
+        "min": 80,
+        "max": 100,
+        "label": "🔥 S级体系主线"
+      },
+      {
+        "key": "A",
+        "min": 65,
+        "max": 79,
+        "label": "🟡 A级发酵支线"
+      },
+      {
+        "key": "C",
+        "min": 0,
+        "max": 64,
+        "label": "⚪ 一日游警戒（禁追高）"
+      }
+    ],
+    "formula": {
+      "stock_weight": 0.7,
+      "sector_weight": 0.3,
+      "min_admit": 70,
+      "circuit_breaker_below": 55
+    },
+    "sectors": [
+      {
+        "id": "fiber",
+        "name": "光纤 / 玻璃玻纤",
+        "hot_index": null,
+        "status_hint": "待校验（显性主线线索）",
+        "echelon": "待填（3板+/2板/1板）",
+        "note": "大盘解读点名震荡走高，玻璃玻纤居行业涨幅前列，需核验连板梯队高度。",
+        "linked_codes": []
+      },
+      {
+        "id": "agri_port",
+        "name": "种植业 / 航运港口",
+        "hot_index": null,
+        "status_hint": "待校验（行业领涨）",
+        "echelon": "待填",
+        "note": "收官周防御/轮动方向，核验是否具备连续性而非一日游。",
+        "linked_codes": []
+      },
+      {
+        "id": "cyber",
+        "name": "网络安全 / 信创",
+        "hot_index": null,
+        "status_hint": "待校验（局部联动）",
+        "echelon": "榕基软件首板反包 + 电科网安+4.03%",
+        "note": "观察次日有无 2 板接力。",
+        "linked_codes": [
+          "002474"
+        ]
+      },
+      {
+        "id": "battery_lithium",
+        "name": "固态电池 / 盐湖资源",
+        "hot_index": null,
+        "status_hint": "待校验（观察池关联）",
+        "echelon": "石大胜华(09:34秒板) / 万里石(13:09封板)",
+        "note": "核验板块内是否存在 2–3 板前排梯队。",
+        "linked_codes": [
+          "002785",
+          "603026"
+        ]
+      }
+    ]
   }
 }

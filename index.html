@@ -156,6 +156,44 @@
         </div>
       </div>
 
+      <!-- 当下热点指数 & 连板梯队雷达 -->
+      <div class="blueprint-band">
+        <div id="hot-sector-radar-card" class="terminal-card p-3 sm:p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <h2 class="text-sm sm:text-[15px] font-bold text-[#1F2329] inline-flex items-center gap-1.5 whitespace-nowrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#606E80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 10 10" />
+                  <path d="M12 6a6 6 0 1 0 6 6" />
+                  <path d="M12 12l7-7" />
+                  <circle cx="12" cy="12" r="1.5" />
+                </svg>
+                <span>当下热点指数 &amp; 连板梯队雷达</span>
+              </h2>
+              <span id="radar-status-pill" class="badge-pill bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/70 text-[10px] font-semibold whitespace-nowrap">待导入连板天梯校验精确分</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="reset-radar-scores-btn" type="button" class="hidden text-[11px] font-semibold text-[#D92D3E] hover:underline whitespace-nowrap">重置</button>
+              <button id="toggle-radar-model-btn" type="button" class="text-[11px] font-semibold text-[#3765F6] hover:underline whitespace-nowrap">100分模型 ▾</button>
+            </div>
+          </div>
+
+          <div id="radar-model-panel" class="hidden liquid-subpanel p-2.5 space-y-2 text-[11px]">
+            <div id="radar-model-weights" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#C3CED7]/45">
+              <span class="px-2 py-0.5 rounded-full bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45 text-[10px] font-semibold">🔥 S级体系主线 ≥80分</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60 text-[10px] font-semibold">🟡 A级发酵支线 65–79分</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#F2F3F6] text-[#4E5969] border border-[#94A3B8]/80 text-[10px] font-semibold">⚪ 一日游警戒（禁追高）&lt;65分</span>
+            </div>
+            <div class="text-[10px] text-[#4E5969] leading-snug">
+              双维共振公式：<strong class="text-[#1F2329]">综合战力分 = 个股飞龙控盘分 × 70% + 所属板块热点指数 × 30%</strong>（≥70分准入；热点指数 &lt;55分触发防一日游熔断；江苏金租独立防御锚豁免）
+            </div>
+          </div>
+
+          <div id="hot-sector-radar-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
       <!-- 上半区：核心作战池（严格 3 列 Grid 紧凑列表，防右侧胶囊溢出） -->
       <div class="blueprint-band">
         <div class="terminal-card p-3 sm:p-4 overflow-hidden box-border">
@@ -365,6 +403,7 @@
             </div>
             <span id="b-watchlist-budget-hint" class="badge-pill bg-[#F0F4FF] text-[#2849C8] text-[11px] font-semibold border border-[#C2D0FF]">--</span>
           </div>
+          <div id="b-radar-quickbar" class="rounded-xl bg-[#F2F3F6] border border-[#C3CED7]/55 p-2.5 space-y-1.5"></div>
           <div id="b-watchlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </div>
@@ -443,6 +482,7 @@
             </h2>
             <span id="c-watch-budget-hint" class="text-[11px] font-semibold text-[#3765F6] tabular-nums truncate">三选一 · --</span>
           </div>
+          <div id="c-radar-quickbar" class="terminal-card px-2.5 py-2 space-y-1.5"></div>
           <div id="c-watchlist-list" class="space-y-2"></div>
         </div>
       </div>
@@ -597,8 +637,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261229v44"></script>
-  <script src="assets/app.js?v=20261229v44"></script>
+  <script src="data/bundle.js?v=20261229v45"></script>
+  <script src="assets/app.js?v=20261229v45"></script>
   <script src="assets/glisse/glisse-react.js?v=20261221v29"></script>
 </body>
 </html>
