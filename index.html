@@ -29,7 +29,7 @@
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
   <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261229b" />
-  <link rel="stylesheet" href="assets/style.css?v=20261229e" />
+  <link rel="stylesheet" href="assets/style.css?v=20261229f" />
 </head>
 <body class="bg-[#FFFFFF] text-[#181D25] antialiased min-h-screen selection:bg-[#3765F6]/15">
 
@@ -299,14 +299,19 @@
         </div>
       </div>
 
-      <!-- 置顶早盘执行纪律（淡珊瑚红边框重点卡） -->
+      <!-- 置顶早盘执行纪律（默认折叠抽屉，淡珊瑚红边框重点卡） -->
       <div class="blueprint-band">
-        <div class="focus-card p-4">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="badge-pill bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35 text-[11px] font-bold">早盘执行纪律</span>
-            <span class="text-xs font-bold text-[#1F2329]">09:25 强制校验底线（严禁突破）</span>
+        <div class="focus-card overflow-hidden">
+          <button id="toggle-discipline-btn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/40 transition">
+            <span class="inline-flex items-center gap-1.5 min-w-0">
+              <span class="badge-pill bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35 text-[10px] font-bold shrink-0">执行纪律</span>
+              <span class="text-xs font-bold text-[#1F2329] truncate">置顶早盘执行纪律（总仓≤70% · 单票≤35% · 避雷一票否决）</span>
+            </span>
+            <span id="discipline-chevron" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">展开 ▾</span>
+          </button>
+          <div id="discipline-collapse-body" class="hidden border-t border-[#FF6572]/25 px-4 py-3">
+            <ul id="discipline-bar" class="space-y-1.5 text-xs text-[#4E5969] list-disc list-inside"></ul>
           </div>
-          <ul id="discipline-bar" class="space-y-1.5 text-xs text-[#4E5969] list-disc list-inside"></ul>
         </div>
       </div>
     </section>
@@ -460,9 +465,9 @@
         <div id="c-ambush-card" class="terminal-card overflow-hidden"></div>
       </div>
 
-      <!-- 退潮卧薪尝胆 · 箱体跟踪池 -->
+      <!-- 退潮卧薪尝胆 · 箱体跟踪池（默认折叠） -->
       <div class="blueprint-band">
-        <div id="c-box-tracking-pool" class="space-y-1.5"></div>
+        <div id="c-box-tracking-pool" class="terminal-card overflow-hidden"></div>
       </div>
 
       <!-- 淘汰 / 降级 / 风险拉黑归档（默认折叠） -->
@@ -647,8 +652,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261229e"></script>
-  <script src="assets/app.js?v=20261229e"></script>
+  <script src="data/bundle.js?v=20261229f"></script>
+  <script src="assets/app.js?v=20261229f"></script>
   <script src="assets/glisse/glisse-react.js?v=20261229b"></script>
 </body>
 </html>

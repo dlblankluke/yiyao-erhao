@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v43";
+  const APP_CACHE_VERSION = "2026-12-29-v44";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -985,6 +985,15 @@
           ? Math.max(0, Number(h.total_shares || 0) - boughtToday)
           : Number(h.total_shares || 0)
         : Number(h.sellable_shares || 0);
+      const rawUnrealized = (px - h.avg_cost) * h.total_shares;
+      const isSettledTodayHolding =
+        Math.abs(px - Number(h.last_price || 0)) < 1e-6 &&
+        Number(h.bought_today_shares || 0) === Number(h.total_shares || 0) &&
+        h.today_pnl !== undefined &&
+        h.today_pnl !== null &&
+        Number.isFinite(Number(h.today_pnl)) &&
+        Math.abs(rawUnrealized - Number(h.today_pnl)) < 0.05;
+      const unrealizedPnl = isSettledTodayHolding ? Number(h.today_pnl) : rawUnrealized;
       return {
         ...h,
         sellable_shares: effectiveSellable,
@@ -992,7 +1001,7 @@
         price: px,
         chg_pct: Number(q.chg_pct || 0),
         market_value: val,
-        unrealized_pnl: (px - h.avg_cost) * h.total_shares,
+        unrealized_pnl: unrealizedPnl,
         unrealized_pct: h.avg_cost > 0 ? ((px - h.avg_cost) / h.avg_cost) * 100 : 0,
       };
     });
@@ -1765,9 +1774,14 @@
               key_levels: `支撑 ${meta.support_low || "--"}-${meta.support_high || "--"}`,
             };
             const sellLocked = h.sellable_shares <= 0;
+            const isPostCloseLocked = sellLocked && Number(h.bought_today_shares || 0) > 0 && !session.isTrading && !session.isAuction;
             const buyTouched = h.price > 0 && st.buy_t_low > 0 && h.price >= st.buy_t_low && h.price <= st.buy_t_high;
             const sellTouched = !sellLocked && h.price > 0 && st.sell_t_low > 0 && h.price >= st.sell_t_low && h.price <= st.sell_t_high;
-            const tLabel = sellLocked ? "T+1锁仓 · 不可卖/反T" : st.t_opportunity || "无做T机会";
+            const tLabel = isPostCloseLocked
+              ? "T+1 已锁定 · 次日开盘解锁"
+              : sellLocked
+              ? "T+1锁仓 · 不可卖/反T"
+              : st.t_opportunity || "无做T机会";
             const tTone = sellLocked ? "muted" : tLabel.includes("可") ? "positive" : "warning";
 
             return `
@@ -1822,7 +1836,8 @@
                     <span class="${sellLocked ? "text-[#606E80]" : "text-[#D92D3E]"}">③ 卖出/反T：${st.sell_t_low > 0 ? `${fmtNum(st.sell_t_low)}–${fmtNum(st.sell_t_high)}` : escapeHtml(st.sell_label || "锁仓持有")}</span>
                     ${sellLocked ? '<span class="px-1.5 py-0.2 rounded bg-[#E5E7EB] text-[#606E80] text-[10px]">T+1锁仓</span>' : sellTouched ? '<span class="px-1.5 py-0.2 rounded bg-[#D92D3E] text-white text-[10px]">⚡已触达</span>' : ""}
                   </div>
-                  <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(sellLocked ? "今日新买入筹码 T+1 锁定，严禁当日卖出/反T" : st.sell_t_cond)}</div>
+                  <div class="text-[#4E5969] mt-0.5 leading-snug">${escapeHtml(isPostCloseLocked ? "T+1 已锁定 · 次交易日开盘解锁可卖" : sellLocked ? "今日新买入筹码 T+1 锁定，严禁当日卖出/反T" : st.sell_t_cond)}</div>
+                  ${isPostCloseLocked && st.sell_t_cond ? `<div class="text-[#606E80] mt-0.5 leading-snug">明日计划：${escapeHtml(st.sell_t_cond)}</div>` : ""}
                 </div>
               </div>
 
@@ -1845,14 +1860,11 @@
         if (!ta || !val || Number(val) <= 0) return "0%";
         return `${((Number(val) / ta) * 100).toFixed(2)}%`;
       };
-      const shortHeld = (snap.holdings || []).find((h) => h.role === "tactical_short");
-      const shortRoleName = shortHeld ? (config.stocks?.[shortHeld.code]?.role_label || "短攻") : "短攻";
-      const shortStockShort = shortHeld ? shortHeld.name.slice(0, 2) : "";
       const pharmaHeld = (snap.holdings || []).find((h) => h.role === "pharma_core");
       const pharmaShort = pharmaHeld ? pharmaHeld.name.slice(0, 2) : "";
       const parts = [];
       if (Number(b.short_mv || 0) > 0) {
-        parts.push(`${shortRoleName}${shortStockShort ? `(${shortStockShort})` : ""} ${pctStr(b.short_mv)}`);
+        parts.push(`战术短攻 ${pctStr(b.short_mv)}`);
       }
       parts.push(`医药${pharmaShort ? `(${pharmaShort})` : ""} ${pctStr(b.pharma_mv)}`);
       parts.push(`红利防守 ${pctStr(b.dividend_mv)}`);
@@ -2124,7 +2136,7 @@
         statusPill.textContent = radar.status_label || "待导入连板天梯校验精确分";
         statusPill.className = "badge-pill bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/70 text-[10px] font-semibold whitespace-nowrap";
       } else if (verifiedCount === sectors.length) {
-        statusPill.textContent = `已校验 ${verifiedCount}/${sectors.length}（实时共振生效）`;
+        statusPill.textContent = radar.status_label || `已校验 ${verifiedCount}/${sectors.length}（实时共振生效）`;
         statusPill.className = "badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px] font-semibold whitespace-nowrap";
       } else {
         statusPill.textContent = `已校验 ${verifiedCount}/${sectors.length} · 余待天梯`;
@@ -2341,7 +2353,7 @@
     bindRadarInputs(box);
   }
 
-  function renderBoxTrackingPool(containerId, config) {
+  function renderBoxTrackingPool(containerId, config, keyPrefix = "c-box") {
     const box = document.getElementById(containerId);
     if (!box) return;
     const pool = config?.box_tracking_pool;
@@ -2351,6 +2363,12 @@
       return;
     }
     box.classList.remove("hidden");
+    const btnId = `${keyPrefix}-toggle-btn`;
+    const bodyId = `${keyPrefix}-body`;
+    const chevId = `${keyPrefix}-chev`;
+    const existingBody = document.getElementById(bodyId);
+    const wasOpen = Boolean(existingBody && !existingBody.classList.contains("hidden"));
+    const summaryHint = pool.summary_hint || items.map((it) => it.name).join(" / ");
     const cardsHtml = items
       .map(
         (it) => `
@@ -2383,11 +2401,23 @@
       )
       .join("");
     box.innerHTML = `
-      <div class="flex items-center justify-between gap-2 text-[11px]">
-        <span class="font-bold text-[#1D4ED8]">${escapeHtml(pool.title || "⏳ 退潮卧薪尝胆 · 箱体跟踪池")}</span>
-        <span class="text-[10px] text-[#606E80]">独立跟踪 · 缺一不伸手</span>
-      </div>
-      ${cardsHtml}`;
+      <button id="${btnId}" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/50 transition">
+        <div class="min-w-0 flex-1 space-y-0.5">
+          <div class="text-xs font-bold text-[#1D4ED8] truncate">${escapeHtml(pool.title || "⏳ 退潮卧薪尝胆 · 箱体跟踪池")}</div>
+          <div class="text-[10px] text-[#606E80] truncate">${escapeHtml(summaryHint)}</div>
+        </div>
+        <span id="${chevId}" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">${wasOpen ? "收起 ▴" : "展开 ▾"}</span>
+      </button>
+      <div id="${bodyId}" class="${wasOpen ? "" : "hidden"} border-t border-[#C3CED7]/55 px-3 py-2.5 space-y-2 bg-white/75">
+        ${cardsHtml}
+      </div>`;
+    document.getElementById(btnId)?.addEventListener("click", () => {
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById(chevId);
+      if (!body) return;
+      const isHidden = body.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "展开 ▾" : "收起 ▴";
+    });
   }
 
   function renderOvernightAmbushCard(containerId, config, keyPrefix, defaultOpen = false) {
@@ -2609,7 +2639,7 @@
     box.innerHTML = `
       <button id="${btnId}" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/50 transition">
         <div class="inline-flex items-center gap-1.5 min-w-0">
-          <span class="text-xs font-bold text-[#D92D3E] truncate">淘汰 / 降级 / 风险拉黑归档（严禁低吸）</span>
+          <span class="text-xs font-bold text-[#D92D3E] whitespace-nowrap shrink-0">淘汰 / 降级 / 拉黑</span>
           <span class="px-1.5 py-0.5 rounded-full bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45 text-[9px] font-semibold whitespace-nowrap shrink-0">${escapeHtml(badgeParts.join(" · "))}</span>
         </div>
         <span id="${chevId}" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">${wasOpen ? "收起 ▴" : "展开 ▾"}</span>
@@ -2942,7 +2972,8 @@
       }
     }
 
-    // 2. 上半区：持仓 · 买卖与做T点（两行紧凑展示，短句完整不截断）
+    // 2. 上半区：持仓 · 买卖与做T点（两行紧凑展示，去重保留精简快照 + 买卖/防守3列小格）
+    const sessionC = getChinaMarketSession(config?.holidays || []);
     const baseTdx = ledger.tdx_indicators || daily?.tdx_indicators || {};
     const tdxOverrides = lsGet(LS_TDX_OVERRIDES_KEY, {});
     const holdingsBox = document.getElementById("c-holdings-list");
@@ -2970,6 +3001,7 @@
               const sHigh = Number(st.sell_t_high || 0);
               const buyHit = bLow > 0 && bHigh > 0 && h.price >= bLow && h.price <= bHigh;
               const sellLocked = h.sellable_shares <= 0;
+              const isPostCloseLocked = sellLocked && Number(h.bought_today_shares || 0) > 0 && !sessionC.isTrading && !sessionC.isAuction;
               const sellHit = !sellLocked && sLow > 0 && sHigh > 0 && h.price >= sLow && h.price <= sHigh;
               const chgCls = aShareColor(h.chg_pct);
               const chip = compactStanceChip(st, h.sellable_shares);
@@ -2995,12 +3027,11 @@
                       </div>
                     </div>
                     <div class="text-xs text-[#64748B] leading-[1.4] tabular-nums">
-                      ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)}${h.sellable_note ? ` · ${escapeHtml(h.sellable_note)}` : ""}
+                      ${h.total_shares}/${h.sellable_shares}股 · 成本${fmtNum(h.avg_cost, 3)} · 占${fmtNum(h.weight_pct, 2)}%
                     </div>
                     ${qnBadgeC ? `<div class="pt-0.5">${qnBadgeC}</div>` : ""}
                     ${st.alert_banner ? `<div class="mt-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold leading-snug ${st.alert_tone === "positive" ? "bg-[#EEF9F2] border-[#176B39]/40 text-[#176B39]" : "bg-[#FFF5F6] border-[#D92D3E]/60 text-[#D92D3E]"}">${escapeHtml(st.alert_banner)}</div>` : ""}
                     ${st.intraday_snapshot ? `<div class="mt-1 rounded-lg bg-white border border-[#E5E7EB] px-2 py-1 text-[10px] text-[#334155] leading-snug tabular-nums">${escapeHtml(st.intraday_snapshot)}</div>` : ""}
-                    ${st.cycle_summary ? `<div class="mt-1 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] px-2 py-1 text-[10px] text-[#4E5969] leading-snug tabular-nums">${escapeHtml(st.cycle_summary)}</div>` : ""}
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-[11px] leading-tight">
                     <div class="px-2 py-1.5 min-w-0 ${buyHit ? "c-inner-box-buy-hit" : "c-box-buy"}">
@@ -3012,7 +3043,7 @@
                       <div class="text-[10px] ${sellLocked ? "text-[#94A3B8]" : sellHit ? "text-[#D92D3E] font-bold" : "text-[#EF4444]"} whitespace-nowrap">${sellHit ? "⚡卖 / 反T" : "卖 / 反T"}</div>
                       ${
                         sellLocked
-                          ? `<div class="font-bold text-[#9CA3AF] tabular-nums mt-0.5">T+1锁仓${sLow > 0 && sHigh > 0 ? ` · ${escapeHtml(sellMain)}` : ""}</div><div class="text-[10px] text-[#606E80] leading-snug mt-0.5">${sellSub ? escapeHtml(sellSub) : "当日新买不可卖"}</div>`
+                          ? `<div class="font-bold text-[#9CA3AF] tabular-nums mt-0.5">T+1锁仓${sLow > 0 && sHigh > 0 ? ` · ${escapeHtml(sellMain)}` : ""}</div><div class="text-[10px] text-[#606E80] leading-snug mt-0.5">${sellSub ? escapeHtml(sellSub) : isPostCloseLocked ? "T+1 已锁定 · 次交易日开盘解锁可卖" : "当日新买不可卖"}</div>`
                           : `<div class="font-bold text-[#D92D3E] tabular-nums mt-0.5">${escapeHtml(sellMain)}</div>${sellSub ? `<div class="text-[10px] text-[#475569] leading-snug mt-0.5">${escapeHtml(sellSub)}</div>` : ""}`
                       }
                     </div>
@@ -3634,6 +3665,14 @@
     });
 
     // Module C: opening T quick-ref card & collapsible TDX details
+    document.getElementById("toggle-discipline-btn")?.addEventListener("click", () => {
+      const body = document.getElementById("discipline-collapse-body");
+      const chev = document.getElementById("discipline-chevron");
+      if (!body) return;
+      const isHidden = body.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "展开 ▾" : "收起 ▴";
+    });
+
     document.getElementById("toggle-opening-t-btn")?.addEventListener("click", () => {
       openingTToggledByUser = true;
       const body = document.getElementById("opening-t-body");
