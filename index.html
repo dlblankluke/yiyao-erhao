@@ -29,7 +29,7 @@
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
   <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261221v29" />
-  <link rel="stylesheet" href="assets/style.css?v=20261221v29" />
+  <link rel="stylesheet" href="assets/style.css?v=20261229v51" />
 </head>
 <body class="bg-[#FFFFFF] text-[#181D25] antialiased min-h-screen selection:bg-[#3765F6]/15">
 
@@ -392,33 +392,8 @@
               <span class="text-[11px] text-[#86909C]">实时价触达区间自动高亮「⚡已触达」· T+1 老仓自动校验</span>
             </div>
             <div id="b-holdings-strip" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs"></div>
-            <div id="b-pending-orders-box" class="mt-2.5 space-y-2"></div>
+            <div id="b-pending-orders-box" class="hidden mt-2.5 space-y-2"></div>
           </div>
-        </div>
-      </div>
-
-      <!-- 重点观察个股（待伏击） -->
-      <div class="blueprint-band">
-        <div class="terminal-card p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-bold text-[#1F2329] inline-flex items-center gap-1.5">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#606E80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                <span>重点观察个股（待伏击）</span>
-              </h3>
-              <p class="text-[11px] text-[#86909C]">空仓跟踪买点偏离度，自动联动距 70% 红线剩余预算校验</p>
-            </div>
-            <span id="b-watchlist-budget-hint" class="badge-pill bg-[#F0F4FF] text-[#2849C8] text-[11px] font-semibold border border-[#C2D0FF]">--</span>
-          </div>
-          <div id="b-radar-quickbar" class="rounded-xl bg-[#F2F3F6] border border-[#C3CED7]/55 p-2.5 space-y-1.5"></div>
-          <div id="b-watchlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          <div id="b-box-tracking-pool" class="pt-2 border-t border-[#C3CED7]/55 space-y-2"></div>
-          <div id="b-blacklist-archive" class="pt-2 border-t border-[#C3CED7]/55 space-y-1.5"></div>
-          <div id="b-huimaqiang-card" class="rounded-xl bg-[#F8FAFC] border border-[#C3CED7]/60 overflow-hidden"></div>
-          <div id="b-ambush-card" class="rounded-xl bg-[#F8FAFC] border border-[#C3CED7]/60 overflow-hidden"></div>
         </div>
       </div>
     </section>
@@ -445,7 +420,44 @@
         </div>
       </div>
 
-      <!-- 融合版竞价做 T 速查（默认收起，09:25 竞价自动展开） -->
+      <!-- 上半区：持仓 · 买卖与做T点 -->
+      <div class="blueprint-band">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#606E80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>持仓 · 买卖与做T点</span>
+            </h2>
+            <span class="text-[11px] text-[#86909C]">实时价入区间自动⚡高亮</span>
+          </div>
+          <div id="c-holdings-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 中半区：重点观察 · 伏击买点 -->
+      <div class="blueprint-band">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] shrink-0 inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#606E80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <circle cx="12" cy="12" r="5" />
+                <circle cx="12" cy="12" r="1.5" />
+              </svg>
+              <span>重点观察 · 伏击买点</span>
+            </h2>
+            <span id="c-watch-budget-hint" class="text-[11px] font-semibold text-[#3765F6] tabular-nums truncate">三选一 · --</span>
+          </div>
+          <div id="c-radar-quickbar" class="terminal-card px-2.5 py-2 space-y-1.5"></div>
+          <div id="c-watchlist-list" class="space-y-2"></div>
+          <div id="c-box-tracking-pool" class="space-y-1.5"></div>
+          <div id="c-blacklist-archive" class="terminal-card overflow-hidden"></div>
+        </div>
+      </div>
+
+      <!-- 折叠战法参考区：融合版竞价做 T 速查（默认收起，09:25 竞价自动展开） -->
       <div class="blueprint-band">
         <div class="terminal-card overflow-hidden">
           <button id="toggle-opening-t-btn" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/40 transition">
@@ -466,52 +478,14 @@
         </div>
       </div>
 
-      <!-- 涨停板回马枪 5 条铁尺（可折叠轻量卡） -->
+      <!-- 涨停板回马枪 5 条铁尺（默认折叠） -->
       <div class="blueprint-band">
         <div id="c-huimaqiang-card" class="terminal-card overflow-hidden"></div>
       </div>
 
-      <!-- 飞龙高分 · 隔夜低吸埋伏法（4 道保险栓） -->
+      <!-- 飞龙高分 · 隔夜低吸埋伏法（默认折叠） -->
       <div class="blueprint-band">
         <div id="c-ambush-card" class="terminal-card overflow-hidden"></div>
-      </div>
-
-      <!-- 上半区：持仓 · 买卖与做T点 -->
-      <div class="blueprint-band">
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between px-0.5">
-            <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] inline-flex items-center gap-1.5">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#606E80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
-              <span>持仓 · 买卖与做T点</span>
-            </h2>
-            <span class="text-[11px] text-[#86909C]">实时价入区间自动⚡高亮</span>
-          </div>
-          <div id="c-holdings-list" class="space-y-2"></div>
-          <div id="c-pending-orders-box" class="space-y-1.5"></div>
-        </div>
-      </div>
-
-      <!-- 下半区：重点观察 · 伏击买点 -->
-      <div class="blueprint-band">
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2 px-0.5">
-            <h2 class="text-xs sm:text-sm font-bold text-[#1F2329] shrink-0 inline-flex items-center gap-1.5">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#606E80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
-                <circle cx="12" cy="12" r="9.5" />
-                <circle cx="12" cy="12" r="5" />
-                <circle cx="12" cy="12" r="1.5" />
-              </svg>
-              <span>重点观察 · 伏击买点</span>
-            </h2>
-            <span id="c-watch-budget-hint" class="text-[11px] font-semibold text-[#3765F6] tabular-nums truncate">三选一 · --</span>
-          </div>
-          <div id="c-radar-quickbar" class="terminal-card px-2.5 py-2 space-y-1.5"></div>
-          <div id="c-watchlist-list" class="space-y-2"></div>
-          <div id="c-box-tracking-pool" class="space-y-1.5"></div>
-          <div id="c-blacklist-archive" class="space-y-1.5"></div>
-        </div>
       </div>
 
       <!-- 底部默认收起：通达信三指标核验明细 -->
@@ -621,6 +595,7 @@
               </div>
 
               <div id="tab-trades" class="hidden">
+                <div id="d-intraday-logs-box" class="hidden mb-3 space-y-2"></div>
                 <div id="trades-cards" class="sm:hidden space-y-2"></div>
                 <div class="hidden sm:block overflow-x-auto">
                   <table class="w-full text-left text-xs border-collapse">
@@ -664,8 +639,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261229v50"></script>
-  <script src="assets/app.js?v=20261229v50"></script>
+  <script src="data/bundle.js?v=20261229v51"></script>
+  <script src="assets/app.js?v=20261229v51"></script>
   <script src="assets/glisse/glisse-react.js?v=20261221v29"></script>
 </body>
 </html>
