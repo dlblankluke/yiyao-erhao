@@ -36,6 +36,8 @@ html {
   color: var(--neutral-obsidian);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -45,6 +47,8 @@ body {
   margin: 0;
   color: var(--neutral-obsidian);
   overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 #glisse-react-root,
@@ -686,4 +690,123 @@ h1, h2, h3 {
   background: #FFFBEB;
   color: #9A5B00;
   border: 1px solid rgba(255, 201, 85, 0.60);
+}
+
+/* ==================== 十、iOS Safari 防溢出与移动端网格兜底 ==================== */
+#app-shell,
+.tab-panel,
+.blueprint-band,
+.terminal-card,
+.focus-card,
+#sector-vanes-container,
+#sector-vanes-container .grid,
+#sector-vanes-container .grid > div,
+#nav-records-cards,
+#nav-records-cards .d-mobile-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#sector-vanes-container .grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Tab D「每日对比」卡片 2x2 网格兜底，避免移动端竖排退化为单列 */
+#nav-records-cards .d-mobile-card > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+#nav-records-cards .d-mobile-card > .grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px 12px !important;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#nav-records-cards .d-mobile-card > .grid > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+#nav-records-cards .d-mobile-card > .grid > div > div:first-child {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+#nav-records-cards .d-mobile-card > .grid > div > div:last-child {
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tab A「盘中板块风向标」手机端字号收敛，减少截断 */
+@media (max-width: 480px) {
+  #sector-vanes-container .grid > div {
+    height: auto !important;
+    min-height: 46px;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #sector-vanes-container .grid > div > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  #sector-vanes-container .grid > div > div:first-child > div:first-child {
+    font-size: 14px !important;
+    line-height: 1.25;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #sector-vanes-container .grid > div > div:first-child > div:last-child {
+    font-size: 11px !important;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #sector-vanes-container .grid > div > div:last-child {
+    flex-shrink: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  #sector-vanes-container .grid > div > div:last-child > div:first-child {
+    font-size: 15px !important;
+    line-height: 1.2;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #sector-vanes-container .grid > div > div:last-child > div:last-child {
+    font-size: 11px !important;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
 }
