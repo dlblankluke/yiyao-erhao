@@ -2,13 +2,13 @@
   "account_name": "医药二号",
   "strategy_start_date": "2026-12-14",
   "baseline_date": "2026-12-11",
-  "last_trading_date": "2026-12-28",
+  "last_trading_date": "2026-12-29",
   "initial_total_assets": 30253.48,
   "net_contributed_capital": 30254.41,
   "fund_total_shares": 30274.8604,
-  "last_nav": 1.024459,
-  "cash": 28091.35,
-  "available_cash": 28090.35,
+  "last_nav": 1.024195,
+  "cash": 24249.35,
+  "available_cash": 24248.35,
   "frozen_cash": 0.0,
   "holdings": {
     "603106": {
@@ -17,40 +17,75 @@
       "role": "tactical_short",
       "total_shares": 400,
       "sellable_shares": 0,
-      "sellable_note": "占9.44% · T+1锁定(可卖0) · 摊薄成本6.697贴近日红线6.70 · 今日+233.36(+4.64%) / 浮盈+249.20(+9.30%) · 今日绝不再买回",
       "bought_today_shares": 400,
       "avg_cost": 6.697,
       "last_price": 7.31,
-      "today_pnl": 233.36,
+      "today_pnl": 229.36,
       "realized_swing_pnl": 0.0,
-      "realized_t_pnl": 135.36
+      "realized_t_pnl": 135.36,
+      "sellable_note": "占9.43% · T+1锁定(可卖0) · 摊薄成本6.697贴近日红线6.70 · 收7.31(+1.81%) · 今日+229.36(+4.56%) / 浮盈+245.20(+9.15%)"
+    },
+    "002104": {
+      "code": "002104",
+      "name": "恒宝股份",
+      "role": "tactical_short",
+      "total_shares": 300,
+      "sellable_shares": 0,
+      "bought_today_shares": 300,
+      "avg_cost": 12.807,
+      "last_price": 12.78,
+      "today_pnl": -8.0,
+      "realized_swing_pnl": 0.0,
+      "realized_t_pnl": 0.0,
+      "sellable_note": "占12.36% · T+1锁定(可卖0) · 含费成本12.807 / 收12.78(+2.65%) · 换手32.45%动盈亏损 · 明日不涨停就走，破12.22止损禁补"
     }
   },
   "pending_orders": [],
   "daily_strategy_date": "2026-12-29",
-  "daily_strategy_phase": "🟢 2026-12-29 实盘已落账（10:31 收工快照｜在途委托 0 笔）",
-  "daily_discipline_summary": "2026-12-29 10:31 实盘收工｜总资产 31,019.35 (+79.46/+0.25%)｜总仓 9.44% · 可用现金 28,090.35｜恒银 6.95→7.32 正T降本至 6.697(留400股零压力过夜)；九洲 15.99 全清净盈 +234.30｜下午锁现金禁 FOMO 追高，待 15:00 盘后筛选明日隔夜埋伏单",
+  "daily_strategy_phase": "🟢 2026-12-29 收盘落盘（双持仓 21.79%｜总资产 31,007.35｜今日 +67.46）",
+  "daily_discipline_summary": "2026-12-29 收盘落盘｜上证3562.50(+0.25%)·深证10317.81(+0.42%)｜总资产31,007.35(+67.46/+0.21%)｜总仓21.79%(余14,947元)·可用现金24,248.35｜恒银6.95→7.32正T降本至6.697(留400股收7.31)；九洲15.99全清净盈+234.30；尾盘12.79接恒宝300股(收12.78/-8.00)｜12-30：恒宝不涨停就走、破12.22无条件止损禁补；恒银盯7.47-7.66锁利",
   "holding_strategies": {
     "603106": {
-      "strategy_date": "2026-12-29",
-      "stance": "🟢 无敌底仓 · T+1 锁定零压力过夜",
+      "strategy_date": "2026-12-30",
+      "stance": "🟢 无敌底仓 · 明日冲高分批锁利",
       "stance_tone": "positive",
-      "intraday_snapshot": "10:29实盘：现价 7.320｜400股(可卖0)｜市值 2,928.00 (9.44%)｜摊薄成本 6.697｜今日 +233.36 (+4.64%)｜相对成本浮盈 +249.20 (+9.30%)",
+      "intraday_snapshot": "12-29收盘：7.31 (+1.81%)｜400股(占9.43%)｜成本6.697｜今日+229.36(+4.56%)｜换手7.49%/控盘132.02/游资+51.45",
       "cycle_summary": "今日 6.95 针尖正T买400 + 7.32 兑现700老仓(400股日内T差价+5.32%/+148元，双边税费12.64元)，成本压至6.697贴近日红擒牛线6.70",
       "buy_t_low": 0,
       "buy_t_high": 0,
-      "buy_label": "收工禁买回",
-      "buy_t_cond": "今日绝不再买回，手握 28,090.35 现金下午锁死不动防 FOMO 追高",
-      "buy_short": "今日绝不再买回",
-      "sell_t_low": 0,
-      "sell_t_high": 0,
-      "sell_label": "T+1锁定",
-      "sell_t_cond": "今日 6.95 买入 400 股 T+1 锁定，零压力博弈明日溢价（下午收盘仅微调现价）",
-      "sell_short": "T+1锁定博弈明日溢价",
-      "t_opportunity": "T+1锁仓·今日收工",
-      "key_levels": "摊薄成本6.697 / 日红线6.70 / 现价7.32",
+      "buy_label": "暂不加仓",
+      "buy_t_cond": "控仓看溢价，不追高",
+      "buy_short": "控仓看溢价，不追高",
+      "sell_t_low": 7.47,
+      "sell_t_high": 7.66,
+      "sell_label": "冲高锁利",
+      "sell_t_cond": "12-30 冲高 7.47–7.66 遇阻分批锁利或全清；回踩守 7.18–7.19 阶段成本，跌破 7.05 止盈出局",
+      "sell_short": "7.47–7.66锁利 / 破7.05止盈",
+      "t_opportunity": "冲高锁利·守7.05",
+      "key_levels": "成本6.697 / 成本锚7.19 / 压制7.47–7.66",
       "key_primary": "成本6.697",
-      "key_secondary": "日红线6.70 / 现7.32"
+      "key_secondary": "压制7.47–7.66"
+    },
+    "002104": {
+      "strategy_date": "2026-12-30",
+      "stance": "🟡 高位爆量博弈 · 不涨停就走",
+      "stance_tone": "warning",
+      "intraday_snapshot": "12-29收盘：12.78 (+2.65%)｜300股(占12.36%)｜成本12.807｜今日-8.00(-0.21%)｜换手32.45%/25.43亿/收于阶段成本12.87下方",
+      "cycle_summary": "12-29 尾盘 12.79 买入300股(撤12.81)，全天冲高13.41回落留长上影且昨龙虎榜-8781万、动盈亏损，严禁格局与左侧补仓",
+      "buy_t_low": 0,
+      "buy_t_high": 0,
+      "buy_label": "严禁补仓",
+      "buy_t_cond": "连续两日高位天量，严禁下跌左侧摊平",
+      "buy_short": "严禁左侧补仓",
+      "sell_t_low": 13.1,
+      "sell_t_high": 13.44,
+      "sell_label": "冲高兑现",
+      "sell_t_cond": "12-30 反抽 13.10–13.41 冲不过前高 13.44 或无力封板果断全清锁利；破昨收 12.45 警戒，有效跌破今低 12.22 无条件全清止损",
+      "sell_short": "13.10–13.44锁利 / 破12.22全清",
+      "t_opportunity": "短打兑现·禁格局",
+      "key_levels": "止损12.22 / 警戒12.45 / 成本12.807 / 压制13.41–13.44",
+      "key_primary": "止损12.22",
+      "key_secondary": "13.10–13.44兑现"
     }
   },
   "watchlist": [
@@ -65,16 +100,16 @@
       "defense_badge": "🛡️ 独立防御锚 · 豁免连板权重",
       "role_tag": "76.0分·防御首位 · 正式重点池",
       "short_tag": "76.0·防御首位",
-      "buy_low": 7.88,
-      "buy_high": 7.92,
+      "buy_low": 7.9,
+      "buy_high": 7.95,
       "plan_shares": 400,
       "plan_label": "400股 (约3,168元 · 合规)",
       "est_amt": 3168,
       "budget_green": true,
-      "budget_note": "总仓 9.44% · 现金充裕，单笔合规",
+      "budget_note": "总仓 21.79% · 现金充裕，单笔合规",
       "trigger_short": "收7.99(+1.01%)，享多元金融2板浙江东方(封2.12亿)情绪托底；回踩7.88–7.92关注",
       "strategy_note": "正式重点池第1顺位(综合76.0 · 独立防御豁免)：享多元金融2板浙江东方(09:30封单2.12亿/封成比43%)情绪托底，红线7.90/控盘332.30，回踩7.88–7.92关注",
-      "intraday_note": "10:31 快照：早盘最稳，低开 7.96 后已翻红至 8.01 (+0.25%)，继续列为现金回补首选锚。"
+      "intraday_note": "12-29收盘：8.04 (+0.63%)，逆多元金融(-0.26%)收红，控盘329.44/游资+22.19续增、飞龙73.80/75.22逼近金叉；贴8.05禁追线，明日看回踩7.90–7.95低吸。"
     },
     {
       "code": "002474",
@@ -86,8 +121,8 @@
       "defense_exempt": false,
       "role_tag": "2板 · 承接3板总龙天融信",
       "short_tag": "2板·承接天融信",
-      "buy_low": 6.3,
-      "buy_high": 6.5,
+      "buy_low": 6.27,
+      "buy_high": 6.45,
       "plan_shares": 500,
       "plan_label": "500股 (约3,250元 · 严禁追高)",
       "est_amt": 3250,
@@ -96,7 +131,7 @@
       "trigger_short": "综合72.8(个股74×70%+热点70×30%)；换手27.27%且同板块2股2连跌停严禁追高，仅看6.30–6.50深踩承接与天融信反馈",
       "strategy_note": "正式重点池第2顺位(综合72.8)：2板(14:12)承接3板总龙天融信，属唯一A级成体系主线(70分)；因换手27.27%且荣联科技/证通电子2连跌停，严禁追高，仅看6.30–6.50深踩承接与天融信明日反馈",
       "no_chase_badge": "🚫 禁追高",
-      "intraday_note": "10:31 快照：早盘低开 -5.91% 最低 6.43 后暴力拉升超 11% 至 7.17 (+3.31%)，继续挂牌 🚫 禁追高。"
+      "intraday_note": "12-29收盘：6.91 (-0.43%)，冲高7.52回撤-8.11%收爆量长上影(换手29.76%/11.07亿)，虽控盘破百至100.28但乖离红线+20.2%且电科网安31.55逼近32元压制，继续挂牌 🚫 禁追高，仅看6.27–6.45深踩。"
     },
     {
       "code": "603026",
@@ -122,59 +157,59 @@
   ],
   "tdx_indicators": {
     "600901": {
-      "updated_at": "2026-12-28",
-      "feilong_bo": 72.84,
-      "feilong_duan": 75.93,
+      "updated_at": "2026-12-29",
+      "feilong_bo": 73.8,
+      "feilong_duan": 75.22,
       "feilong_s_signal": false,
       "feilong_note": "76分 · 防御压舱石第一顺位",
-      "kongpan_level": 332.3,
+      "kongpan_level": 329.44,
       "kongpan_degree": 100.0,
       "kongpan_trend": "flat",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "收7.99(+1.01%)，控盘332.30稳守红线7.90",
-      "zhuoyao_hot": 15.05,
-      "zhuoyao_retail": -15.05,
-      "main_cost": 7.02,
+      "kongpan_note": "收8.04(+0.63%)逆板块收红｜换手0.62%/2.87亿/量比1.03｜控盘329.44稳守红线",
+      "zhuoyao_hot": 22.19,
+      "zhuoyao_retail": -22.19,
+      "main_cost": 7.07,
       "qinniu_line": 7.9,
       "qinniu_state": "76分·防御首选"
     },
     "603456": {
-      "updated_at": "2026-12-28",
-      "feilong_bo": 71.06,
-      "feilong_duan": 65.44,
+      "updated_at": "2026-12-29",
+      "feilong_bo": 70.54,
+      "feilong_duan": 67.14,
       "feilong_s_signal": false,
       "feilong_note": "日线守火种 · 30分飞龙28.13/39.29死叉走弱",
-      "kongpan_level": 150.17,
+      "kongpan_level": 156.17,
       "kongpan_degree": 100.0,
       "kongpan_trend": "rising",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "日控盘150.17 / 量比0.98 / 换手1.71% / 成交2.44亿 / MA20 15.98",
-      "zhuoyao_hot": 59.68,
-      "zhuoyao_retail": -59.68,
-      "main_cost": 15.89,
-      "qinniu_line": 16.07,
-      "qinniu_state": "日线守火种·30分走弱",
+      "kongpan_note": "收16.14(-0.55%)跑输医疗服务+1.11%｜换手1.29%/1.81亿/量比0.74｜游资回落，待缩量出底",
+      "zhuoyao_hot": 44.71,
+      "zhuoyao_retail": -44.71,
+      "main_cost": 15.91,
+      "qinniu_line": 16.12,
+      "qinniu_state": "已15.99清仓·箱体跟踪",
       "intraday_ref": "30分 擒牛线16.55绿 / 飞龙28.13-39.29死叉 / 控盘180.73(衰减) / 游资-39.98 / 成本15.95"
     },
     "603027": {
-      "updated_at": "2026-12-28",
-      "feilong_bo": 51.31,
-      "feilong_duan": 55.09,
+      "updated_at": "2026-12-29",
+      "feilong_bo": 45.38,
+      "feilong_duan": 50.32,
       "feilong_s_signal": false,
       "feilong_note": "45分 · 已6.96止损清仓剔除",
-      "kongpan_level": 69.81,
+      "kongpan_level": 66.99,
       "kongpan_degree": 100.0,
       "kongpan_trend": "shrinking",
       "kongpan_decline_days": 1,
       "kongpan_intraday_zero": false,
       "kongpan_note": "控盘缩至69.81，游资恶化至-35.85，擒牛线翻绿7.19",
-      "zhuoyao_hot": -35.85,
-      "zhuoyao_retail": 35.85,
+      "zhuoyao_hot": -40.1,
+      "zhuoyao_retail": 40.1,
       "main_cost": 7.16,
-      "qinniu_line": 7.19,
-      "qinniu_state": "45分·翻绿已清仓剔除"
+      "qinniu_line": 7.18,
+      "qinniu_state": "绿线压制·游资恶化续剔除"
     },
     "002249": {
       "updated_at": "2026-12-23",
@@ -195,22 +230,22 @@
       "qinniu_state": "零控盘·已清仓"
     },
     "600258": {
-      "updated_at": "2026-12-25",
-      "feilong_bo": 70.43,
-      "feilong_duan": 76.66,
+      "updated_at": "2026-12-29",
+      "feilong_bo": 64.8,
+      "feilong_duan": 70.69,
       "feilong_s_signal": false,
       "feilong_note": "51分淘汰 · 游资恶化至-7.07否决",
-      "kongpan_level": 276.31,
+      "kongpan_level": 260.22,
       "kongpan_degree": 100.0,
       "kongpan_trend": "shrinking",
       "kongpan_decline_days": 5,
       "kongpan_intraday_zero": false,
       "kongpan_note": "虽重回14.19红线，但控盘缓降且游资-7.07否决",
-      "zhuoyao_hot": -7.07,
-      "zhuoyao_retail": 7.07,
-      "main_cost": 13.74,
+      "zhuoyao_hot": -24.02,
+      "zhuoyao_retail": 24.02,
+      "main_cost": 13.76,
       "qinniu_line": 14.19,
-      "qinniu_state": "51分·游资负否决"
+      "qinniu_state": "双否决·绿线+游资负续淘汰"
     },
     "600821": {
       "updated_at": "2026-12-22",
@@ -370,22 +405,22 @@
       "qinniu_state": "52分·跌停破线剔除"
     },
     "603106": {
-      "updated_at": "2026-12-29 09:55",
-      "feilong_bo": 77.42,
-      "feilong_duan": 72.53,
+      "updated_at": "2026-12-29",
+      "feilong_bo": 78.25,
+      "feilong_duan": 72.8,
       "feilong_s_signal": false,
       "feilong_note": "日线多头完好 · 30分飞龙58.75/62.15死叉洗盘",
-      "kongpan_level": 130.53,
+      "kongpan_level": 132.02,
       "kongpan_degree": 100.0,
       "kongpan_trend": "rising",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "5日主力+11,996.2万(占3.22%)｜今日主力-52.8万｜换手1.89%｜量比2.41",
-      "zhuoyao_hot": 46.41,
-      "zhuoyao_retail": -46.41,
-      "main_cost": 7.16,
+      "kongpan_note": "收7.31(+1.81%)｜换手7.49%/总额2.82亿/量比0.99｜控盘升至132.02、游资升至+51.45",
+      "zhuoyao_hot": 51.45,
+      "zhuoyao_retail": -51.45,
+      "main_cost": 7.19,
       "qinniu_line": 6.7,
-      "qinniu_state": "日多头·30分洗盘",
+      "qinniu_state": "金针锤子·日线多头健康",
       "intraday_ref": "30分 擒牛线7.23绿 / 飞龙58.75-62.15死叉 / 控盘210.28 / 游资-27.37 / 成本6.95"
     },
     "603284": {
@@ -443,21 +478,21 @@
       "qinniu_state": "37分·双否决淘汰"
     },
     "002474": {
-      "updated_at": "2026-12-28",
-      "feilong_bo": 71.32,
-      "feilong_duan": 61.26,
+      "updated_at": "2026-12-29",
+      "feilong_bo": 75.12,
+      "feilong_duan": 65.88,
       "feilong_s_signal": false,
       "feilong_note": "74分 · 收6.94(+9.98%) / 换手27.27%忌追",
-      "kongpan_level": 84.47,
+      "kongpan_level": 100.28,
       "kongpan_degree": 100.0,
       "kongpan_trend": "rising",
       "kongpan_decline_days": 0,
       "kongpan_intraday_zero": false,
-      "kongpan_note": "控盘升至84.47 / 换手27.27%高热严禁追高",
-      "zhuoyao_hot": 46.97,
-      "zhuoyao_retail": -46.97,
-      "main_cost": 5.82,
-      "qinniu_line": 5.66,
+      "kongpan_note": "收6.91(-0.43%)长上影(高7.52/低6.43)｜换手29.76%/11.07亿｜控盘破百但乖离+20.2%",
+      "zhuoyao_hot": 48.68,
+      "zhuoyao_retail": -48.68,
+      "main_cost": 6.27,
+      "qinniu_line": 5.75,
       "qinniu_state": "74分·高换手等深踩"
     },
     "002882": {
@@ -572,6 +607,42 @@
       "qinniu_line": null,
       "qinniu_state": "47分·零控盘淘汰",
       "intraday_ref": "30分 控盘0.33"
+    },
+    "002104": {
+      "updated_at": "2026-12-29",
+      "feilong_bo": 79.87,
+      "feilong_duan": 73.38,
+      "feilong_s_signal": false,
+      "feilong_note": "高位长上影(高13.41/收12.78)，乖离日红线+20%",
+      "kongpan_level": 149.48,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
+      "kongpan_note": "换手32.45%/总额25.43亿/量比1.96/动盈亏损/昨龙虎榜-8781万",
+      "zhuoyao_hot": 59.14,
+      "zhuoyao_retail": -59.14,
+      "main_cost": 12.87,
+      "qinniu_line": 10.65,
+      "qinniu_state": "高位爆量·收于阶段成本下"
+    },
+    "605258": {
+      "updated_at": "2026-12-29",
+      "feilong_bo": 55.87,
+      "feilong_duan": 59.2,
+      "feilong_s_signal": false,
+      "feilong_note": "32分双否决淘汰 · 逆元件(+1.50%)阴跌",
+      "kongpan_level": 120.52,
+      "kongpan_degree": 100.0,
+      "kongpan_trend": "flat",
+      "kongpan_decline_days": 0,
+      "kongpan_intraday_zero": false,
+      "kongpan_note": "收36.38(-1.25%)｜量比0.59/换手2.36%/7584万｜日线老控盘尚在但30分与分时控盘归零",
+      "zhuoyao_hot": -26.11,
+      "zhuoyao_retail": 26.11,
+      "main_cost": 40.52,
+      "qinniu_line": 38.64,
+      "qinniu_state": "双否决·绿线深破+游资负"
     }
   },
   "trades": [
@@ -1213,17 +1284,33 @@
       "today_pnl": -153.9,
       "strict_discipline": true,
       "note": "成交额 9,594.00 元；放量破位最低 15.87 后趁反抽全清锁利(毛利+244.20/+2.61%，扣费净落袋+234.30元)"
+    },
+    {
+      "id": "2026-12-29-004",
+      "date": "2026-12-29",
+      "type": "buy",
+      "type_label": "尾盘买入",
+      "code": "002104",
+      "name": "恒宝股份",
+      "price": 12.79,
+      "shares": 300,
+      "fee": 5.0,
+      "net_cash_flow": -3842.0,
+      "realized_pnl": 0.0,
+      "today_pnl": -8.0,
+      "strict_discipline": false,
+      "note": "成交额 3,837.00 元(含费成本12.807)；撤12.81后12.79接回300股(原约定午后收工不动)，明日严格执行不涨停就走、破12.22止损禁补"
     }
   ],
   "latest_review": {
     "date": "2026-12-29",
-    "title": "2026-12-29（周二）10:31 实盘收工复盘（3成交/4撤单｜总资产31,019.35）",
+    "title": "2026-12-29（周二）收盘复盘（4成交/5撤单｜总资产31,007.35｜红盘+67.46）",
     "highlights": [
-      "账户新高（暂定收工）：总资产 31,019.35（较 12-28 收盘净增 +79.47）、今日盈亏 +79.46 (+0.25%)、总仓位降至 9.44% 极轻仓安全区，可用现金 28,090.35（可取 16,175.89）。",
-      "恒银教科书级正T高光：6.95 针尖买 400 + 7.32 兑现全部 700 老仓（日内 T 差价 +5.32%/+148 元，双边税费约 12.64 元），单票贡献 +233.36，将 400 股残仓成本压至 6.697 贴近日红线 6.70，零压力过夜。",
-      "纪律与卖点验证：严守先卖后买撤掉榕基 6.45 买单；昨日止损的千禾味业今日续跌至 6.88 (-1.29%)，持续验证卖点果断。",
-      "规则迭代（同行强势时分批减仓）：九洲破 15.87 时核心同行凯莱英 (+2.83%) 仍强，反抽 15.99 全清虽净落袋 +234.30 元但少拿约 96 元差价；后续遇同类情形反抽先清一半锁利、留一半盯分时均价线。",
-      "今日下午收工铁律：手握 28,090.35 现金下午锁死不动，严禁因九洲反抽或网安暴走（启明星辰 19.36 涨停、电科网安 30.89/+4.01% 逼近 32 元压制、榕基软件 7.17/+3.31%）而 FOMO 追高。"
+      "收盘结算：上证 3562.50 (+0.25%)、深证 10317.81 (+0.42%)；账户总资产 31,007.35（今日 +67.46 / +0.21%）、总仓 21.79%（可用现金 24,248.35，可取 16,175.89），本月浮盈升至 +1,047.35。",
+      "恒银神级正T高光：6.95 针尖买 400 + 7.32 兑现全部 700 老仓（日内 T 差价 +5.32%/+148 元），残仓 400 股收 7.31 (+1.81%)，成本压至 6.697 贴近日红线 6.70，单票贡献 +229.36 (+4.56%)。",
+      "九洲与纪律验证：15.99 全清 600 股净落袋 +234.30（收盘 16.14 / -0.55% 跑输医疗服务 +1.11%，游资回落至 +44.71，确认箱体等底）；昨日止损的千禾续弱，严守卖点。",
+      "尾盘违纪警醒（恒宝股份 002104）：原约定午后收工不动，尾盘撤 12.81 后改 12.79 买入 300 股（含费成本 12.807 / 收 12.78 / -8.00，换手 32.45% 爆量长上影 + 昨龙虎榜 -8781 万 + 动盈亏损）。",
+      "12-30 铁律执行：恒宝严执行「不涨停就走」，反抽 13.10–13.44 冲不过前高全清锁利、破 12.22 无条件止损禁补；恒银盯 7.47–7.66 冲高分批锁利、破 7.05 止盈出局。"
     ]
   },
   "reference_sample": {
@@ -1235,12 +1322,12 @@
       "收盘状态：成本由 15.72 元压降至约 15.57 元，收盘 15.62 元（浮盈 +27.50 元），在大盘下跌 -0.65% 的冰点日逆势翻红。"
     ]
   },
-  "holdings_unrealized_pnl": 483.51,
+  "holdings_unrealized_pnl": 471.51,
   "monthly_pnl": {
     "month": "2026-12",
-    "mtd_pnl": 979.89,
-    "mtd_return_pct": 5.03,
-    "settled_until": "2026-12-28",
+    "mtd_pnl": 1047.35,
+    "mtd_return_pct": 5.24,
+    "settled_until": "2026-12-29",
     "calendar": {
       "2026-12-01": [
         283.49,
@@ -1321,11 +1408,15 @@
       "2026-12-28": [
         -618.88,
         -1.96
+      ],
+      "2026-12-29": [
+        67.46,
+        0.21
       ]
     }
   },
-  "today_pnl": 79.46,
-  "today_return_pct": 0.25,
+  "today_pnl": 67.46,
+  "today_return_pct": 0.21,
   "discipline_rules": [
     {
       "title": "规则 0（最高优先级）｜风险避雷表一票否决闸门（2026-12-28 版，共 118 条预警）",
@@ -1366,24 +1457,29 @@
   ],
   "intraday_discipline_logs": [
     {
-      "time": "撤单 1/4",
+      "time": "撤单 1/5",
       "title": "买入 榕基软件 (002474) 700 股 @ 6.45 — 主动撤单",
       "detail": "严守「先卖后买」防仓位冲高至 62.3%；随后拉至 7.17 (+3.31%) 仍严格遵守纪律禁追高。"
     },
     {
-      "time": "撤单 2/4",
+      "time": "撤单 2/5",
       "title": "卖出 恒银科技 (603106) 700 股 @ 7.56 — 提前撤单",
       "detail": "撤掉高挂单释放可卖额度，改为在 7.32 果断兑现全部 700 股老仓。"
     },
     {
-      "time": "撤单 3/4",
+      "time": "撤单 3/5",
       "title": "卖出 九洲药业 (603456) 300 股 @ 16.55 — 破位撤单",
       "detail": "盘中放量破位 15.87，及时撤掉上方阶梯卖单防卡单。"
     },
     {
-      "time": "撤单 4/4",
+      "time": "撤单 4/5",
       "title": "卖出 九洲药业 (603456) 300 股 @ 16.45 — 破位撤单",
       "detail": "同步撤单并在反抽 15.99 全清 600 股净落袋 +234.30 元。"
+    },
+    {
+      "time": "撤单 5/5",
+      "title": "买入 恒宝股份 (002104) 300 股 @ 12.81 — 改价撤单",
+      "detail": "撤掉 12.81 委托，改于 12.79 成交 300 股（收 12.78，总仓位升至 21.79% 仍在安全区）。"
     }
   ],
   "withdrawable_cash": 16175.89,
