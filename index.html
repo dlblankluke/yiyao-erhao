@@ -156,6 +156,11 @@
         </div>
       </div>
 
+      <!-- 12-29 盘中盯盘锚（12-28 直播核心同步） -->
+      <div class="blueprint-band">
+        <div id="live-anchors-card" class="hidden terminal-card p-3 sm:p-3.5 space-y-2.5"></div>
+      </div>
+
       <!-- 当下热点指数 & 连板梯队雷达 -->
       <div class="blueprint-band">
         <div id="hot-sector-radar-card" class="terminal-card p-3 sm:p-3.5 space-y-2.5">
@@ -387,6 +392,7 @@
               <span class="text-[11px] text-[#86909C]">实时价触达区间自动高亮「⚡已触达」· T+1 老仓自动校验</span>
             </div>
             <div id="b-holdings-strip" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs"></div>
+            <div id="b-pending-orders-box" class="mt-2.5 space-y-2"></div>
           </div>
         </div>
       </div>
@@ -476,6 +482,7 @@
             <span class="text-[11px] text-[#86909C]">实时价入区间自动⚡高亮</span>
           </div>
           <div id="c-holdings-list" class="space-y-2"></div>
+          <div id="c-pending-orders-box" class="space-y-1.5"></div>
         </div>
       </div>
 
@@ -649,8 +656,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261229v47"></script>
-  <script src="assets/app.js?v=20261229v47"></script>
+  <script src="data/bundle.js?v=20261229v48"></script>
+  <script src="assets/app.js?v=20261229v48"></script>
   <script src="assets/glisse/glisse-react.js?v=20261221v29"></script>
 </body>
 </html>
