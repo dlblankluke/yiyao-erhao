@@ -6,7 +6,7 @@
   "initial_total_assets": 30253.48,
   "net_contributed_capital": 30254.41,
   "fund_total_shares": 30274.8604,
-  "last_nav": 1.021966,
+  "last_nav": 1.024459,
   "cash": 28091.35,
   "available_cash": 28090.35,
   "frozen_cash": 0.0,
@@ -20,7 +20,7 @@
       "sellable_note": "占9.44% · T+1锁定(可卖0) · 摊薄成本6.697贴近日红线6.70 · 今日+233.36(+4.64%) / 浮盈+249.20(+9.30%) · 今日绝不再买回",
       "bought_today_shares": 400,
       "avg_cost": 6.697,
-      "last_price": 7.32,
+      "last_price": 7.31,
       "today_pnl": 233.36,
       "realized_swing_pnl": 0.0,
       "realized_t_pnl": 135.36
