@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v39";
+  const APP_CACHE_VERSION = "2026-12-29-v40";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2498,8 +2498,111 @@
       blocks.push(...demotedItems.map(renderTabBCard));
     }
     grid.innerHTML = blocks.join("");
+    renderBoxTrackingPool("b-box-tracking-pool", config);
     renderBlacklistArchive("b-blacklist-archive", config);
     renderHuimaqiangCard("b-huimaqiang-card", config, "b-hmq");
+    renderOvernightAmbushCard("b-ambush-card", config, "b-ambush");
+  }
+
+  function renderBoxTrackingPool(containerId, config) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const pool = config?.box_tracking_pool;
+    const items = Array.isArray(pool?.items) ? pool.items : [];
+    if (!items.length) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const cardsHtml = items
+      .map(
+        (it) => `
+        <div class="rounded-xl bg-[#F0F4FF]/65 border border-[#C2D0FF] p-3 text-[11px] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <strong class="text-[13px] text-[#0F172A]">${escapeHtml(it.name)}</strong>
+              <span class="text-[10px] font-mono text-[#606E80]">${escapeHtml(it.code)}.${escapeHtml(it.market || "")}</span>
+            </div>
+            <span class="badge-pill bg-[#EEF2FF] text-[#1D4ED8] border border-[#93C5FD] text-[10px] font-bold">${escapeHtml(it.badge)}</span>
+          </div>
+          <div class="rounded-lg bg-white border border-[#DBEAFE] px-2.5 py-1.5 text-[10px] text-[#334155] leading-snug">
+            ${escapeHtml(it.evidence)}
+          </div>
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold text-[#1E3A8A]">重新入局 3 条硬门槛（每日追踪通达信指标，缺一不伸手）：</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              ${(it.reentry_rules || [])
+                .map(
+                  (r, i) => `
+                <div class="rounded-lg bg-white border border-[#C3CED7]/55 px-2 py-1.5 text-[10px] leading-snug">
+                  <div class="font-bold text-[#1D4ED8]">${i + 1}. ${escapeHtml(r.label)}</div>
+                  <div class="text-[#4E5969] mt-0.5">${escapeHtml(r.text)}</div>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>`
+      )
+      .join("");
+    box.innerHTML = `
+      <div class="flex items-center justify-between gap-2 text-[11px]">
+        <span class="font-bold text-[#1D4ED8]">${escapeHtml(pool.title || "⏳ 退潮卧薪尝胆 · 箱体跟踪池")}</span>
+        <span class="text-[10px] text-[#606E80]">独立跟踪 · 缺一不伸手</span>
+      </div>
+      ${cardsHtml}`;
+  }
+
+  function renderOvernightAmbushCard(containerId, config, keyPrefix) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const amb = config?.overnight_ambush_rules;
+    if (!amb) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const btnId = `${keyPrefix}-toggle-btn`;
+    const bodyId = `${keyPrefix}-body`;
+    const chevId = `${keyPrefix}-chev`;
+    const wasOpen = Boolean(document.getElementById(bodyId) && !document.getElementById(bodyId).classList.contains("hidden"));
+    const candidates = Array.isArray(amb.candidates) ? amb.candidates : [];
+
+    box.innerHTML = `
+      <button id="${btnId}" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/50 transition">
+        <span class="text-xs font-bold text-[#181D25] truncate">${escapeHtml(amb.title)}</span>
+        <span id="${chevId}" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">${wasOpen ? "收起 ▴" : "展开 ▾"}</span>
+      </button>
+      <div class="border-t border-[#C3CED7]/45 px-3 py-2 bg-[#F0F4FF]/60">
+        <div class="rounded-lg border border-dashed border-[#3765F6]/50 bg-white px-2.5 py-1.5 space-y-0.5 text-[10px]">
+          <div class="font-bold text-[#2849C8]">${escapeHtml(amb.prep_slot_title)}</div>
+          <div class="text-[#4E5969] leading-snug">${
+            candidates.length
+              ? candidates.map((c) => escapeHtml(typeof c === "string" ? c : `${c.name}(${c.code}) @ ${c.price}`)).join(" · ")
+              : escapeHtml(amb.prep_slot_text)
+          }</div>
+        </div>
+      </div>
+      <div id="${bodyId}" class="${wasOpen ? "" : "hidden"} border-t border-[#C3CED7]/55 px-3 py-2.5 space-y-2 text-[11px] bg-white/75">
+        <div class="text-[#334155] leading-snug"><strong class="text-[#1F2329]">底层逻辑：</strong>${escapeHtml(amb.logic)}</div>
+        <div class="space-y-1">
+          <div class="text-[10px] font-bold text-[#1F2329]">4 道防翻车保险栓（缺一不可）：</div>
+          <ol class="list-decimal list-inside space-y-1 text-[#334155] leading-snug">
+            ${(amb.safeguards || [])
+              .map((s) => `<li><strong class="text-[#1D4ED8]">${escapeHtml(s.label)}：</strong>${escapeHtml(s.text)}</li>`)
+              .join("")}
+          </ol>
+        </div>
+        ${amb.case_anchor ? `<div class="rounded-lg bg-[#EEF9F2] border border-[#176B39]/30 px-2.5 py-1.5 text-[10px] text-[#14532D] leading-snug"><strong>实盘验证锚：</strong>${escapeHtml(amb.case_anchor)}</div>` : ""}
+      </div>`;
+
+    document.getElementById(btnId)?.addEventListener("click", () => {
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById(chevId);
+      if (!body) return;
+      const isHidden = body.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "展开 ▾" : "收起 ▴";
+    });
   }
 
   function renderBlacklistArchive(containerId, config) {
@@ -2956,8 +3059,10 @@
     // 3. 下半区：重点观察 · 伏击买点（双维共振计分 + 板块快调）
     renderPendingAndLogs("c-pending-orders-box", ledger);
     renderHuimaqiangCard("c-huimaqiang-card", config, "c-hmq");
+    renderOvernightAmbushCard("c-ambush-card", config, "c-ambush");
     renderRadarQuickBar("c-radar-quickbar", config);
     renderTabCWatchlist(snap, ledger, daily, config);
+    renderBoxTrackingPool("c-box-tracking-pool", config);
     renderBlacklistArchive("c-blacklist-archive", config);
 
     // 4. 底部折叠区：通达信四指标明细（含擒牛线，默认收起）
