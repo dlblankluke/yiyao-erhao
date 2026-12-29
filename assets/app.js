@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v38";
+  const APP_CACHE_VERSION = "2026-12-29-v39";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -1649,11 +1649,14 @@
     if (cashSubEl) {
       const avail = Number(ledger.available_cash);
       const frozen = Number(ledger.frozen_cash);
+      const withdrawable = Number(ledger.withdrawable_cash);
       let cashSubText = "";
       if (Number.isFinite(avail) && Number.isFinite(frozen) && frozen > 0) {
         const hasPendingOrders = Array.isArray(ledger.pending_orders) && ledger.pending_orders.length > 0;
         const frozenLabel = hasPendingOrders ? "冻结" : "预留/待核对";
         cashSubText = `可用 ${fmtNum(avail)} · ${frozenLabel} ${fmtNum(frozen)}`;
+      } else if (Number.isFinite(avail) && Number.isFinite(withdrawable) && withdrawable > 0) {
+        cashSubText = `可用 ${fmtNum(avail)} · 可取 ${fmtNum(withdrawable)}`;
       } else if (Number.isFinite(avail) && Math.abs(avail - snap.cash) >= 0.01) {
         cashSubText = `可用 ${fmtNum(avail)} 元`;
       }
@@ -1900,7 +1903,8 @@
     if (!box) return;
     const orders = Array.isArray(ledger?.pending_orders) ? ledger.pending_orders : [];
     const logs = Array.isArray(ledger?.intraday_discipline_logs) ? ledger.intraday_discipline_logs : [];
-    if (!orders.length && !logs.length) {
+    const cleared = Array.isArray(ledger?.cleared_today) ? ledger.cleared_today : [];
+    if (!orders.length && !logs.length && !cleared.length) {
       box.classList.add("hidden");
       return;
     }
@@ -1930,26 +1934,51 @@
               .join("")}
           </div>
         </div>`
-      : "";
+      : `<div class="rounded-xl bg-[#EEF9F2] border border-[#176B39]/30 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-[#176B39]">在途委托：0 笔（今日暂定收工）</span>
+          <span class="text-[10px] text-[#166534] font-semibold">零挂单锁现金</span>
+        </div>`;
 
-    const logsHtml = logs.length
-      ? `<div class="space-y-1">
-          ${logs
+    const clearedHtml = cleared.length
+      ? `<div class="rounded-xl bg-[#F2F3F6] border border-[#C3CED7]/60 p-2.5 space-y-1 text-[11px]">
+          <div class="text-[10px] font-bold text-[#606E80]">今日清仓归档（已移出活跃持仓）</div>
+          ${cleared
             .map(
-              (l) => `
-            <div class="rounded-xl bg-[#EEF9F2] border border-[#176B39]/35 px-2.5 py-2 text-[11px] space-y-0.5">
+              (c) => `
+            <div class="rounded-lg bg-white border border-[#C3CED7]/50 px-2.5 py-1.5 space-y-0.5 leading-snug">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <strong class="text-[#14532D]">${escapeHtml(l.title)}</strong>
-                <span class="text-[10px] font-semibold text-[#176B39] tabular-nums">${escapeHtml(l.time || "")}</span>
+                <div>
+                  <strong class="text-[#1F2329]">${escapeHtml(c.name)} (${escapeHtml(c.code)})</strong>
+                  <span class="ml-1 px-1.5 py-0.2 rounded bg-[#F2F3F6] text-[#606E80] text-[10px] font-semibold">已清仓 0 股 · ${fmtNum(c.price, 2)} × ${c.shares} 股</span>
+                </div>
+                <span class="px-1.5 py-0.5 rounded-full bg-[#FFF5F6] text-[#D92D3E] text-[10px] font-bold tabular-nums">净落袋 ${fmtSignedRmb(c.net_pnl)}</span>
               </div>
-              <div class="text-[10px] text-[#166534] leading-snug">${escapeHtml(l.detail)}</div>
+              <div class="text-[10px] text-[#4E5969]">${escapeHtml(c.note)}</div>
             </div>`
             )
             .join("")}
         </div>`
       : "";
 
-    box.innerHTML = ordersHtml + logsHtml;
+    const logsHtml = logs.length
+      ? `<div class="rounded-xl bg-[#F8FAFC] border border-[#C3CED7]/55 p-2 space-y-1">
+          <div class="text-[10px] font-bold text-[#606E80] px-0.5">撤单与纪律日志（${logs.length} 笔）</div>
+          ${logs
+            .map(
+              (l) => `
+            <div class="rounded-lg bg-[#EEF9F2]/70 border border-[#176B39]/25 px-2.5 py-1.5 text-[10px] space-y-0.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <strong class="text-[#14532D]">${escapeHtml(l.title)}</strong>
+                <span class="font-semibold text-[#176B39] tabular-nums">${escapeHtml(l.time || "")}</span>
+              </div>
+              <div class="text-[#166534] leading-snug">${escapeHtml(l.detail)}</div>
+            </div>`
+            )
+            .join("")}
+        </div>`
+      : "";
+
+    box.innerHTML = ordersHtml + clearedHtml + logsHtml;
   }
 
   // ==================== 当下热点指数 & 连板梯队雷达 + 双维共振计分 ====================
