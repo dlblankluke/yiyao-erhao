@@ -32,7 +32,10 @@ html {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
   background-color: var(--neutral-white);
   background: var(--neutral-white);
+  width: 100%;
+  max-width: 100%;
   min-height: 100%;
+  box-sizing: border-box;
   color: var(--neutral-obsidian);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
@@ -43,8 +46,11 @@ html {
 body {
   background-color: var(--neutral-white) !important;
   background: var(--neutral-white) !important;
+  width: 100%;
+  max-width: 100%;
   min-height: 100dvh;
   margin: 0;
+  box-sizing: border-box;
   color: var(--neutral-obsidian);
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
@@ -58,28 +64,22 @@ body {
 
 /* ==================== 二、30% Cool Mist 蓝图骨架 + 交叉点锚点 ==================== */
 .blueprint-frame {
-  margin-left: 10px;
-  margin-right: 10px;
+  width: calc(100% - 20px);
+  max-width: 1024px;
+  margin-inline: auto;
   border-left: 1px solid rgba(195, 206, 215, 0.65);
   border-right: 1px solid rgba(195, 206, 215, 0.65);
-  padding-left: 10px;
-  padding-right: 10px;
+  padding-inline: 10px;
   position: relative;
   box-sizing: border-box;
   overflow: visible;
 }
 
-@media (min-width: 1044px) {
-  .blueprint-frame {
-    max-width: 1024px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-}
-
 #app-shell {
   z-index: 1;
   background: transparent !important;
+  overflow-x: clip;
+  overflow-clip-margin: 6px;
 }
 
 .app-shell-safe {
@@ -101,11 +101,14 @@ body {
 }
 
 .blueprint-header-divider {
+  width: calc(100% + 20px);
+  max-width: calc(100% + 20px);
   margin-left: -10px;
   margin-right: -10px;
   height: 1px;
   background: rgba(195, 206, 215, 0.65);
   position: relative;
+  box-sizing: border-box;
 }
 
 .draft-node-left {
@@ -130,10 +133,13 @@ body {
 
 .blueprint-band {
   position: relative;
+  width: calc(100% + 20px);
+  max-width: calc(100% + 20px);
   margin-left: -10px;
   margin-right: -10px;
   padding: 10px 10px;
   border-bottom: 1px solid rgba(195, 206, 215, 0.65);
+  box-sizing: border-box;
 }
 
 .tab-panel > .blueprint-band:first-child {
@@ -169,6 +175,9 @@ body {
   top: 0;
   left: 0;
   right: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   z-index: 40;
   padding-top: env(safe-area-inset-top);
   background: rgba(255, 255, 255, 0.92);
@@ -693,9 +702,8 @@ h1, h2, h3 {
 }
 
 /* ==================== 十、iOS Safari 防溢出与移动端网格兜底 ==================== */
-#app-shell,
 .tab-panel,
-.blueprint-band,
+.blueprint-band > *,
 .terminal-card,
 .focus-card,
 #sector-vanes-container,
@@ -706,6 +714,75 @@ h1, h2, h3 {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.blueprint-band > * {
+  overflow-x: clip;
+}
+
+/* 事件倒计时标签防折行 */
+#events-strip {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#events-strip > span {
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+#events-strip > span > span:first-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#events-strip > span > strong {
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* A股全市场资金流向 2x2 网格防截断 */
+#market-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  #market-flow-grid {
+    gap: 6px !important;
+  }
+
+  body #market-flow-grid > div {
+    padding: 6px 7px !important;
+    gap: 4px !important;
+    font-size: 11px !important;
+    letter-spacing: -0.02em;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  body #market-flow-grid > div > span:first-child {
+    width: 7px !important;
+    height: 7px !important;
+    flex-shrink: 0;
+  }
+
+  body #market-flow-grid > div > span:last-child {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  body #market-flow-grid > div {
+    font-size: 10.5px !important;
+    padding: 5px 6px !important;
+  }
 }
 
 #sector-vanes-container .grid {
