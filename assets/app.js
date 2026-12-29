@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v41";
+  const APP_CACHE_VERSION = "2026-12-29-v42";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2408,36 +2408,104 @@
       ? `<span class="px-1.5 py-0.5 rounded-full bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[9px] font-semibold whitespace-nowrap shrink-0">候选 ${candidates.length} 只</span>`
       : `<span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[9px] font-semibold whitespace-nowrap shrink-0">预备槽 · 0 只</span>`;
 
+    const candidateCardsHtml = candidates
+      .map((c) => {
+        if (typeof c === "string") {
+          return `<div class="ambush-cand-card text-[11px] text-[#181D25] leading-snug break-words">${escapeHtml(c)}</div>`;
+        }
+        if (!c || typeof c !== "object") return "";
+        const statusStr = String(c.status || "").trim();
+        let statusCls = "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
+        if (statusStr.includes("🟢")) {
+          statusCls = "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
+        } else if (statusStr.includes("🟡")) {
+          statusCls = "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60";
+        } else if (statusStr.includes("🔴")) {
+          statusCls = "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
+        }
+
+        const hasScore = c.score !== undefined && c.score !== null && c.score !== "" && Number.isFinite(Number(c.score));
+        let scorePillHtml = "";
+        if (hasScore) {
+          const scoreNum = Number(c.score);
+          const scoreDigits = Number.isInteger(scoreNum) ? String(scoreNum) : scoreNum.toFixed(1).replace(/\.0$/, "");
+          const scoreLabel = /候补|板块分待核/.test(statusStr) ? `个股${scoreDigits}分` : `${scoreDigits}分`;
+          scorePillHtml = `<span class="px-1.5 py-0.5 rounded-full bg-[#181D25] text-white text-[9.5px] font-bold tabular-nums whitespace-nowrap shrink-0">${escapeHtml(scoreLabel)}</span>`;
+        }
+
+        const limitText = String(c.limit_range || c.price || "--").trim();
+        const gateText = String(c.gate_check || "").trim();
+        let gateCls = "bg-[#F2F3F6] text-[#606E80]";
+        if (/待查|待核|警示|预警/.test(gateText)) {
+          gateCls = "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/50";
+        } else if (/通过|无预警|安全/.test(gateText)) {
+          gateCls = "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
+        }
+        const noteText = String(c.note || "").trim();
+
+        return `
+          <div class="ambush-cand-card space-y-1.5">
+            <div class="flex items-start justify-between gap-1.5 flex-wrap">
+              <div class="inline-flex items-baseline gap-1.5 min-w-0">
+                <span class="text-[12px] font-bold text-[#181D25]">${escapeHtml(c.name || "--")}</span>
+                ${c.code ? `<span class="text-[10px] font-mono text-[#606E80] tabular-nums">${escapeHtml(c.code)}</span>` : ""}
+              </div>
+              <div class="flex items-center gap-1 flex-wrap justify-end min-w-0">
+                ${scorePillHtml}
+                ${statusStr ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold break-words ${statusCls}">${escapeHtml(statusStr)}</span>` : ""}
+              </div>
+            </div>
+            <div class="ambush-limit-box rounded-lg bg-[#EEF9F2] border border-[#176B39]/25 px-2 py-1.5 space-y-0.5">
+              <div class="text-[9.5px] font-semibold text-[#176B39]/85">限价低吸区</div>
+              <div class="text-[12px] font-bold text-[#14532D] leading-snug tabular-nums break-words">${escapeHtml(limitText)}</div>
+            </div>
+            ${
+              gateText || noteText
+                ? `<div class="space-y-1 text-[10px] leading-snug">
+                    ${gateText ? `<div class="rounded-md px-1.5 py-1 break-words ${gateCls}"><span class="font-semibold">排雷状态：</span>${escapeHtml(gateText)}</div>` : ""}
+                    ${noteText ? `<div class="text-[#4E5969] break-words"><span class="font-semibold text-[#181D25]">执行备注：</span>${escapeHtml(noteText)}</div>` : ""}
+                  </div>`
+                : ""
+            }
+          </div>`;
+      })
+      .join("");
+
+    const prepSubtitle = amb.prep_slot_text
+      ? `<div class="text-[10px] text-[#4E5969] leading-snug">${escapeHtml(amb.prep_slot_text)}</div>`
+      : "";
+
     box.innerHTML = `
       <button id="${btnId}" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/50 transition">
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-xs font-bold text-[#181D25] truncate">${escapeHtml(amb.title)}</span>
+            <span class="text-xs font-bold text-[#181D25] truncate">${escapeHtml(amb.title || "飞龙高分 · 隔夜低吸埋伏法")}</span>
             ${summaryPill}
           </div>
           <div class="text-[10px] text-[#606E80] truncate">${escapeHtml(amb.prep_slot_title || "次日隔夜埋伏预备槽")}</div>
         </div>
         <span id="${chevId}" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">${wasOpen ? "收起 ▴" : "展开 ▾"}</span>
       </button>
-      <div id="${bodyId}" class="${wasOpen ? "" : "hidden"} border-t border-[#C3CED7]/55 px-3 py-2.5 space-y-2 text-[11px] bg-white/75">
-        <div class="rounded-lg border border-dashed border-[#3765F6]/50 bg-[#F0F4FF]/55 px-2.5 py-1.5 space-y-0.5 text-[10px]">
-          <div class="font-bold text-[#2849C8]">${escapeHtml(amb.prep_slot_title)}</div>
-          <div class="text-[#4E5969] leading-snug">${
-            candidates.length
-              ? candidates.map((c) => escapeHtml(typeof c === "string" ? c : `${c.name}(${c.code}) @ ${c.price}`)).join(" · ")
-              : escapeHtml(amb.prep_slot_text)
-          }</div>
+      <div id="${bodyId}" class="${wasOpen ? "" : "hidden"} border-t border-[#C3CED7]/55 px-3 py-2.5 space-y-2.5 text-[11px] bg-white/75">
+        <div class="rounded-lg border border-dashed border-[#3765F6]/50 bg-[#F0F4FF]/55 p-2.5 space-y-2">
+          <div class="space-y-0.5">
+            <div class="text-[11px] font-bold text-[#2849C8]">${escapeHtml(amb.prep_slot_title || "次日隔夜埋伏预备槽")}</div>
+            ${prepSubtitle}
+          </div>
+          ${candidates.length ? `<div class="ambush-candidates-grid grid grid-cols-1 sm:grid-cols-2 gap-2">${candidateCardsHtml}</div>` : ""}
         </div>
-        <div class="text-[#334155] leading-snug"><strong class="text-[#1F2329]">底层逻辑：</strong>${escapeHtml(amb.logic)}</div>
-        <div class="space-y-1">
-          <div class="text-[10px] font-bold text-[#1F2329]">4 道防翻车保险栓（缺一不可）：</div>
-          <ol class="list-decimal list-inside space-y-1 text-[#334155] leading-snug">
-            ${(amb.safeguards || [])
-              .map((s) => `<li><strong class="text-[#1D4ED8]">${escapeHtml(s.label)}：</strong>${escapeHtml(s.text)}</li>`)
-              .join("")}
-          </ol>
+        <div class="pt-1.5 border-t border-[#C3CED7]/45 space-y-1.5 text-[10px] text-[#606E80]">
+          <div class="leading-snug"><strong class="text-[#1F2329]">底层逻辑：</strong>${escapeHtml(amb.logic || "")}</div>
+          <div class="space-y-1">
+            <div class="font-bold text-[#1F2329]">4 道防翻车保险栓（缺一不可）：</div>
+            <ol class="list-decimal list-inside space-y-0.5 leading-snug">
+              ${(amb.safeguards || [])
+                .map((s) => `<li><strong class="text-[#1D4ED8]">${escapeHtml(s.label || "")}：</strong>${escapeHtml(s.text || "")}</li>`)
+                .join("")}
+            </ol>
+          </div>
+          ${amb.case_anchor ? `<div class="rounded-lg bg-[#EEF9F2] border border-[#176B39]/30 px-2.5 py-1.5 text-[10px] text-[#14532D] leading-snug"><strong>实盘验证锚：</strong>${escapeHtml(amb.case_anchor)}</div>` : ""}
         </div>
-        ${amb.case_anchor ? `<div class="rounded-lg bg-[#EEF9F2] border border-[#176B39]/30 px-2.5 py-1.5 text-[10px] text-[#14532D] leading-snug"><strong>实盘验证锚：</strong>${escapeHtml(amb.case_anchor)}</div>` : ""}
       </div>`;
 
     document.getElementById(btnId)?.addEventListener("click", () => {

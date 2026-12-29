@@ -887,3 +887,37 @@ h1, h2, h3 {
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* Tab C「飞龙高分 · 隔夜低吸埋伏法」候选子卡片网格与防溢出兜底 */
+.ambush-candidates-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .ambush-candidates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ambush-cand-card {
+  background: var(--neutral-white) !important;
+  border: 1px solid rgba(195, 206, 215, 0.72);
+  border-radius: 12px;
+  padding: 10px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(24, 29, 37, 0.04);
+}
+
+.ambush-limit-box {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
