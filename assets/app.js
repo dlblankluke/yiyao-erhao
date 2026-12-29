@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v42";
+  const APP_CACHE_VERSION = "2026-12-29-v43";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2187,6 +2187,7 @@
     if (!rootEl) return;
     rootEl.querySelectorAll("input[data-radar-sector-id]").forEach((inp) => {
       inp.addEventListener("input", () => handleRadarScoreInput(inp));
+      inp.addEventListener("change", () => handleRadarScoreInput(inp));
     });
   }
 
@@ -2389,7 +2390,7 @@
       ${cardsHtml}`;
   }
 
-  function renderOvernightAmbushCard(containerId, config, keyPrefix) {
+  function renderOvernightAmbushCard(containerId, config, keyPrefix, defaultOpen = false) {
     const box = document.getElementById(containerId);
     if (!box) return;
     const amb = config?.overnight_ambush_rules;
@@ -2401,7 +2402,8 @@
     const btnId = `${keyPrefix}-toggle-btn`;
     const bodyId = `${keyPrefix}-body`;
     const chevId = `${keyPrefix}-chev`;
-    const wasOpen = Boolean(document.getElementById(bodyId) && !document.getElementById(bodyId).classList.contains("hidden"));
+    const existingBody = document.getElementById(bodyId);
+    const wasOpen = existingBody ? !existingBody.classList.contains("hidden") : Boolean(defaultOpen);
     const candidates = Array.isArray(amb.candidates) ? amb.candidates : [];
 
     const summaryPill = candidates.length
@@ -2517,13 +2519,18 @@
     });
   }
 
-  function renderBlacklistArchive(containerId, config, keyPrefix = "c-bl") {
+  function renderBlacklistArchive(containerId, config, downgraded = [], keyPrefix = "c-bl") {
+    if (typeof downgraded === "string") {
+      keyPrefix = downgraded;
+      downgraded = [];
+    }
     const box = document.getElementById(containerId);
     if (!box) return;
     const list = config?.watchlist_rules?.excluded_examples || [];
     const blacklisted = list.filter((e) => e.blacklisted);
+    const downgradedList = Array.isArray(downgraded) ? downgraded : [];
     const others = list.filter((e) => !e.blacklisted).slice(0, 4);
-    if (!blacklisted.length && !others.length) {
+    if (!blacklisted.length && !downgradedList.length && !others.length) {
       box.classList.add("hidden");
       return;
     }
@@ -2533,6 +2540,7 @@
     const chevId = `${keyPrefix}-chev`;
     const wasOpen = Boolean(document.getElementById(bodyId) && !document.getElementById(bodyId).classList.contains("hidden"));
     const reviewNote = config?.watchlist_rules?.risk_gate?.review_note || "";
+    const radarMap = getRadarScoreMap(config);
     const blHtml = blacklisted
       .map(
         (e) => `
@@ -2549,6 +2557,42 @@
         </div>`
       )
       .join("");
+    const downgradedHtml = downgradedList.length
+      ? `<div class="space-y-1.5 pt-1">
+          <div class="text-[10px] font-bold text-[#9A5B00]">降级观察（&lt;70分或板块熔断 · ${downgradedList.length}只）</div>
+          ${downgradedList
+            .map((entry) => {
+              const w = entry && entry.w ? entry.w : entry;
+              if (!w) return "";
+              const dual = entry && entry.dual ? entry.dual : computeWatchlistDualScore(w, config, radarMap);
+              const badgeText = dual.circuitBreaker ? "降级·熔断" : "降级<70";
+              const reasonText = dual.circuitBreaker
+                ? w.circuit_breaker_label || "⚠️ 板块<55分触发熔断 · 禁追高仅看深踩"
+                : "综合分 <70 分未达正式重点池准入门槛";
+              const buyLow = Number(w.buy_low || 0);
+              const buyHigh = Number(w.buy_high || 0);
+              const noteText = String(w.strategy_note || w.trigger_short || "").trim();
+              const scoreText = `综合 ${dual.compositeScore.toFixed(1)}分 ｜ 飞龙 ${dual.stockScore} · 热点 ${dual.sectorPending ? "待校" : dual.sectorScore}`;
+              return `
+                <div class="rounded-xl bg-[#FFFBEB]/85 border border-[#FFC955]/70 px-3 py-2 text-[11px] space-y-1">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <strong class="text-[#92400E] text-[12px]">${escapeHtml(w.name)}</strong>
+                      <span class="text-[#92400E]/75 font-mono text-[10px]">${escapeHtml(w.code)}</span>
+                      <span class="px-1.5 py-0.5 rounded-full bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45 text-[9.5px] font-bold">${escapeHtml(badgeText)}</span>
+                    </div>
+                    <span class="text-[10px] font-semibold text-[#9A5B00] tabular-nums">${escapeHtml(scoreText)}</span>
+                  </div>
+                  <div class="text-[10px] font-semibold text-[#D92D3E] leading-snug break-words">${escapeHtml(reasonText)}</div>
+                  <div class="text-[10px] text-[#78350F] tabular-nums break-words">
+                    强支撑 <strong>${buyLow.toFixed(2)}–${buyHigh.toFixed(2)}</strong>${dual.sectorName ? ` · ${escapeHtml(dual.sectorName)}` : ""}
+                  </div>
+                  ${noteText ? `<div class="text-[10px] text-[#4E5969] leading-snug break-words">${escapeHtml(noteText)}</div>` : ""}
+                </div>`;
+            })
+            .join("")}
+        </div>`
+      : "";
     const othersHtml = others.length
       ? `<div class="flex flex-wrap gap-1.5 pt-1">
           ${others
@@ -2559,17 +2603,21 @@
             .join("")}
         </div>`
       : "";
+    const badgeParts = [`拉黑 ${blacklisted.length}`];
+    if (downgradedList.length) badgeParts.push(`降级 ${downgradedList.length}`);
+    badgeParts.push(`淘汰 ${others.length}`);
     box.innerHTML = `
       <button id="${btnId}" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/50 transition">
         <div class="inline-flex items-center gap-1.5 min-w-0">
-          <span class="text-xs font-bold text-[#D92D3E] truncate">淘汰 / 风险拉黑归档（严禁低吸）</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45 text-[9px] font-semibold whitespace-nowrap shrink-0">拉黑 ${blacklisted.length} · 淘汰 ${others.length}</span>
+          <span class="text-xs font-bold text-[#D92D3E] truncate">淘汰 / 降级 / 风险拉黑归档（严禁低吸）</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45 text-[9px] font-semibold whitespace-nowrap shrink-0">${escapeHtml(badgeParts.join(" · "))}</span>
         </div>
         <span id="${chevId}" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">${wasOpen ? "收起 ▴" : "展开 ▾"}</span>
       </button>
       <div id="${bodyId}" class="${wasOpen ? "" : "hidden"} border-t border-[#C3CED7]/55 px-3 py-2 space-y-1.5 bg-white/75">
         ${reviewNote ? `<div class="text-[10px] text-[#606E80]">${escapeHtml(reviewNote)}</div>` : ""}
         ${blHtml}
+        ${downgradedHtml}
         ${othersHtml}
       </div>`;
     document.getElementById(btnId)?.addEventListener("click", () => {
@@ -2815,28 +2863,23 @@
         </div>`;
     };
 
+    const scoredWatch = watchItems.map((w) => ({ w, dual: computeWatchlistDualScore(w, config, radarMap) }));
+    const formalW = scoredWatch.filter((e) => e.dual.admitted && !e.dual.circuitBreaker).map((e) => e.w);
+    const demotedEntries = scoredWatch.filter((e) => !e.dual.admitted || e.dual.circuitBreaker);
+
     if (!watchItems.length) {
       watchBox.innerHTML = '<div class="terminal-card p-3 text-xs text-[#86909C]">当前观察名单均已建仓或暂空</div>';
-    } else {
-      const formalW = watchItems.filter((w) => {
-        const d = computeWatchlistDualScore(w, config, radarMap);
-        return d.admitted && !d.circuitBreaker;
-      });
-      const demotedW = watchItems.filter((w) => {
-        const d = computeWatchlistDualScore(w, config, radarMap);
-        return !d.admitted || d.circuitBreaker;
-      });
-      const blocks = [];
-      if (formalW.length) {
-        blocks.push(`<div class="text-[10px] font-bold text-[#176B39] px-0.5"><span class="px-2 py-0.5 rounded-full bg-[#EEF9F2] border border-[#176B39]/25">正式重点池（≥70分 · ${formalW.length}只）</span></div>`);
-        blocks.push(...formalW.map(renderTabCCard));
-      }
-      if (demotedW.length) {
-        blocks.push(`<div class="text-[10px] font-bold text-[#D92D3E] px-0.5 pt-1"><span class="px-2 py-0.5 rounded-full bg-[#FFF5F6] border border-[#FF6572]/45">降级观察区（&lt;70分或板块&lt;55分熔断 · ${demotedW.length}只）</span></div>`);
-        blocks.push(...demotedW.map(renderTabCCard));
-      }
+    } else if (formalW.length) {
+      const blocks = [
+        `<div class="text-[10px] font-bold text-[#176B39] px-0.5"><span class="px-2 py-0.5 rounded-full bg-[#EEF9F2] border border-[#176B39]/25">正式重点池（≥70分 · ${formalW.length}只）</span></div>`,
+        ...formalW.map(renderTabCCard),
+      ];
       watchBox.innerHTML = blocks.join("");
+    } else {
+      watchBox.innerHTML = `<div class="terminal-card p-3 text-xs text-[#86909C]">当前暂无正式准入标的（${demotedEntries.length} 只降级观察股已收归下方归档抽屉）</div>`;
     }
+
+    renderBlacklistArchive("c-blacklist-archive", config, demotedEntries, "c-bl");
   }
 
   function renderTabC(snap, ledger, daily, config) {
@@ -2987,11 +3030,10 @@
 
     // 3. 下半区：重点观察 · 伏击买点（双维共振计分 + 板块快调）
     renderHuimaqiangCard("c-huimaqiang-card", config, "c-hmq");
-    renderOvernightAmbushCard("c-ambush-card", config, "c-ambush");
+    renderOvernightAmbushCard("c-ambush-card", config, "c-ambush", true);
     renderRadarQuickBar("c-radar-quickbar", config);
     renderTabCWatchlist(snap, ledger, daily, config);
     renderBoxTrackingPool("c-box-tracking-pool", config);
-    renderBlacklistArchive("c-blacklist-archive", config, "c-bl");
 
     // 4. 底部折叠区：通达信四指标明细（含擒牛线，默认收起）
     const stockKeys = Object.keys(stocks).filter((c) => !stocks[c]?.hide_in_core_pool && !stocks[c]?.hide_in_tdx_collapse);

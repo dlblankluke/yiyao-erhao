@@ -29,7 +29,7 @@
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"
           onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.5.1/echarts.min.js';"></script>
   <link rel="stylesheet" href="assets/glisse/glisse-react.css?v=20261229b" />
-  <link rel="stylesheet" href="assets/style.css?v=20261229d" />
+  <link rel="stylesheet" href="assets/style.css?v=20261229e" />
 </head>
 <body class="bg-[#FFFFFF] text-[#181D25] antialiased min-h-screen selection:bg-[#3765F6]/15">
 
@@ -452,9 +452,22 @@
           </div>
           <div id="c-radar-quickbar" class="terminal-card px-2.5 py-2 space-y-1.5"></div>
           <div id="c-watchlist-list" class="space-y-2"></div>
-          <div id="c-box-tracking-pool" class="space-y-1.5"></div>
-          <div id="c-blacklist-archive" class="terminal-card overflow-hidden"></div>
         </div>
+      </div>
+
+      <!-- 飞龙高分 · 隔夜低吸埋伏法（默认展开） -->
+      <div class="blueprint-band">
+        <div id="c-ambush-card" class="terminal-card overflow-hidden"></div>
+      </div>
+
+      <!-- 退潮卧薪尝胆 · 箱体跟踪池 -->
+      <div class="blueprint-band">
+        <div id="c-box-tracking-pool" class="space-y-1.5"></div>
+      </div>
+
+      <!-- 淘汰 / 降级 / 风险拉黑归档（默认折叠） -->
+      <div class="blueprint-band">
+        <div id="c-blacklist-archive" class="terminal-card overflow-hidden"></div>
       </div>
 
       <!-- 折叠战法参考区：融合版竞价做 T 速查（默认收起，09:25 竞价自动展开） -->
@@ -481,11 +494,6 @@
       <!-- 涨停板回马枪 5 条铁尺（默认折叠） -->
       <div class="blueprint-band">
         <div id="c-huimaqiang-card" class="terminal-card overflow-hidden"></div>
-      </div>
-
-      <!-- 飞龙高分 · 隔夜低吸埋伏法（默认折叠） -->
-      <div class="blueprint-band">
-        <div id="c-ambush-card" class="terminal-card overflow-hidden"></div>
       </div>
 
       <!-- 底部默认收起：通达信三指标核验明细 -->
@@ -639,8 +647,8 @@
     </footer>
   </div>
 
-  <script src="data/bundle.js?v=20261229d"></script>
-  <script src="assets/app.js?v=20261229d"></script>
+  <script src="data/bundle.js?v=20261229e"></script>
+  <script src="assets/app.js?v=20261229e"></script>
   <script src="assets/glisse/glisse-react.js?v=20261229b"></script>
 </body>
 </html>
