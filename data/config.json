@@ -602,7 +602,7 @@
     {
       "id": "tech",
       "locked": true,
-      "updated_date": "2026-12-29",
+      "updated_date": "2026-12-30",
       "title": "跷跷板 · 科技与算力硬件",
       "items": [
         {
@@ -634,7 +634,11 @@
     {
       "id": "dividend",
       "locked": true,
-      "updated_date": "2026-12-29",
+      "updated_date": "2026-12-30",
+      "verdict_codes": [
+        "600900",
+        "600036"
+      ],
       "title": "银行红利块 · 防守锚",
       "items": [
         {
@@ -648,6 +652,74 @@
           "tx_code": "sh600036",
           "name": "招商银行",
           "role": "股份行锚"
+        },
+        {
+          "code": "601328",
+          "tx_code": "sh601328",
+          "name": "交通银行",
+          "role": "防御首选·等8.96–9.02"
+        },
+        {
+          "code": "600901",
+          "tx_code": "sh600901",
+          "name": "江苏金租",
+          "role": "备选防御·等7.90–7.95"
+        }
+      ]
+    },
+    {
+      "id": "hot_holdings",
+      "locked": false,
+      "is_hot_sector": true,
+      "tag_label": "持仓·全解锁",
+      "updated_date": "2026-12-31",
+      "title": "实盘持仓 · 12-31 拆雷锚",
+      "items": [
+        {
+          "code": "002104",
+          "tx_code": "sz002104",
+          "name": "恒宝股份",
+          "role": "500股·成本12.394·反抽12.0–12.48减"
+        },
+        {
+          "code": "002553",
+          "tx_code": "sz002553",
+          "name": "南方精工",
+          "role": "300股·成本15.567·封成比2.6%待撬板"
+        }
+      ]
+    },
+    {
+      "id": "hot_battery",
+      "locked": false,
+      "is_hot_sector": true,
+      "tag_label": "热板·12-30",
+      "updated_date": "2026-12-30",
+      "title": "固态电池 / 锂电 · 新晋主线（7涨停）",
+      "items": [
+        {
+          "code": "603026",
+          "tx_code": "sh603026",
+          "name": "石大胜华",
+          "role": "3天2板反包·解除熔断"
+        },
+        {
+          "code": "603906",
+          "tx_code": "sh603906",
+          "name": "龙蟠科技",
+          "role": "4天2板·锂电高标"
+        },
+        {
+          "code": "002812",
+          "tx_code": "sz002812",
+          "name": "恩捷股份",
+          "role": "锂电中军·仅看情绪"
+        },
+        {
+          "code": "603876",
+          "tx_code": "sh603876",
+          "name": "鼎胜新材",
+          "role": "飞龙首板·零日控盘观察"
         }
       ]
     },
@@ -655,83 +727,36 @@
       "id": "hot_cyber",
       "locked": false,
       "is_hot_sector": true,
-      "updated_date": "2026-12-29",
-      "title": "网络安全 · 情绪风向标（收官周分化·高位兑现严峻）",
+      "tag_label": "热板·12-30",
+      "updated_date": "2026-12-30",
+      "title": "网络安全 · 高位分化风向标",
       "items": [
         {
           "code": "002474",
           "tx_code": "sz002474",
           "name": "榕基软件",
-          "role": "29.76%长上影·仅看6.27-6.45"
+          "role": "4天3板·炸4次13:00回封"
         },
         {
           "code": "002439",
           "tx_code": "sz002439",
           "name": "启明星辰",
-          "role": "已17.74清仓 · 12-29情绪龙头"
-        }
-      ]
-    },
-    {
-      "id": "hot_aifin",
-      "locked": false,
-      "is_hot_sector": true,
-      "updated_date": "2026-12-29",
-      "title": "AI金融 · 缩量回踩王牌（直连持仓）",
-      "items": [
-        {
-          "code": "603106",
-          "tx_code": "sh603106",
-          "name": "恒银科技",
-          "role": "底仓400股 · 成本6.697/控盘130"
-        }
-      ]
-    },
-    {
-      "id": "hot_defense",
-      "locked": false,
-      "is_hot_sector": true,
-      "updated_date": "2026-12-29",
-      "title": "领涨主线 · 玻纤/种植/航运/红利防御",
-      "items": [
-        {
-          "code": "600901",
-          "tx_code": "sh600901",
-          "name": "江苏金租",
-          "role": "76分防御首位·等7.90-7.95"
-        },
-        {
-          "code": "600176",
-          "tx_code": "sh600176",
-          "name": "中国巨石",
-          "role": "玻璃玻纤领涨主线"
-        },
-        {
-          "code": "601919",
-          "tx_code": "sh601919",
-          "name": "中远海控",
-          "role": "航运港口领涨主线"
-        },
-        {
-          "code": "000998",
-          "tx_code": "sz000998",
-          "name": "隆平高科",
-          "role": "种植业领涨主线"
+          "role": "4天3板·炸7次13:30回封"
         }
       ]
     },
     {
       "id": "hot_pharma",
       "locked": false,
-      "is_hot_sector": true,
-      "updated_date": "2026-12-29",
-      "title": "医药趋势 · 箱体跟踪锚",
+      "is_hot_sector": false,
+      "updated_date": "2026-12-30",
+      "title": "医药趋势 · 箱体跟踪",
       "items": [
         {
           "code": "603456",
           "tx_code": "sh603456",
           "name": "九洲药业",
-          "role": "已15.99清仓 · 等箱体底"
+          "role": "12-30踩15.65进箱体·等控盘抬头"
         }
       ]
     }
@@ -821,20 +846,6 @@
     "2027-10-06",
     "2027-10-07"
   ],
-  "social_security": {
-    "period_badge": "2026Q3 增配+3.91%",
-    "base_label": "大型银行",
-    "base_detail": "筑底锁仓 · 5571亿总盘",
-    "add_sectors": [
-      "电子通信",
-      "高端制造",
-      "医药生物",
-      "有色资源",
-      "低位消费"
-    ],
-    "pool_endorse": "首旅酒店 / 千禾味业（均已剔除观察池）",
-    "footnote": "注：社保真实持仓按季报披露（下轮大更新：2026年报/2027一季报），盘中仅看 BK0520 风格温度"
-  },
   "watchlist_rules": {
     "name": "重点观察池四指标准入制（100 分制）",
     "min_score": 70,
@@ -996,89 +1007,98 @@
     "footnote": "固定保留跷跷板与银行红利 · 热门板块每日收盘刷新（情绪锚点不等同买点）"
   },
   "hot_sectors": {
-    "updated_date": "2026-12-29",
+    "updated_date": "2026-12-30",
     "groups": [
+      {
+        "id": "hot_holdings",
+        "locked": false,
+        "is_hot_sector": true,
+        "tag_label": "持仓·全解锁",
+        "updated_date": "2026-12-31",
+        "title": "实盘持仓 · 12-31 拆雷锚",
+        "items": [
+          {
+            "code": "002104",
+            "tx_code": "sz002104",
+            "name": "恒宝股份",
+            "role": "500股·成本12.394·反抽12.0–12.48减"
+          },
+          {
+            "code": "002553",
+            "tx_code": "sz002553",
+            "name": "南方精工",
+            "role": "300股·成本15.567·封成比2.6%待撬板"
+          }
+        ]
+      },
+      {
+        "id": "hot_battery",
+        "locked": false,
+        "is_hot_sector": true,
+        "tag_label": "热板·12-30",
+        "updated_date": "2026-12-30",
+        "title": "固态电池 / 锂电 · 新晋主线（7涨停）",
+        "items": [
+          {
+            "code": "603026",
+            "tx_code": "sh603026",
+            "name": "石大胜华",
+            "role": "3天2板反包·解除熔断"
+          },
+          {
+            "code": "603906",
+            "tx_code": "sh603906",
+            "name": "龙蟠科技",
+            "role": "4天2板·锂电高标"
+          },
+          {
+            "code": "002812",
+            "tx_code": "sz002812",
+            "name": "恩捷股份",
+            "role": "锂电中军·仅看情绪"
+          },
+          {
+            "code": "603876",
+            "tx_code": "sh603876",
+            "name": "鼎胜新材",
+            "role": "飞龙首板·零日控盘观察"
+          }
+        ]
+      },
       {
         "id": "hot_cyber",
         "locked": false,
         "is_hot_sector": true,
-        "updated_date": "2026-12-29",
-        "title": "网络安全 · 情绪风向标（收官周分化·高位兑现严峻）",
+        "tag_label": "热板·12-30",
+        "updated_date": "2026-12-30",
+        "title": "网络安全 · 高位分化风向标",
         "items": [
           {
             "code": "002474",
             "tx_code": "sz002474",
             "name": "榕基软件",
-            "role": "29.76%长上影·仅看6.27-6.45"
+            "role": "4天3板·炸4次13:00回封"
           },
           {
             "code": "002439",
             "tx_code": "sz002439",
             "name": "启明星辰",
-            "role": "已17.74清仓 · 12-29情绪龙头"
-          }
-        ]
-      },
-      {
-        "id": "hot_aifin",
-        "locked": false,
-        "is_hot_sector": true,
-        "updated_date": "2026-12-29",
-        "title": "AI金融 · 缩量回踩王牌（直连持仓）",
-        "items": [
-          {
-            "code": "603106",
-            "tx_code": "sh603106",
-            "name": "恒银科技",
-            "role": "底仓400股 · 成本6.697/控盘130"
-          }
-        ]
-      },
-      {
-        "id": "hot_defense",
-        "locked": false,
-        "is_hot_sector": true,
-        "updated_date": "2026-12-29",
-        "title": "领涨主线 · 玻纤/种植/航运/红利防御",
-        "items": [
-          {
-            "code": "600901",
-            "tx_code": "sh600901",
-            "name": "江苏金租",
-            "role": "76分防御首位·等7.90-7.95"
-          },
-          {
-            "code": "600176",
-            "tx_code": "sh600176",
-            "name": "中国巨石",
-            "role": "玻璃玻纤领涨主线"
-          },
-          {
-            "code": "601919",
-            "tx_code": "sh601919",
-            "name": "中远海控",
-            "role": "航运港口领涨主线"
-          },
-          {
-            "code": "000998",
-            "tx_code": "sz000998",
-            "name": "隆平高科",
-            "role": "种植业领涨主线"
+            "role": "4天3板·炸7次13:30回封"
           }
         ]
       },
       {
         "id": "hot_pharma",
         "locked": false,
-        "is_hot_sector": true,
-        "updated_date": "2026-12-29",
-        "title": "医药趋势 · 箱体跟踪锚",
+        "is_hot_sector": false,
+        "updated_date": "2026-12-30",
+        "title": "医药趋势 · 箱体跟踪",
         "items": [
           {
             "code": "603456",
             "tx_code": "sh603456",
             "name": "九洲药业",
-            "role": "已15.99清仓 · 等箱体底"
+            "role": "12-30踩15.65进箱体·等控盘抬头"
           }
         ]
       }

@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: /api/live-macro
-// Proxies 6 global indices + BK0520 social security theme index with fast fallback.
+// Proxies 6 global indices with fast fallback (BK0520 social security theme removed).
 
 const GLOBAL_META = {
   gb_ixic: { key: "gb_ixic", emCode: "IXIC", short_name: "纳斯达克", name: "纳斯达克" },
@@ -362,21 +362,19 @@ export async function onRequestGet() {
     "Cache-Control": "no-store",
     "Access-Control-Allow-Origin": "*",
   };
-  const [globalRes, ssRes] = await Promise.allSettled([
+  const [globalRes] = await Promise.allSettled([
     fetchGlobal6(),
-    fetchSocialSecurityBK0520(),
   ]);
 
   const body = {
-    ok: globalRes.status === "fulfilled" || ssRes.status === "fulfilled",
+    ok: globalRes.status === "fulfilled",
     fetched_at: nowBJTString(),
     global: globalRes.status === "fulfilled" ? globalRes.value : null,
     market_flow: null,
-    social_security: ssRes.status === "fulfilled" ? ssRes.value : null,
+    social_security: null,
     errors: [],
   };
   if (globalRes.status === "rejected") body.errors.push(`global: ${globalRes.reason?.message || globalRes.reason}`);
-  if (ssRes.status === "rejected") body.errors.push(`social_security: ${ssRes.reason?.message || ssRes.reason}`);
 
   return new Response(JSON.stringify(body), {
     status: body.ok ? 200 : 502,

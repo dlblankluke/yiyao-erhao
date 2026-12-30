@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-30-v45";
+  const APP_CACHE_VERSION = "2026-12-30-v46";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -21,7 +21,6 @@
   let liveQuotes = {};
   let liveGlobal = null;
   let liveMarketFlow = null;
-  let liveSocialSecurity = null;
   let liveUpdatedAt = "";
   let lastLiveSuccessMs = 0;
   let lastRefreshTriggerMs = 0;
@@ -169,7 +168,6 @@
           quotes: liveQuotes,
           global: liveGlobal,
           market_flow: liveMarketFlow,
-          social_security: liveSocialSecurity,
           updated_at: liveUpdatedAt,
           updated_ts: lastLiveSuccessMs,
         })
@@ -188,7 +186,6 @@
       }
       if (c.global && typeof c.global === "object") liveGlobal = c.global;
       if (isValidFundFlow(c.market_flow)) liveMarketFlow = c.market_flow;
-      if (c.social_security && typeof c.social_security === "object") liveSocialSecurity = c.social_security;
       if (c.updated_at) liveUpdatedAt = String(c.updated_at);
       if (Number.isFinite(Number(c.updated_ts))) lastLiveSuccessMs = Number(c.updated_ts);
       return Boolean(liveUpdatedAt);
@@ -433,9 +430,6 @@
             };
             saveFundFlowCache(liveMarketFlow);
           }
-          if (data?.social_security) {
-            liveSocialSecurity = data.social_security;
-          }
           if (data?.ok) {
             markLiveUpdated();
             return true;
@@ -523,45 +517,7 @@
       }
     })();
 
-    const ssTask = isFilePreview
-      ? (async () => {
-          const kUrl = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=90.BK0520&klt=101&fqt=1&lmt=1&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f59&_t=${Date.now()}`;
-          const fUrl = `https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=1&klt=101&secid=90.BK0520&fields1=f1,f2,f3,f7&fields2=f51,f52&_t=${Date.now()}`;
-          const [kRes, fRes] = await Promise.allSettled([
-            fetchWithTimeout(kUrl, {}, 4000),
-            fetchWithTimeout(fUrl, {}, 4000),
-          ]);
-          const ss = { code: "BK0520", name: "社保重仓", price: null, chg_pct: null, main_yi: null, source: "eastmoney_his" };
-          let got = false;
-          if (kRes.status === "fulfilled" && kRes.value.ok) {
-            const kj = await kRes.value.json();
-            const kl = kj?.data?.klines || [];
-            if (kl.length) {
-              const p = String(kl[kl.length - 1]).split(",");
-              ss.date = p[0];
-              ss.price = Math.round(Number(p[2] || 0) * 100) / 100;
-              ss.chg_pct = Math.round(Number(p[6] || 0) * 100) / 100;
-              got = true;
-            }
-          }
-          if (fRes.status === "fulfilled" && fRes.value.ok) {
-            const fj = await fRes.value.json();
-            const kl = fj?.data?.klines || [];
-            if (kl.length) {
-              const p = String(kl[kl.length - 1]).split(",");
-              ss.date = ss.date || String(p[0] || "").slice(0, 10);
-              ss.main_yi = Math.round((Number(p[1] || 0) / 1e8) * 100) / 100;
-              got = true;
-            }
-          }
-          if (got) {
-            liveSocialSecurity = ss;
-            updated = true;
-          }
-        })()
-      : Promise.resolve();
-
-    await Promise.allSettled([flowTask, usTask, ssTask]);
+    await Promise.allSettled([flowTask, usTask]);
     if (updated) {
       markLiveUpdated();
     }
@@ -1218,12 +1174,17 @@
     const groupsHtml = groups
       .map((grp) => {
         const chgs = [];
+        const verdictChgs = [];
+        const verdictSet = Array.isArray(grp.verdict_codes) && grp.verdict_codes.length ? new Set(grp.verdict_codes) : null;
         const tilesHtml = (grp.items || [])
           .map((it) => {
             const q = liveQuotes[it.code] || fallbackQuotes[it.code] || {};
             const price = Number(q.price || 0);
             const chgPct = Number(q.chg_pct ?? 0);
-            if (price > 0) chgs.push(chgPct);
+            if (price > 0) {
+              chgs.push(chgPct);
+              if (!verdictSet || verdictSet.has(it.code)) verdictChgs.push(chgPct);
+            }
             const chgCls = aShareColor(chgPct);
             const isSurge = price > 0 && chgPct >= 3.0;
             const isDrop = price > 0 && chgPct <= -2.0;
@@ -1248,8 +1209,12 @@
           .join("");
 
         const avg = chgs.length ? chgs.reduce((a, b) => a + b, 0) / chgs.length : null;
-        avgByGroup[grp.id] = avg;
-        const grpTag = grp.locked
+        const verdictAvg = verdictChgs.length ? verdictChgs.reduce((a, b) => a + b, 0) / verdictChgs.length : avg;
+        avgByGroup[grp.id] = verdictAvg;
+        const customTag = grp.tag_label ? String(grp.tag_label).trim() : "";
+        const grpTag = customTag
+          ? `<span class="sector-vane-tag px-1.5 py-0.5 rounded-full ${customTag.includes("持仓") ? "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/40" : "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/50"} text-[9px] font-semibold whitespace-nowrap shrink-0">${escapeHtml(customTag)}</span>`
+          : grp.locked
           ? '<span class="sector-vane-tag px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] text-[9px] font-semibold whitespace-nowrap shrink-0">固定</span>'
           : grp.is_hot_sector
           ? `<span class="sector-vane-tag px-1.5 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/50 text-[9px] font-semibold whitespace-nowrap shrink-0">热板${grp.updated_date ? `·${escapeHtml(String(grp.updated_date).slice(5))}` : ""}</span>`
@@ -1305,51 +1270,6 @@
         <span class="text-[#D5CEC2]">|</span>
         <span>红利 <strong class="${aShareColor(divAvg)}">${divAvg !== null ? fmtSignedPct(divAvg) : "--"}</strong></span>
       </span>`;
-  }
-
-  function renderSocialSecurityCard(daily, config) {
-    const ss = config.social_security || {};
-    const periodEl = document.getElementById("ss-period-badge");
-    const quoteEl = document.getElementById("ss-live-quote");
-    const baseRowEl = document.getElementById("ss-base-row");
-    const addRowEl = document.getElementById("ss-add-row");
-    const endorseEl = document.getElementById("ss-pool-endorse");
-    const footEl = document.getElementById("ss-footnote");
-    if (!periodEl || !quoteEl) return;
-
-    periodEl.textContent = ss.period_badge || "2026Q3 增配+3.91%";
-
-    const q = liveSocialSecurity || daily?.social_security_quote || null;
-    if (q && (q.chg_pct !== null || q.main_yi !== null)) {
-      const chg = Number(q.chg_pct ?? 0);
-      const mainYi = q.main_yi !== null && q.main_yi !== undefined ? Number(q.main_yi) : null;
-      const chgBadge = q.chg_pct !== null && q.chg_pct !== undefined
-        ? aSharePill(chg, `BK0520 ${fmtSignedPct(chg)}`)
-        : '<span class="px-2 py-0.5 rounded-md bg-[#F2F3F6] text-[#86909C] text-[11px]">BK0520 --</span>';
-      const flowTxt = mainYi !== null
-        ? `<span class="font-semibold ${aShareColor(mainYi)}">主力 ${mainYi >= 0 ? "+" : ""}${fmtNum(mainYi, 2)}亿</span>`
-        : '<span class="text-[#86909C]">主力 --</span>';
-      quoteEl.innerHTML = `${chgBadge}${flowTxt}`;
-    } else {
-      quoteEl.innerHTML = '<span class="px-2 py-0.5 rounded-md bg-[#F2F3F6] text-[#86909C] text-[11px]">BK0520 待抓</span>';
-    }
-
-    if (baseRowEl) {
-      baseRowEl.innerHTML = `
-        <span class="px-2 py-0.5 rounded-md bg-[#F0F4FF] text-[#2849C8] font-semibold whitespace-nowrap">${escapeHtml(ss.base_label || "大型银行")}</span>
-        ${ss.base_detail ? `<span class="text-[#4E5969] whitespace-nowrap">(${escapeHtml(ss.base_detail)})</span>` : ""}
-      `;
-    }
-    if (addRowEl) {
-      const list = ss.add_sectors || [];
-      addRowEl.innerHTML = list
-        .map(
-          (sec) => `<span class="px-2 py-0.5 rounded-md bg-[#F2F3F6] border border-[#C3CED7]/55 text-[#1F2329] font-medium whitespace-nowrap">${escapeHtml(sec)}</span>`
-        )
-        .join("");
-    }
-    if (endorseEl) endorseEl.textContent = ss.pool_endorse || "--";
-    if (footEl) footEl.textContent = ss.footnote || "";
   }
 
   // ==================== 模块 A：09:25 竞价与早盘作战 ====================
@@ -1563,7 +1483,6 @@
     renderLiveAnchorsCard(config, ledger);
     renderHotSectorRadar(config, ledger);
     renderSectorVanes(daily, config);
-    renderSocialSecurityCard(daily, config);
 
     const news = st.news_highlights || [];
     document.getElementById("news-list").innerHTML = news.length

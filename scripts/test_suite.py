@@ -471,7 +471,7 @@ class TestYiyaoErhao(unittest.TestCase):
     def test_absorb_packet_social_security_optional_override(self):
         ledger = copy.deepcopy(self.ledger)
         cfg = copy.deepcopy(self.config)
-        orig_ss = copy.deepcopy(cfg["social_security"])
+        orig_ss = copy.deepcopy(cfg.get("social_security"))
 
         # 1. Packet without [社保风向] must preserve existing social_security snapshot unchanged
         pkt_plain = """【09:25 反重力竞价更新包】
@@ -481,7 +481,7 @@ class TestYiyaoErhao(unittest.TestCase):
 """
         res1 = absorb_packet_text(pkt_plain, ledger, config=cfg)
         self.assertEqual(res1["updated_social_security"], {})
-        self.assertEqual(cfg["social_security"], orig_ss)
+        self.assertEqual(cfg.get("social_security"), orig_ss)
 
         # 2. Packet with [社保风向] overrides selectively
         pkt_ss = """【15:00 反重力盘后全量策略包】
