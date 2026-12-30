@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-29-v44";
+  const APP_CACHE_VERSION = "2026-12-30-v45";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2466,6 +2466,8 @@
         }
 
         const limitText = String(c.limit_range || c.price || "--").trim();
+        const weakLimitText = String(c.weak_limit_range || "").trim();
+        const weakHintText = String(c.weak_trigger_hint || "").trim();
         const gateText = String(c.gate_check || "").trim();
         let gateCls = "bg-[#F2F3F6] text-[#606E80]";
         if (/待查|待核|警示|预警/.test(gateText)) {
@@ -2474,6 +2476,15 @@
           gateCls = "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
         }
         const noteText = String(c.note || "").trim();
+        const weakBoxHtml = weakLimitText
+          ? `<div class="ambush-weak-box space-y-1">
+              <div class="flex items-start justify-between gap-1.5 flex-wrap">
+                <span class="ambush-weak-pill inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[9.5px] font-bold whitespace-nowrap shrink-0">🔴 弱市 / 冰点极值档</span>
+                ${weakHintText ? `<span class="text-[9px] text-[#606E80] leading-snug break-words">${escapeHtml(weakHintText)}</span>` : ""}
+              </div>
+              <div class="ambush-weak-price text-[13px] font-bold text-[#DC2626] leading-snug tabular-nums break-words">${escapeHtml(weakLimitText)}</div>
+            </div>`
+          : "";
 
         return `
           <div class="ambush-cand-card space-y-1.5">
@@ -2488,9 +2499,10 @@
               </div>
             </div>
             <div class="ambush-limit-box rounded-lg bg-[#EEF9F2] border border-[#176B39]/25 px-2 py-1.5 space-y-0.5">
-              <div class="text-[9.5px] font-semibold text-[#176B39]/85">限价低吸区</div>
+              <div class="text-[9.5px] font-semibold text-[#176B39]/85">🟢 常规限价低吸区</div>
               <div class="text-[12px] font-bold text-[#14532D] leading-snug tabular-nums break-words">${escapeHtml(limitText)}</div>
             </div>
+            ${weakBoxHtml}
             ${
               gateText || noteText
                 ? `<div class="space-y-1 text-[10px] leading-snug">
@@ -2529,7 +2541,7 @@
         <div class="pt-1.5 border-t border-[#C3CED7]/45 space-y-1.5 text-[10px] text-[#606E80]">
           <div class="leading-snug"><strong class="text-[#1F2329]">底层逻辑：</strong>${escapeHtml(amb.logic || "")}</div>
           <div class="space-y-1">
-            <div class="font-bold text-[#1F2329]">4 道防翻车保险栓（缺一不可）：</div>
+            <div class="font-bold text-[#1F2329]">${(amb.safeguards || []).length} 道铁尺（缺一不可）：</div>
             <ol class="list-decimal list-inside space-y-0.5 leading-snug">
               ${(amb.safeguards || [])
                 .map((s) => `<li><strong class="text-[#1D4ED8]">${escapeHtml(s.label || "")}：</strong>${escapeHtml(s.text || "")}</li>`)

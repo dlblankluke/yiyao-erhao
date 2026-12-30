@@ -921,3 +921,26 @@ h1, h2, h3 {
   max-width: 100%;
   box-sizing: border-box;
 }
+
+.ambush-weak-box {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ambush-weak-pill {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.ambush-weak-price {
+  color: #DC2626;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
