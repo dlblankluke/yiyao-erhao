@@ -14,6 +14,7 @@ DATA_DIR = SCRIPT_DIR.parent / "data"
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from absorb_packet import absorb_packet_text
+from feilong_scorer import evaluate_ambush_candidates, score_feilong_candidate
 from market_api import classify_global_sentiment, merge_eastmoney_market_flow
 from portfolio_math import (
     apply_trade,
@@ -500,6 +501,133 @@ class TestYiyaoErhao(unittest.TestCase):
         self.assertEqual(cfg["social_security"]["add_sectors"], ["创新药", "半导体", "消费龙头"])
         self.assertEqual(cfg["social_security"]["pool_endorse"], "千禾味业(604组合) · 九洲药业(108组合)")
         self.assertEqual(cfg["social_security"]["footnote"], "注：仅盘中参考 BK0520")
+
+    def test_feilong_scorer_blacklist_and_six_stocks(self):
+        # Blacklist veto
+        bl_res = score_feilong_candidate(
+            {"code": "002785", "day_ctrl": 200, "min30_ctrl": 200, "turnover": 5, "day_hot": 50, "sector_tier": "main"},
+            blacklist_codes={"002785"},
+        )
+        self.assertEqual(bl_res["score"], 0)
+        self.assertEqual(bl_res["grade"], "BLACKLIST")
+
+        # 6 real 12-30 stocks exact scores
+        s_000688 = score_feilong_candidate({
+            "code": "000688", "day_ctrl": 21.7, "min30_ctrl": 121.79, "min30_red_line": True,
+            "turnover": 3.16, "day_hot": 33.94, "sector_tier": "branch",
+            "day_red_line": True, "blast_count": 0, "seal_ratio_pct": 9.75,
+            "pe": 12.72, "is_loss": False, "has_risk_warning": True, "one_lot_cost": 1970,
+        })
+        self.assertEqual(s_000688["score"], 72)
+        self.assertEqual(s_000688["grade"], "B")
+        self.assertEqual(s_000688["breakdown"], {"ctrl": 14, "flow": 25, "sector": 12, "board": 13, "fund": 8})
+
+        s_001257 = score_feilong_candidate({
+            "code": "001257", "day_ctrl": 80.53, "min30_ctrl": 152.17, "min30_red_line": True,
+            "turnover": 16.35, "day_hot": 22.01, "sector_tier": "branch",
+            "day_red_line": True, "blast_count": 0, "seal_ratio_pct": 17.17,
+            "pe": 25.64, "is_loss": False, "has_risk_warning": False, "one_lot_cost": 1893,
+        })
+        self.assertEqual(s_001257["score"], 66)
+        self.assertEqual(s_001257["grade"], "B")
+        self.assertEqual(s_001257["breakdown"], {"ctrl": 20, "flow": 9, "sector": 12, "board": 15, "fund": 10})
+
+        s_603876 = score_feilong_candidate({
+            "code": "603876", "day_ctrl": 0.0, "min30_ctrl": 102.37, "min30_red_line": True,
+            "turnover": 4.93, "day_hot": -7.0, "sector_tier": "main",
+            "day_green_pierce": True, "blast_count": 1, "seal_ratio_pct": 12.0,
+            "pe": 12.05, "is_loss": False, "has_risk_warning": True, "one_lot_cost": 1227,
+        })
+        self.assertEqual(s_603876["score"], 59)
+        self.assertEqual(s_603876["grade"], "C")
+
+        s_002812 = score_feilong_candidate({
+            "code": "002812", "day_ctrl": 0.0, "min30_ctrl": 78.18, "min30_red_line": True,
+            "turnover": 4.66, "day_hot": -0.75, "sector_tier": "main",
+            "day_green_pierce": True, "blast_count": 0, "seal_ratio_pct": 0.88,
+            "pe": 17.75, "is_loss": False, "has_risk_warning": False, "one_lot_cost": 4329,
+        })
+        self.assertEqual(s_002812["score"], 51)
+        self.assertIn("one_lot_cost>3500", s_002812["caps_applied"])
+
+        s_000151 = score_feilong_candidate({
+            "code": "000151", "day_ctrl": 0.0, "min30_ctrl": 91.88, "min30_red_line": True,
+            "turnover": 9.43, "day_hot": -10.3, "sector_tier": "branch",
+            "day_green_pierce": True, "blast_count": 7, "seal_ratio_pct": 1.0,
+            "pe": 963.56, "is_loss": False, "has_risk_warning": False, "one_lot_cost": 913,
+        })
+        self.assertEqual(s_000151["score"], 43)
+
+        s_002105 = score_feilong_candidate({
+            "code": "002105", "day_ctrl": 26.39, "min30_ctrl": 98.20, "min30_red_line": True,
+            "turnover": 6.47, "day_hot": -8.36, "sector_tier": "circuit_breaker",
+            "day_green_pierce": True, "blast_count": 0, "seal_ratio_pct": 10.0,
+            "is_loss": True, "float_mv_yi": 18.41, "has_risk_warning": False, "one_lot_cost": 505,
+        })
+        self.assertEqual(s_002105["score"], 43)
+        self.assertIn("sector_circuit_breaker", s_002105["caps_applied"])
+        self.assertIn("loss_microcap<25yi", s_002105["caps_applied"])
+
+    def test_feilong_scorer_hard_caps_and_a_grade(self):
+        # A-grade clean pass (>=80)
+        a_res = score_feilong_candidate({
+            "code": "600001", "day_ctrl": 160, "min30_ctrl": 150, "min30_red_line": True,
+            "turnover": 6.0, "day_hot": 45.0, "sector_tier": "main",
+            "day_red_line": True, "blast_count": 0, "seal_ratio_pct": 12.0,
+            "pe": 20.0, "is_loss": False, "has_risk_warning": False, "one_lot_cost": 2000,
+        })
+        self.assertEqual(a_res["score"], 100)
+        self.assertEqual(a_res["grade"], "A")
+        self.assertEqual(a_res["caps_applied"], [])
+
+        # Cap 74 when day_ctrl < 100 despite high raw score
+        c74 = score_feilong_candidate({
+            "code": "600002", "day_ctrl": 90, "min30_ctrl": 150, "min30_red_line": True,
+            "turnover": 6.0, "day_hot": 45.0, "sector_tier": "main",
+            "day_red_line": True, "blast_count": 0, "seal_ratio_pct": 12.0,
+            "pe": 20.0, "is_loss": False, "has_risk_warning": False, "one_lot_cost": 2000,
+        })
+        self.assertGreater(c74["raw_score"], 74)
+        self.assertEqual(c74["score"], 74)
+
+        # Cap 60 when one_lot_cost > 3500
+        c60 = score_feilong_candidate({
+            "code": "600003", "day_ctrl": 160, "min30_ctrl": 150, "min30_red_line": True,
+            "turnover": 6.0, "day_hot": 45.0, "sector_tier": "main",
+            "day_red_line": True, "blast_count": 0, "seal_ratio_pct": 12.0,
+            "pe": 20.0, "is_loss": False, "has_risk_warning": False, "one_lot_cost": 4000,
+        })
+        self.assertEqual(c60["score"], 60)
+
+        # Cap 55 when sector circuit breaker
+        c55 = score_feilong_candidate({
+            "code": "600004", "day_ctrl": 160, "min30_ctrl": 150, "min30_red_line": True,
+            "turnover": 6.0, "day_hot": 45.0, "sector_score": 40,
+            "day_red_line": True, "blast_count": 0, "seal_ratio_pct": 12.0,
+            "pe": 20.0, "is_loss": False, "has_risk_warning": False, "one_lot_cost": 2000,
+        })
+        self.assertEqual(c55["score"], 55)
+
+        # Cap 50 when loss + float_mv_yi < 25
+        c50 = score_feilong_candidate({
+            "code": "600005", "day_ctrl": 160, "min30_ctrl": 150, "min30_red_line": True,
+            "turnover": 6.0, "day_hot": 45.0, "sector_tier": "main",
+            "day_red_line": True, "blast_count": 0, "seal_ratio_pct": 12.0,
+            "is_loss": True, "float_mv_yi": 20.0, "has_risk_warning": False, "one_lot_cost": 1000,
+        })
+        self.assertEqual(c50["score"], 50)
+
+    def test_evaluate_ambush_candidates_and_blacklist_gate(self):
+        cfg = copy.deepcopy(self.config)
+        res = evaluate_ambush_candidates(cfg, data_dir=DATA_DIR, strict_blacklist=True)
+        self.assertEqual([r["code"] for r in res], ["000688", "001257"])
+        self.assertEqual([r["score"] for r in res], [72, 66])
+
+        # Injecting blacklisted 002785 must raise AssertionError
+        cfg_bad = copy.deepcopy(self.config)
+        cfg_bad["overnight_ambush_rules"]["candidates"].append({"code": "002785", "name": "万里石"})
+        with self.assertRaises(AssertionError):
+            evaluate_ambush_candidates(cfg_bad, data_dir=DATA_DIR, strict_blacklist=True)
 
 
 if __name__ == "__main__":

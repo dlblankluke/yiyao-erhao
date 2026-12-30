@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-30-v46";
+  const APP_CACHE_VERSION = "2026-12-31-v47";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2365,31 +2365,54 @@
           return `<div class="ambush-cand-card text-[11px] text-[#181D25] leading-snug break-words">${escapeHtml(c)}</div>`;
         }
         if (!c || typeof c !== "object") return "";
-        const statusStr = String(c.status || "").trim();
+        const statusStr = String(c.grade || c.status || "").trim();
         let statusCls = "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
         if (statusStr.includes("🟢")) {
           statusCls = "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
         } else if (statusStr.includes("🟡")) {
           statusCls = "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/60";
-        } else if (statusStr.includes("🔴")) {
+        } else if (statusStr.includes("🔴") || statusStr.includes("🚫")) {
           statusCls = "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/35";
         }
 
-        const hasScore = c.score !== undefined && c.score !== null && c.score !== "" && Number.isFinite(Number(c.score));
-        let scorePillHtml = "";
+        const rawScore = c.feilong_score !== undefined && c.feilong_score !== null && c.feilong_score !== "" ? c.feilong_score : c.score;
+        const hasScore = rawScore !== undefined && rawScore !== null && rawScore !== "" && Number.isFinite(Number(rawScore));
+        let scoreBadgeHtml = "";
         if (hasScore) {
-          const scoreNum = Number(c.score);
+          const scoreNum = Number(rawScore);
           const scoreDigits = Number.isInteger(scoreNum) ? String(scoreNum) : scoreNum.toFixed(1).replace(/\.0$/, "");
-          const scoreLabel = /候补|板块分待核/.test(statusStr) ? `个股${scoreDigits}分` : `${scoreDigits}分`;
-          scorePillHtml = `<span class="px-1.5 py-0.5 rounded-full bg-[#181D25] text-white text-[9.5px] font-bold tabular-nums whitespace-nowrap shrink-0">${escapeHtml(scoreLabel)}</span>`;
+          const isBl = String(c.grade || "").toUpperCase() === "BLACKLIST";
+          const scoreCls = isBl || scoreNum < 65
+            ? "bg-[#FFF5F6] text-[#D92D3E] border border-[#FF6572]/45"
+            : scoreNum >= 80
+            ? "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/35"
+            : "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/70";
+          scoreBadgeHtml = `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold tabular-nums whitespace-nowrap shrink-0 ${scoreCls}">${escapeHtml(`${scoreDigits}分`)}</span>`;
         }
+
+        const bd = c.score_breakdown && typeof c.score_breakdown === "object" ? c.score_breakdown : null;
+        const scoreNoteText = String(c.score_note || "").trim();
+        const breakdownHtml = bd
+          ? `<div class="space-y-1">
+              <div class="grid grid-cols-5 gap-1 text-center text-[9px] tabular-nums">
+                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">控盘</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.ctrl ?? 0)}/30</div></div>
+                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">换手</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.flow ?? 0)}/25</div></div>
+                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">主线</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.sector ?? 0)}/20</div></div>
+                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">封板</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.board ?? 0)}/15</div></div>
+                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">基本</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.fund ?? 0)}/10</div></div>
+              </div>
+              ${scoreNoteText ? `<div class="text-[9.5px] text-[#9A5B00] leading-snug break-words">${escapeHtml(scoreNoteText)}</div>` : ""}
+            </div>`
+          : scoreNoteText
+          ? `<div class="text-[9.5px] text-[#9A5B00] leading-snug break-words">${escapeHtml(scoreNoteText)}</div>`
+          : "";
 
         const limitText = String(c.limit_range || c.price || "--").trim();
         const weakLimitText = String(c.weak_limit_range || "").trim();
         const weakHintText = String(c.weak_trigger_hint || "").trim();
         const gateText = String(c.gate_check || "").trim();
         let gateCls = "bg-[#F2F3F6] text-[#606E80]";
-        if (/待查|待核|警示|预警/.test(gateText)) {
+        if (/待查|待核|警示|预警|质押|担保/.test(gateText)) {
           gateCls = "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/50";
         } else if (/通过|无预警|安全/.test(gateText)) {
           gateCls = "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";
@@ -2408,15 +2431,16 @@
         return `
           <div class="ambush-cand-card space-y-1.5">
             <div class="flex items-start justify-between gap-1.5 flex-wrap">
-              <div class="inline-flex items-baseline gap-1.5 min-w-0">
+              <div class="inline-flex items-center gap-1.5 min-w-0 flex-wrap">
                 <span class="text-[12px] font-bold text-[#181D25]">${escapeHtml(c.name || "--")}</span>
                 ${c.code ? `<span class="text-[10px] font-mono text-[#606E80] tabular-nums">${escapeHtml(c.code)}</span>` : ""}
+                ${scoreBadgeHtml}
               </div>
               <div class="flex items-center gap-1 flex-wrap justify-end min-w-0">
-                ${scorePillHtml}
                 ${statusStr ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold break-words ${statusCls}">${escapeHtml(statusStr)}</span>` : ""}
               </div>
             </div>
+            ${breakdownHtml}
             <div class="ambush-limit-box rounded-lg bg-[#EEF9F2] border border-[#176B39]/25 px-2 py-1.5 space-y-0.5">
               <div class="text-[9.5px] font-semibold text-[#176B39]/85">🟢 常规限价低吸区</div>
               <div class="text-[12px] font-bold text-[#14532D] leading-snug tabular-nums break-words">${escapeHtml(limitText)}</div>
@@ -2456,6 +2480,7 @@
             ${prepSubtitle}
           </div>
           ${candidates.length ? `<div class="ambush-candidates-grid grid grid-cols-1 sm:grid-cols-2 gap-2">${candidateCardsHtml}</div>` : ""}
+          ${amb.eliminated_scores_memo ? `<div class="text-[10px] text-[#606E80] bg-white/80 rounded-lg border border-[#C3CED7]/55 px-2 py-1 leading-snug break-words">${escapeHtml(amb.eliminated_scores_memo)}</div>` : ""}
         </div>
         <div class="pt-1.5 border-t border-[#C3CED7]/45 space-y-1.5 text-[10px] text-[#606E80]">
           <div class="leading-snug"><strong class="text-[#1F2329]">底层逻辑：</strong>${escapeHtml(amb.logic || "")}</div>
