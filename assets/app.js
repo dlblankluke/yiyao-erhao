@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-31-v50";
+  const APP_CACHE_VERSION = "2027-01-01-v51";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -1126,7 +1126,7 @@
     renderTabA(daily, ledger, config, sent);
     renderTabB(snap, ledger, navHistory, daily, config);
     renderTabC(snap, ledger, daily, config);
-    renderTabD(navHistory, ledger);
+    renderTabD(navHistory, ledger, config);
   }
 
   function compactCoreStatusBadge(code, r, a, dir, isHeld, meta, todayDate, stratDate) {
@@ -1803,28 +1803,108 @@
     }
     box.classList.remove("hidden");
     const statusText = la.status_badge || ledger?.daily_strategy_phase || "";
+    const scheduleBar =
+      la.next_trading_day || la.review_class_reminder
+        ? `<div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+            ${la.next_trading_day ? `<span class="px-2 py-0.5 rounded-full bg-[#181D25] text-white font-bold tabular-nums">下个交易日：${escapeHtml(la.next_trading_day)}</span>` : ""}
+            ${la.review_class_reminder ? `<span class="px-2 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] font-semibold">${escapeHtml(la.review_class_reminder)}</span>` : ""}
+          </div>`
+        : "";
     const briefs = (la.morning_brief || [])
       .map((line) => `<div class="leading-snug text-[#334155]">• ${escapeHtml(line)}</div>`)
       .join("");
+    const coreAnchors = Array.isArray(la.core_anchors) && la.core_anchors.length
+      ? `<div class="space-y-1">
+          <div class="text-[10px] font-bold text-[#606E80]">核心情绪与主线锚（单笔 ≤3,500 元 · 只做 00/60 主板）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${la.core_anchors
+              .map((a) => {
+                const tone = a.tone || "neutral";
+                const cardTone =
+                  tone === "danger"
+                    ? "bg-[#FFF5F6] border-[#FF6572]/50"
+                    : tone === "positive"
+                    ? "bg-[#EEF9F2]/75 border-[#176B39]/30"
+                    : tone === "warning"
+                    ? "bg-[#FFFBEB]/85 border-[#FFC955]/65"
+                    : "bg-white border-[#C3CED7]/55";
+                const pillCls = toneBadgeClass(tone);
+                return `
+                  <div class="rounded-lg border px-2.5 py-1.5 text-[10px] space-y-0.5 ${cardTone}">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                      <span class="font-bold text-[#181D25] text-[11px]">${escapeHtml(a.name)}${a.code ? ` <span class="font-mono font-normal text-[#606E80] text-[10px]">${escapeHtml(a.code)}</span>` : ""}</span>
+                      ${a.tag ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap ${pillCls}">${escapeHtml(a.tag)}</span>` : ""}
+                    </div>
+                    <div class="text-[#334155] leading-snug">${escapeHtml(a.detail)}</div>
+                  </div>`;
+              })
+              .join("")}
+          </div>
+        </div>`
+      : "";
     const vanes = (la.three_vanes || [])
       .map((v) => `<div class="rounded-lg bg-white border border-[#C3CED7]/55 px-2 py-1 text-[10px] text-[#1F2329] leading-snug">${escapeHtml(v)}</div>`)
       .join("");
-    const tracks = (la.cross_year_tracks || [])
-      .map(
-        (t) =>
-          `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#C3CED7]/65 text-[10px] text-[#1F2329]"><strong class="text-[#2849C8]">${escapeHtml(t.name)}</strong><span class="text-[#606E80]">${escapeHtml(t.note)}</span></span>`
-      )
-      .join("");
+    const cyt = config?.cross_year_themes;
+    const crossYearHtml = cyt && Array.isArray(cyt.themes) && cyt.themes.length
+      ? `<div class="rounded-xl bg-white border border-[#C3CED7]/65 p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="text-[11px] font-bold text-[#181D25]">${escapeHtml(cyt.title || "🧭 跨年四方向对比与作业定调")}</div>
+            ${cyt.updated_at ? `<span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[9px] font-semibold">${escapeHtml(cyt.updated_at)}</span>` : ""}
+          </div>
+          ${cyt.homework_conclusion ? `<div class="rounded-lg bg-[#F0F4FF] border border-[#C2D0FF] px-2.5 py-1.5 text-[10.5px] text-[#192D85] leading-snug"><strong class="font-bold">作业定调：</strong>${escapeHtml(cyt.homework_conclusion)}</div>` : ""}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${cyt.themes
+              .map((th) => {
+                const isPrimary = th.rank === 1;
+                const isSecondary = th.rank === 2;
+                const borderCls = isPrimary
+                  ? "bg-[#EEF9F2]/65 border-[#176B39]/40"
+                  : isSecondary
+                  ? "bg-[#F0F4FF]/55 border-[#C2D0FF]"
+                  : "bg-[#F8FAFC] border-[#C3CED7]/55";
+                const rankCls = isPrimary
+                  ? "bg-[#176B39] text-white"
+                  : isSecondary
+                  ? "bg-[#2849C8] text-white"
+                  : "bg-[#F2F3F6] text-[#606E80] border border-[#C3CED7]/60";
+                return `
+                  <div class="rounded-lg border p-2 text-[10px] space-y-1 ${borderCls}">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="font-bold text-[#181D25] text-[11px]">${escapeHtml(th.name)} <span class="font-normal text-[#606E80] text-[10px]">${escapeHtml(th.lecture_date || "")}</span></span>
+                      <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap ${rankCls}">${escapeHtml(th.priority_verdict || "")}</span>
+                    </div>
+                    <div class="text-[#334155] leading-snug"><strong class="text-[#606E80]">核心逻辑：</strong>${escapeHtml(th.core_logic || "")}</div>
+                    <div class="text-[#334155] leading-snug"><strong class="text-[#606E80]">资金/催化：</strong>${escapeHtml(th.capital_catalysts || "")}</div>
+                    <div class="text-[#4E5969] leading-snug"><strong class="text-[#606E80]">节奏/风控：</strong>${escapeHtml(th.risk_or_cadence || "")}</div>
+                  </div>`;
+              })
+              .join("")}
+          </div>
+          ${cyt.dual_track_discipline ? `<div class="rounded-lg bg-[#FFFBEB] border border-[#FFC955]/60 px-2.5 py-1 text-[10px] text-[#9A5B00] leading-snug"><strong>双轨纪律：</strong>${escapeHtml(cyt.dual_track_discipline)}</div>` : ""}
+        </div>`
+      : "";
+    const tracks = !crossYearHtml
+      ? (la.cross_year_tracks || [])
+          .map(
+            (t) =>
+              `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#C3CED7]/65 text-[10px] text-[#1F2329]"><strong class="text-[#2849C8]">${escapeHtml(t.name)}</strong><span class="text-[#606E80]">${escapeHtml(t.note)}</span></span>`
+          )
+          .join("")
+      : "";
 
     box.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-1.5">
         <h2 class="text-sm font-bold text-[#1F2329]">${escapeHtml(la.title || "📌 盘中盯盘锚")}</h2>
         ${statusText ? `<span class="badge-pill bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/30 text-[10px] font-bold">${escapeHtml(statusText)}</span>` : ""}
       </div>
+      ${scheduleBar}
       ${briefs ? `<div class="rounded-xl bg-[#F8FAFC] border border-[#C3CED7]/55 px-2.5 py-2 space-y-1 text-[11px]">${briefs}</div>` : ""}
+      ${coreAnchors}
       ${la.market_tone ? `<div class="rounded-lg bg-[#FFFBEB] border border-[#FFC955]/60 px-2.5 py-1.5 text-[11px] text-[#9A5B00] leading-snug"><strong class="font-bold">市场定调：</strong>${escapeHtml(la.market_tone)}</div>` : ""}
-      ${vanes ? `<div class="space-y-1"><div class="text-[10px] font-bold text-[#606E80]">三大情绪风向标</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">${vanes}</div></div>` : ""}
+      ${vanes ? `<div class="space-y-1"><div class="text-[10px] font-bold text-[#606E80]">节后核心观察锚</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${vanes}</div></div>` : ""}
       ${la.fade_warning ? `<div class="rounded-lg bg-[#FFF5F6] border border-[#FF6572]/40 px-2.5 py-1.5 text-[10px] font-semibold text-[#D92D3E] leading-snug">${escapeHtml(la.fade_warning)}</div>` : ""}
+      ${crossYearHtml}
       ${tracks ? `<div class="flex flex-wrap items-center gap-1.5 text-[10px]"><span class="text-[#86909C] font-semibold">跨年四方向：</span>${tracks}</div>` : ""}`;
   }
 
@@ -3174,7 +3254,63 @@
   }
 
   // ==================== 模块 D：净值追踪与实盘 vs 严纪对比 ====================
-  function renderTabD(navHistory, ledger) {
+  function renderAccumulationPlaybookCard(containerId, config, keyPrefix) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const rule = config?.accumulation_playbook_rules;
+    if (!rule) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const btnId = `${keyPrefix}-toggle-btn`;
+    const bodyId = `${keyPrefix}-body`;
+    const chevId = `${keyPrefix}-chev`;
+    const existingBody = document.getElementById(bodyId);
+    const isOpen = existingBody ? !existingBody.classList.contains("hidden") : true;
+    const methodsHtml = (rule.methods || [])
+      .map((m) => {
+        const pillCls = toneBadgeClass(m.tone || "neutral");
+        return `
+          <div class="rounded-xl bg-white border border-[#C3CED7]/60 px-3 py-2 space-y-1 text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <strong class="text-[#181D25] text-[12px]">${escapeHtml(m.name)}</strong>
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap ${pillCls}">${escapeHtml(m.cycle || "")}</span>
+            </div>
+            <div class="text-[#334155] leading-snug">${escapeHtml(m.pattern || "")}</div>
+            ${m.entry_trigger ? `<div class="text-[10.5px] text-[#176B39] font-medium leading-snug"><strong>介入点：</strong>${escapeHtml(m.entry_trigger)}</div>` : ""}
+            ${m.example ? `<div class="text-[10px] text-[#606E80] leading-snug"><strong>范本/要点：</strong>${escapeHtml(m.example)}</div>` : ""}
+          </div>`;
+      })
+      .join("");
+    const ironHtml = (rule.invalidation_rules || [])
+      .map((r) => `<li><strong>${escapeHtml(r.label)}：</strong>${escapeHtml(r.text)}</li>`)
+      .join("");
+
+    box.innerHTML = `
+      <button id="${btnId}" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/50 transition">
+        <div class="inline-flex items-center gap-1.5 min-w-0">
+          <span class="text-xs sm:text-sm font-bold text-[#181D25] truncate">${escapeHtml(rule.title || "📚 主力建仓三手法与回马枪规则卡")}</span>
+          ${rule.badge ? `<span class="px-1.5 py-0.5 rounded-full bg-[#F0F4FF] text-[#2849C8] border border-[#C2D0FF] text-[9px] font-semibold shrink-0 whitespace-nowrap">${escapeHtml(rule.badge)}</span>` : ""}
+        </div>
+        <span id="${chevId}" class="text-[11px] font-semibold text-[#3765F6] shrink-0 whitespace-nowrap">${isOpen ? "收起 ▴" : "展开 ▾"}</span>
+      </button>
+      <div id="${bodyId}" class="${isOpen ? "" : "hidden"} border-t border-[#C3CED7]/55 p-3 space-y-2">
+        ${rule.subtitle ? `<div class="text-[10.5px] text-[#606E80] leading-snug">${escapeHtml(rule.subtitle)}</div>` : ""}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">${methodsHtml}</div>
+        ${ironHtml ? `<div class="rounded-xl bg-[#FFF5F6] border border-[#FF6572]/45 px-3 py-2 space-y-1 text-[10.5px] text-[#9F1239]"><div class="font-bold text-[#D92D3E]">🚫 失效铁律 &amp; 1 月排雷红线</div><ul class="list-disc list-inside space-y-0.5 leading-snug">${ironHtml}</ul></div>` : ""}
+      </div>`;
+
+    document.getElementById(btnId)?.addEventListener("click", () => {
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById(chevId);
+      if (!body) return;
+      const isHidden = body.classList.toggle("hidden");
+      if (chev) chev.textContent = isHidden ? "展开 ▾" : "收起 ▴";
+    });
+  }
+
+  function renderTabD(navHistory, ledger, config) {
     const m = navHistory.summary_metrics || {};
 
     const cumRetEl = document.getElementById("kpi-cum-ret");
@@ -3359,6 +3495,8 @@
     const ref = ledger.reference_sample || {};
     document.getElementById("sample-title").textContent = `历史存档：${ref.title || "12-11 实战样本复盘"}`;
     document.getElementById("sample-list").innerHTML = (ref.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("");
+
+    renderAccumulationPlaybookCard("d-accumulation-rules-card", config, "d-accum");
   }
 
   function renderNavChart(records) {
