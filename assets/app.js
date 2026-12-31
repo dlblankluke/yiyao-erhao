@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-31-v49";
+  const APP_CACHE_VERSION = "2026-12-31-v50";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2515,7 +2515,7 @@
     const list = config?.watchlist_rules?.excluded_examples || [];
     const blacklisted = list.filter((e) => e.blacklisted);
     const downgradedList = Array.isArray(downgraded) ? downgraded : [];
-    const others = list.filter((e) => !e.blacklisted).slice(0, 4);
+    const others = list.filter((e) => !e.blacklisted).slice(0, 8);
     if (!blacklisted.length && !downgradedList.length && !others.length) {
       box.classList.add("hidden");
       return;
