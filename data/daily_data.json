@@ -1,7 +1,7 @@
 {
   "updated_at": "2026-12-31 15:05:09",
   "trading_date": "2026-12-31",
-  "session_phase": "收盘已结算",
+  "session_phase": "已收盘",
   "is_trading_day": true,
   "global": {
     "items": {
@@ -103,65 +103,34 @@
     "is_bk0727": true
   },
   "portfolio": {
-    "cash": 20209.82,
-    "market_value": 10571.0,
-    "total_assets": 30780.82,
-    "position_ratio_pct": 34.34,
-    "cash_ratio_pct": 65.66,
+    "cash": 30660.58,
+    "market_value": 0.0,
+    "total_assets": 30660.58,
+    "position_ratio_pct": 0.0,
+    "cash_ratio_pct": 100.0,
     "max_position_pct": 70.0,
     "warn_position_pct": 65.0,
     "is_over_warn": false,
     "is_over_limit": false,
-    "max_mv_allowed": 21546.57,
-    "remaining_budget_50pct": 10975.57,
+    "max_mv_allowed": 21462.41,
+    "remaining_budget_50pct": 21462.41,
     "over_limit_rmb": 0.0,
-    "safe_buy_budget": 10975.57,
+    "safe_buy_budget": 21462.41,
     "buckets": {
       "pharma_mv": 0.0,
-      "short_mv": 10571.0,
+      "short_mv": 0.0,
       "dividend_mv": 0.0,
       "consumer_mv": 0.0,
-      "cash": 20209.82,
+      "cash": 0.0,
       "pharma_pct": 0.0,
-      "short_pct": 34.34,
+      "short_pct": 0.0,
       "dividend_pct": 0.0,
       "consumer_pct": 0.0,
-      "cash_pct": 65.66
+      "cash_pct": 0.0
     },
-    "holdings": [
-      {
-        "code": "002104",
-        "name": "恒宝股份",
-        "role": "tactical_short",
-        "total_shares": 500,
-        "sellable_shares": 500,
-        "bought_today_shares": 0,
-        "avg_cost": 12.394,
-        "price": 12.25,
-        "chg_pct": 4.79,
-        "market_value": 6125.0,
-        "unrealized_pnl": -72.0,
-        "unrealized_pct": -1.16,
-        "realized_t_pnl": 0.0,
-        "realized_swing_pnl": 0.0
-      },
-      {
-        "code": "002553",
-        "name": "南方精工",
-        "role": "tactical_short",
-        "total_shares": 300,
-        "sellable_shares": 300,
-        "bought_today_shares": 0,
-        "avg_cost": 15.567,
-        "price": 14.82,
-        "chg_pct": 0.34,
-        "market_value": 4446.0,
-        "unrealized_pnl": -224.1,
-        "unrealized_pct": -4.8,
-        "realized_t_pnl": 0.0,
-        "realized_swing_pnl": 0.0
-      }
-    ]
+    "holdings": [],
+    "available_cash": 30659.58,
+    "withdrawable_cash": 20209.82
   },
   "monitoring_matrix": [
     {
@@ -2807,50 +2776,7 @@
       }
     ]
   },
-  "holding_strategies": {
-    "002104": {
-      "strategy_date": "2026-12-31",
-      "stance": "🔴 违纪补仓·反抽果断瘦身",
-      "stance_tone": "danger",
-      "intraday_snapshot": "12-30收盘：11.69 (-8.53%)｜500股(占19.17%)｜成本12.394｜今日-344.00(-5.56%)｜换手30.05%/22.84亿",
-      "cycle_summary": "12-30破12.22未止损且于11.75左侧违纪补200股；12-31全500股解锁，严禁再补与短线改中长线。",
-      "buy_t_low": 0,
-      "buy_t_high": 0,
-      "buy_label": "严禁再补",
-      "buy_t_cond": "连续天量退潮且30分绿线压制，严禁左侧再摊平",
-      "buy_short": "严禁再补",
-      "sell_t_low": 12.0,
-      "sell_t_high": 12.48,
-      "sell_label": "反抽减清",
-      "sell_t_cond": "12-31 全500股解锁，反抽 12.00–12.48 减至少300股或全清；破 11.50 减半、破 11.00 全清止损",
-      "sell_short": "12.00–12.48减清 / 破11.50减半",
-      "t_opportunity": "反抽减/清·严禁再补",
-      "key_levels": "防守11.50 / 止损11.00 / 反抽压12.00–12.48",
-      "key_primary": "破11.50减半/11.00清",
-      "key_secondary": "反抽12.00–12.48"
-    },
-    "002553": {
-      "strategy_date": "2026-12-31",
-      "stance": "🔴 跌停封成比2.6%·撬板减清",
-      "stance_tone": "danger",
-      "intraday_snapshot": "12-30收盘：14.77 (-9.99%跌停)｜300股(占14.53%)｜成本15.567｜今日-239.00(-5.12%)｜封单1860万(2.6%)",
-      "cycle_summary": "12-30漏看弱市15.09且超仓买300股@15.55遇汽配机械10股跌停潮；开板4次/14:32末封，封成比仅2.6%大概率给流动性。",
-      "buy_t_low": 0,
-      "buy_t_high": 0,
-      "buy_label": "严禁补仓",
-      "buy_t_cond": "跌停潮+机械熔断35分，严禁接飞刀补仓",
-      "buy_short": "严禁补仓",
-      "sell_t_low": 15.1,
-      "sell_t_high": 15.41,
-      "sell_label": "反抽减清",
-      "sell_t_cond": "12-31 全300股解锁，反抽 15.10–15.41 减/清；有效破 14.55 / 14.28 果断止损不恋战",
-      "sell_short": "15.10–15.41减清 / 破14.55止损",
-      "t_opportunity": "反抽减清·破14.55止损",
-      "key_levels": "日红14.55 / 止损14.28 / 30分压15.41",
-      "key_primary": "破14.55/14.28止损",
-      "key_secondary": "反抽15.10–15.41"
-    }
-  },
+  "holding_strategies": {},
   "watchlist": [
     {
       "code": "601328",
@@ -2870,7 +2796,7 @@
       "plan_label": "300股 (≈2,700元 · 合规)",
       "est_amt": 2700,
       "budget_green": true,
-      "budget_note": "总仓 33.71% · 现金充裕，单笔合规",
+      "budget_note": "空仓 0.0% · 现金充裕，单笔合规",
       "trigger_short": "防御首选：低换手0.78%+PE8.19+双高控盘；30分飞龙90.82偏热勿追高，仅等回踩8.96–9.02轻仓挂300股(≈2,700元)(叠加银行指数4141附近MACD顶背离，严禁追高，只等银行回调消化后踩8.96–9.02接300股，不给则现金过节)",
       "strategy_note": "正式重点池防御首选(独立防御豁免)：低换手0.78%+PE8.19+日控盘241/30分351双高控盘；因30分飞龙90.82偏热严禁追高，仅等回踩8.96–9.02轻仓挂300股(≈2,700元)。",
       "intraday_note": "12-30收盘：9.18(+2.68%)｜开8.99/高9.24/低8.96/额18.66亿/PE8.19｜30分红线9.02偏热，等回踩再低吸。"
@@ -2892,7 +2818,7 @@
       "plan_label": "400股 (约3,168元 · 合规)",
       "est_amt": 3168,
       "budget_green": true,
-      "budget_note": "总仓 33.71% · 现金充裕，单笔合规",
+      "budget_note": "空仓 0.0% · 现金充裕，单笔合规",
       "trigger_short": "收8.04(+0.63%)逆多元金融(-0.26%)收红，控盘329.44/游资+22.19续增；贴8.05禁追线，看回踩7.90–7.95低吸",
       "strategy_note": "正式重点池第1顺位(综合76.0 · 独立防御豁免)：享多元金融2板浙江东方(09:30封单2.12亿/封成比43%)情绪托底，红线7.90/控盘332.30，回踩7.90–7.95关注",
       "intraday_note": "12-29收盘：8.04 (+0.63%)，逆多元金融(-0.26%)收红，控盘329.44/游资+22.19续增、飞龙73.80/75.22逼近金叉；贴8.05禁追线，明日看回踩7.90–7.95低吸。"

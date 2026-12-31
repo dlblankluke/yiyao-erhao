@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-31-v48";
+  const APP_CACHE_VERSION = "2026-12-31-v49";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2701,9 +2701,11 @@
         const lq = quotesMap?.[w.code];
         const mr = matrixMap?.[w.code] || {};
         const price = Number(lq?.price || mr.price || 0);
+        const buyLow = Number(w.buy_low || 0);
         const buyHigh = Number(w.buy_high || 0);
         const devPct = buyHigh > 0 && price > 0 ? Math.round(((price - buyHigh) / buyHigh) * 10000) / 100 : null;
-        const inZone = devPct !== null && devPct <= 0;
+        const belowZone = buyLow > 0 && price > 0 && price < buyLow;
+        const inZone = devPct !== null && devPct <= 0 && !belowZone;
         const shortTag = compactWatchShortTag(w, meta);
         const isPreferred = `${shortTag} ${w.role_tag || ""}`.includes("首选");
         const dual = config ? computeWatchlistDualScore(w, config, radarMap || getRadarScoreMap(config)) : null;
@@ -2769,7 +2771,8 @@
       const buyLow = Number(w.buy_low || 0);
       const buyHigh = Number(w.buy_high || 0);
       const devPct = buyHigh > 0 && price > 0 ? Math.round(((price - buyHigh) / buyHigh) * 10000) / 100 : null;
-      const inZone = devPct !== null && devPct <= 0;
+      const belowZone = buyLow > 0 && price > 0 && price < buyLow;
+      const inZone = devPct !== null && devPct <= 0 && !belowZone;
       const planShares = Number(w.plan_shares || 0);
       const estPx = price > 0 && price <= buyHigh ? price : buyHigh;
       const estAmt = w.est_amt ? Number(w.est_amt) : Math.round(planShares * estPx);
@@ -2783,6 +2786,8 @@
       const devPill =
         devPct === null
           ? '<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#86909C] text-[10px]">--</span>'
+          : belowZone
+          ? '<span class="px-1.5 py-0.5 rounded-full bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/70 text-[10px] font-bold">⚠️跌穿待企稳</span>'
           : inZone
           ? '<span class="px-1.5 py-0.5 rounded-full bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25 text-[10px] font-bold">⚡进伏击区</span>'
           : `<span class="px-1.5 py-0.5 rounded-full bg-[#F2F3F6] text-[#606E80] text-[10px] font-semibold tabular-nums">高${devPct.toFixed(1)}%</span>`;
