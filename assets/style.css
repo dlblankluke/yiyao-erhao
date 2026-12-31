@@ -944,3 +944,49 @@ h1, h2, h3 {
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
 }
+
+/* 飞龙 2.0 候选卡片 5 维得分条：强制单行 5 列紧凑横排（移动端严禁折行） */
+.ambush-score-bar {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ambush-score-cell {
+  padding: 6px 2px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid rgba(195, 206, 215, 0.55);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.ambush-score-label {
+  font-size: 11px;
+  color: #86909C;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ambush-score-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: #181D25;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* 移动端底部 iOS Safari 悬浮栏安全留白 */
+.tab-panel {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2026-12-31-v47";
+  const APP_CACHE_VERSION = "2026-12-31-v48";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2394,17 +2394,17 @@
         const scoreNoteText = String(c.score_note || "").trim();
         const breakdownHtml = bd
           ? `<div class="space-y-1">
-              <div class="grid grid-cols-5 gap-1 text-center text-[9px] tabular-nums">
-                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">控盘</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.ctrl ?? 0)}/30</div></div>
-                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">换手</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.flow ?? 0)}/25</div></div>
-                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">主线</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.sector ?? 0)}/20</div></div>
-                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">封板</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.board ?? 0)}/15</div></div>
-                <div class="rounded bg-[#F8FAFC] border border-[#C3CED7]/50 px-0.5 py-0.5 text-[#4E5969]"><div class="text-[#86909C]">基本</div><div class="font-bold text-[#181D25]">${escapeHtml(bd.fund ?? 0)}/10</div></div>
+              <div class="ambush-score-bar" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;">
+                <div class="ambush-score-cell"><div class="ambush-score-label">控盘</div><div class="ambush-score-val">${escapeHtml(bd.ctrl ?? 0)}/30</div></div>
+                <div class="ambush-score-cell"><div class="ambush-score-label">换手</div><div class="ambush-score-val">${escapeHtml(bd.flow ?? 0)}/25</div></div>
+                <div class="ambush-score-cell"><div class="ambush-score-label">主线</div><div class="ambush-score-val">${escapeHtml(bd.sector ?? 0)}/20</div></div>
+                <div class="ambush-score-cell"><div class="ambush-score-label">封板</div><div class="ambush-score-val">${escapeHtml(bd.board ?? 0)}/15</div></div>
+                <div class="ambush-score-cell"><div class="ambush-score-label">基本</div><div class="ambush-score-val">${escapeHtml(bd.fund ?? 0)}/10</div></div>
               </div>
-              ${scoreNoteText ? `<div class="text-[9.5px] text-[#9A5B00] leading-snug break-words">${escapeHtml(scoreNoteText)}</div>` : ""}
+              ${scoreNoteText ? `<div class="text-[10px] text-[#9A5B00] leading-snug break-words">${escapeHtml(scoreNoteText)}</div>` : ""}
             </div>`
           : scoreNoteText
-          ? `<div class="text-[9.5px] text-[#9A5B00] leading-snug break-words">${escapeHtml(scoreNoteText)}</div>`
+          ? `<div class="text-[10px] text-[#9A5B00] leading-snug break-words">${escapeHtml(scoreNoteText)}</div>`
           : "";
 
         const limitText = String(c.limit_range || c.price || "--").trim();
