@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_CACHE_VERSION = "2027-01-01-v51";
+  const APP_CACHE_VERSION = "2027-01-01-v52";
   const LS_CACHE_VERSION_KEY = "yiyao2_cache_version";
   const LS_RADAR_SCORES_KEY = "yiyao2_radar_scores_v1";
   const LS_LIVE_QUOTE_CACHE_KEY = "live_quote_cache";
@@ -2487,12 +2487,12 @@
           ? `<div class="text-[10px] text-[#9A5B00] leading-snug break-words">${escapeHtml(scoreNoteText)}</div>`
           : "";
 
-        const limitText = String(c.limit_range || c.price || "--").trim();
-        const weakLimitText = String(c.weak_limit_range || "").trim();
+        const limitText = String(c.limit_range || c.regular_zone || c.price || "--").trim();
+        const weakLimitText = String(c.weak_limit_range || c.extreme_zone || "").trim();
         const weakHintText = String(c.weak_trigger_hint || "").trim();
-        const gateText = String(c.gate_check || "").trim();
+        const gateText = String(c.gate_check || c.risk_status || "").trim();
         let gateCls = "bg-[#F2F3F6] text-[#606E80]";
-        if (/待查|待核|警示|预警|质押|担保/.test(gateText)) {
+        if (/待查|待核|警示|预警|质押|担保|锁顶|弱封|禁盲挂|禁追高|禁碰|超红线/.test(gateText)) {
           gateCls = "bg-[#FFFBEB] text-[#9A5B00] border border-[#FFC955]/50";
         } else if (/通过|无预警|安全/.test(gateText)) {
           gateCls = "bg-[#EEF9F2] text-[#176B39] border border-[#176B39]/25";

@@ -271,7 +271,8 @@ def evaluate_ambush_candidates(
         if isinstance(c.get("scoring_input"), dict):
             res = score_feilong_candidate(c, blacklist_codes=blacklist_codes)
             c["feilong_score"] = res["score"]
-            c["grade"] = res["grade_label"]
+            if not c.get("grade"):
+                c["grade"] = res["grade_label"]
             c["score_breakdown"] = res["breakdown"]
             c["caps_applied"] = res["caps_applied"]
             results.append(res)

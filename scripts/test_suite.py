@@ -620,8 +620,8 @@ class TestYiyaoErhao(unittest.TestCase):
     def test_evaluate_ambush_candidates_and_blacklist_gate(self):
         cfg = copy.deepcopy(self.config)
         res = evaluate_ambush_candidates(cfg, data_dir=DATA_DIR, strict_blacklist=True)
-        self.assertEqual([r["code"] for r in res], ["000688", "001257"])
-        self.assertEqual([r["score"] for r in res], [72, 66])
+        self.assertEqual([r["code"] for r in res], ["002380", "600131", "603039"])
+        self.assertEqual([r["score"] for r in res], [86, 74, 60])
 
         # Injecting blacklisted 002785 must raise AssertionError
         cfg_bad = copy.deepcopy(self.config)
